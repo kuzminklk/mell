@@ -1,0 +1,99 @@
+/* Design tokens — Mell, "after dark" collage identity.
+   Near-black billiard room, red felt/neon, tungsten gold, cream paper type.
+   One red accent, one warm gold signal; everything else is ink and cream. */
+
+:root {
+	/* Raw palette */
+	--raw-ink-1000: #050405;
+	--raw-ink-950: #0a090b;
+	--raw-ink-900: #110f12;
+	--raw-ink-850: #161317;
+	--raw-ink-800: #1c181d;
+	--raw-ink-700: #272128;
+	--raw-ink-600: #342c34;
+	--raw-cream: #f4ebdd;
+	--raw-cream-bright: #fff8ec;
+	--raw-cream-dim: #cdbfad;
+	--raw-red: #d8232f;
+	--raw-red-bright: #ff3b3f;
+	--raw-red-deep: #8f0f1a;
+	--raw-gold: #e9a13b;
+
+	/* Semantic surfaces */
+	--bg: var(--raw-ink-950);
+	--bg-deep: var(--raw-ink-1000);
+	--bg-raised: var(--raw-ink-900);
+	--bg-soft: var(--raw-ink-850);
+	--bg-card: var(--raw-ink-900);
+	--bg-invert: var(--raw-cream);
+	--fg: var(--raw-cream);
+	--fg-strong: var(--raw-cream-bright);
+	--fg-dim: var(--raw-cream-dim);
+	--muted: #8f8273;
+	--muted-strong: #b3a695;
+	--ink: var(--raw-ink-950);
+
+	/* Accents */
+	--accent: var(--raw-red);
+	--accent-bright: var(--raw-red-bright);
+	--accent-deep: var(--raw-red-deep);
+	--accent-text: #ff6b6f;
+	--accent-soft: rgb(216 35 47 / 14%);
+	--gold: var(--raw-gold);
+	--gold-text: #f2b75c;
+	--gold-soft: rgb(233 161 59 / 14%);
+
+	/* Hairlines and overlays */
+	--line: rgb(244 235 221 / 14%);
+	--line-strong: rgb(244 235 221 / 30%);
+	--line-faint: rgb(244 235 221 / 7%);
+	--line-red: rgb(216 35 47 / 45%);
+	--scrim: rgb(5 4 5 / 78%);
+	--glow-red: 0 0 60px -12px rgb(216 35 47 / 55%);
+	--glow-gold: 0 0 44px -16px rgb(233 161 59 / 55%);
+
+	/* Typography */
+	--font-display: 'Unbounded', 'Arial Black', sans-serif;
+	--font-body: 'Golos Text', 'Helvetica Neue', Arial, sans-serif;
+	--font-hand: 'Caveat', 'Segoe Script', cursive;
+	--font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+	--fs-wordmark: clamp(4.5rem, 19vw, 16rem);
+	--fs-display: clamp(3.2rem, 9vw, 8rem);
+	--fs-h1: clamp(2.6rem, 6.4vw, 5.4rem);
+	--fs-h2: clamp(2rem, 4.2vw, 3.6rem);
+	--fs-h3: clamp(1.4rem, 2.4vw, 2rem);
+	--fs-lead: clamp(1.1rem, 1.5vw, 1.35rem);
+	--fs-body: clamp(1rem, 1.1vw, 1.1rem);
+	--fs-small: 0.95rem;
+	--fs-micro: 0.8rem;
+	--fs-mono: 0.75rem;
+
+	/* Layout */
+	--container: 1440px;
+	--container-narrow: 1040px;
+	--gutter: clamp(1.25rem, 3.4vw, 4rem);
+	--section-y: clamp(4.5rem, 9vw, 9rem);
+	--header-h: 4.75rem;
+
+	/* Motion */
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--dur-fast: 180ms;
+	--dur: 380ms;
+	--dur-slow: 900ms;
+
+	/* Effects */
+	--shadow-card: 0 30px 90px -50px rgb(0 0 0 / 95%);
+	--radius-sm: 2px;
+	--radius: 4px;
+	--radius-pill: 999px;
+
+	/* Z-index */
+	--z-base: 0;
+	--z-raised: 10;
+	--z-header: 100;
+	--z-overlay: 200;
+	--z-cursor: 300;
+}

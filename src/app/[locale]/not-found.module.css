@@ -1,0 +1,26 @@
+.page {
+	display: flex;
+	align-items: center;
+	min-height: 78dvh;
+	padding-top: var(--header-h);
+}
+
+.inner {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+	align-items: flex-start;
+}
+
+.title {
+	font-size: var(--fs-h1);
+	font-weight: 800;
+	letter-spacing: -0.03em;
+	text-transform: uppercase;
+}
+
+.text {
+	max-width: 46ch;
+	font-size: var(--fs-lead);
+	color: var(--fg-dim);
+}

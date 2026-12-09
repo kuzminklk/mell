@@ -1,0 +1,278 @@
+/* Shared component primitives — buttons, labels, chips, stickers, panels. */
+
+/* Buttons ------------------------------------------------------------------ */
+
+.btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	min-height: 3.2rem;
+	padding: 0.85rem 1.45rem;
+	border: 1px solid transparent;
+	border-radius: var(--radius);
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transition:
+		background-color var(--dur) var(--ease-out),
+		border-color var(--dur) var(--ease-out),
+		color var(--dur) var(--ease-out),
+		transform var(--dur) var(--ease-spring),
+		box-shadow var(--dur) var(--ease-out);
+}
+
+.btn svg {
+	flex: none;
+	transition: transform var(--dur) var(--ease-out);
+}
+
+.btn:hover svg {
+	transform: translate(2px, -2px);
+}
+
+.btn:active {
+	transform: translateY(1px);
+}
+
+.btn--primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--raw-cream-bright);
+}
+
+.btn--primary:hover {
+	background: var(--accent-bright);
+	border-color: var(--accent-bright);
+	box-shadow: var(--glow-red);
+}
+
+.btn--gold {
+	background: var(--gold);
+	border-color: var(--gold);
+	color: var(--raw-ink-950);
+}
+
+.btn--gold:hover {
+	background: var(--gold-text);
+	border-color: var(--gold-text);
+	box-shadow: var(--glow-gold);
+}
+
+.btn--ghost {
+	border-color: var(--line-strong);
+	color: var(--fg);
+}
+
+.btn--ghost:hover {
+	border-color: var(--fg);
+	background: var(--fg);
+	color: var(--bg);
+}
+
+.btn--small {
+	min-height: 2.6rem;
+	padding: 0.6rem 1rem;
+	font-size: 0.72rem;
+}
+
+/* Text link with a drawn underline. */
+.link-underline {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	padding-bottom: 0.2rem;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.link-underline::after {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: 1px;
+	background: currentColor;
+	content: '';
+	transform: scaleX(0);
+	transform-origin: right;
+	transition: transform var(--dur) var(--ease-out);
+}
+
+.link-underline:hover::after,
+.link-underline:focus-visible::after {
+	transform: scaleX(1);
+	transform-origin: left;
+}
+
+/* Labelling ---------------------------------------------------------------- */
+
+.kicker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--gold-text);
+}
+
+.kicker::before {
+	width: 1.4rem;
+	height: 1px;
+	background: currentColor;
+	content: '';
+}
+
+.kicker--plain::before {
+	display: none;
+}
+
+.mono {
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.hand {
+	font-family: var(--font-hand);
+	font-size: clamp(1.2rem, 2vw, 1.6rem);
+	line-height: 1.15;
+	color: var(--fg-dim);
+}
+
+.muted {
+	color: var(--muted);
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.9rem;
+	padding: 0.3rem 0.7rem;
+	border: 1px solid var(--line);
+	border-radius: var(--radius-pill);
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--fg-dim);
+}
+
+/* A sticker chip — flat paper label used for collage annotations. */
+.sticker {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.45rem 0.8rem;
+	background: var(--gold);
+	color: var(--raw-ink-950);
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	transform: rotate(-2deg);
+	box-shadow: 0 8px 20px -14px rgb(0 0 0 / 90%);
+}
+
+.sticker--red {
+	background: var(--accent);
+	color: var(--raw-cream-bright);
+	transform: rotate(1.5deg);
+}
+
+/* Panels ------------------------------------------------------------------- */
+
+.panel {
+	border: 1px solid var(--line);
+	background: var(--bg-raised);
+}
+
+.panel--paper {
+	background: var(--raw-cream);
+	border-color: transparent;
+	color: var(--raw-ink-950);
+}
+
+.rule {
+	height: 1px;
+	background: var(--line);
+	border: 0;
+}
+
+/* Section headings --------------------------------------------------------- */
+
+.display-title {
+	font-family: var(--font-display);
+	font-size: var(--fs-h2);
+	font-weight: 700;
+	letter-spacing: -0.025em;
+	line-height: 0.98;
+	text-transform: uppercase;
+}
+
+.lead {
+	max-width: 58ch;
+	font-size: var(--fs-lead);
+	line-height: 1.55;
+	color: var(--fg-dim);
+}
+
+/* Marquee — a running strip of words. */
+.marquee {
+	display: flex;
+	overflow: hidden;
+	border-block: 1px solid var(--line);
+}
+
+.marquee__track {
+	display: flex;
+	flex: none;
+	gap: 2.5rem;
+	padding: 0.9rem 0;
+	animation: marquee-scroll 34s linear infinite;
+}
+
+.marquee__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 2.5rem;
+	font-family: var(--font-display);
+	font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.marquee__item::after {
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 50%;
+	background: var(--accent);
+	content: '';
+}
+
+@keyframes marquee-scroll {
+	to {
+		transform: translateX(-50%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.marquee__track {
+		animation: none;
+	}
+}
