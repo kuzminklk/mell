@@ -1,64 +1,91 @@
-/* Menu teaser — a pinned collage of dishes beside the invitation to browse. */
+/* Paper kitchen & bar band — menu collage, sticker tags, red ticker. */
 
-.section {
+.band {
 	position: relative;
-	padding-block: var(--section-y);
-	background: var(--bg);
-	border-block: 1px solid var(--line-faint);
-	overflow: hidden;
+	padding-block: 0 clamp(2.5rem, 6vw, 5rem);
 }
 
-.section::before {
+.ticker {
+	border-bottom: 1px solid var(--raw-ink-950);
+}
+
+.watermarkClip {
 	position: absolute;
-	right: -6rem;
-	top: 12%;
-	width: 18rem;
-	height: 18rem;
-	border: 1px solid var(--line-faint);
-	content: '';
-	transform: rotate(-14deg);
+	inset: 0;
+	z-index: 0;
+	overflow: clip;
 	pointer-events: none;
 }
 
-.grid {
+.watermark {
+	position: absolute;
+	top: 3.5rem;
+	right: -1.5rem;
+	z-index: 0;
+	font-size: clamp(5rem, 14vw, 13rem);
+	line-height: 0.8;
+	color: transparent;
+	opacity: 0.14;
+	pointer-events: none;
+	user-select: none;
+}
+
+.inner {
 	position: relative;
+	z-index: 1;
+	padding-top: clamp(1.6rem, 4vw, 3rem);
+}
+
+/* Copy --------------------------------------------------------------------- */
+
+.head {
 	display: grid;
-	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-	gap: clamp(2.5rem, 6vw, 6rem);
-	align-items: center;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	column-gap: clamp(2rem, 5vw, 5rem);
+	row-gap: 0.8rem;
+	align-items: end;
+}
+
+.label {
+	grid-column: 1;
+	color: var(--fg-dim);
+}
+
+.title {
+	grid-column: 1;
+	max-width: 13ch;
+	font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+}
+
+.lead {
+	grid-column: 2;
+	grid-row: 2 / span 2;
+	max-width: 34ch;
+	color: var(--fg-dim);
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	grid-column: 1;
+	margin-top: 0.6rem;
 }
 
 /* Collage ------------------------------------------------------------------ */
 
 .collage {
 	position: relative;
-	min-height: clamp(25rem, 34vw, 32rem);
+	min-height: clamp(19rem, 30vw, 25rem);
+	margin-top: clamp(1.5rem, 4vw, 2.5rem);
 }
 
-.shot {
+.collage figure {
 	position: absolute;
-	margin: 0;
-	border: 1px solid var(--line-strong);
-	background: var(--bg-soft);
-}
-
-.shotBurger {
-	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
-}
-
-.shotPasta {
-	box-shadow: var(--shadow-photo), var(--shadow-offset-cream);
-}
-
-.shotDrink {
-	box-shadow: var(--shadow-photo), var(--shadow-offset-gold);
-}
-
-.shotDessert {
-	box-shadow: var(--shadow-photo);
 }
 
 .image {
+	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
@@ -66,24 +93,22 @@
 
 .shotBurger {
 	top: 0;
-	right: 3%;
+	right: 4%;
 	z-index: 3;
-	width: min(45%, 17.5rem);
-	padding: 0.4rem;
-	transform: rotate(var(--tilt-right));
+	width: min(38%, 19rem);
+	transform: rotate(2.2deg);
 }
 
 .shotBurger .image {
-	aspect-ratio: 3 / 4;
+	aspect-ratio: 4 / 5;
 }
 
 .shotPasta {
-	top: 11%;
-	left: 2%;
+	top: 12%;
+	left: 0;
 	z-index: 2;
-	width: min(38%, 14.5rem);
-	padding: 0.35rem;
-	transform: rotate(var(--tilt-left-lg));
+	width: min(32%, 15rem);
+	transform: rotate(-3.4deg);
 }
 
 .shotPasta .image {
@@ -91,12 +116,11 @@
 }
 
 .shotDrink {
-	right: 24%;
+	right: 30%;
 	bottom: 0;
 	z-index: 4;
-	width: min(30%, 11rem);
-	padding: 0.35rem;
-	transform: rotate(calc(var(--tilt-left-lg) * 1.15));
+	width: min(26%, 12rem);
+	transform: rotate(-4.5deg);
 }
 
 .shotDrink .image {
@@ -105,121 +129,119 @@
 
 .shotDessert {
 	left: 26%;
-	bottom: 7%;
-	z-index: 1;
-	width: min(27%, 10rem);
-	padding: 0.35rem;
-	transform: rotate(var(--tilt-right-lg));
+	bottom: 8%;
+	z-index: 2;
+	width: min(22%, 10rem);
+	transform: rotate(3.4deg);
 }
 
 .shotDessert .image {
 	aspect-ratio: 3 / 4;
 }
 
-.tape {
-	position: absolute;
-	top: -0.7rem;
-	left: 50%;
-	z-index: 5;
-	width: 4.8rem;
-	height: 1.25rem;
-	background: var(--gold-soft);
-	border-inline: 1px dashed var(--line);
-	transform: translateX(-50%) rotate(-4deg);
-}
-
 .star {
 	position: absolute;
-	top: 4%;
-	left: 44%;
+	top: 2%;
+	left: 38%;
 	z-index: 5;
-	color: var(--gold);
-	filter: drop-shadow(0 0 16px var(--gold-soft));
-	transform: rotate(14deg);
+	color: var(--accent);
 }
 
 .caption {
 	position: absolute;
 	right: 0;
-	bottom: -2.2rem;
-	z-index: 5;
-	max-width: 18ch;
-	font-size: clamp(1rem, 1.4vw, 1.25rem);
-	line-height: 1.05;
-	color: var(--fg-dim);
+	bottom: -1.4rem;
+	max-width: 16ch;
+	color: var(--accent-text);
 	transform: rotate(-2deg);
 }
 
-.caption span {
-	display: block;
+/* Band footer -------------------------------------------------------------- */
+
+.footRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+	align-items: end;
+	gap: var(--space-md);
+	margin-top: clamp(2rem, 5vw, 3.5rem);
+	padding-top: 0.7rem;
+	border-top: 1px solid var(--line-strong);
 }
 
-/* Copy --------------------------------------------------------------------- */
-
-.copy {
+.notes {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(0.9rem, 1.8vw, 1.4rem);
-	max-width: 35rem;
+	gap: 0.25rem;
 }
 
-.title {
-	font-size: var(--fs-h2);
+.noteLine {
+	color: var(--fg-dim);
 }
 
-.lead {
-	max-width: 42ch;
-}
-
-.tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.45rem;
-	margin-top: 0.35rem;
+.handNote {
+	margin-top: 0.3rem;
+	color: var(--accent-text);
 }
 
 .cta {
-	align-self: flex-start;
-	margin-top: 0.5rem;
+	max-width: 26rem;
+	justify-self: end;
 }
 
 /* Responsive --------------------------------------------------------------- */
 
-@media (max-width: 1000px) {
-	.grid {
+@media (max-width: 900px) {
+	.head {
 		grid-template-columns: 1fr;
-		gap: clamp(2.5rem, 7vw, 3.5rem);
 	}
 
-	.copy {
-		order: -1;
-		max-width: 44rem;
+	.lead {
+		grid-column: 1;
+		grid-row: auto;
+		max-width: 44ch;
+	}
+
+	.title {
+		max-width: 16ch;
 	}
 
 	.collage {
-		min-height: clamp(24rem, 68vw, 30rem);
-		max-width: 40rem;
-		margin-inline: auto;
+		min-height: clamp(18rem, 56vw, 23rem);
+	}
+
+	.watermark {
+		font-size: 4.5rem;
+		top: 4rem;
+	}
+
+	.footRow {
+		grid-template-columns: 1fr;
+	}
+
+	.cta {
+		justify-self: start;
 		width: 100%;
+		max-width: none;
 	}
 }
 
 @media (max-width: 600px) {
 	.collage {
-		min-height: 24rem;
+		min-height: 17rem;
 	}
 
 	.shotPasta {
-		width: 42%;
+		width: 40%;
 	}
 
 	.shotBurger {
-		width: 50%;
+		width: 46%;
+		right: 0;
 	}
 
 	.shotDrink {
 		right: 6%;
-		width: 36%;
+		width: 34%;
 	}
 
 	.shotDessert {
@@ -231,7 +253,7 @@
 	}
 
 	.caption {
-		bottom: -1.8rem;
-		max-width: 15ch;
+		bottom: -1rem;
+		max-width: 14ch;
 	}
 }

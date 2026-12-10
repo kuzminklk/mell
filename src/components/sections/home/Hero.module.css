@@ -1,441 +1,412 @@
-/* Home hero — oversized wordmark, collage photography, marquee. */
+/* Poster hero — printed cover of the sheet. */
 
 .hero {
 	position: relative;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-	min-height: 100svh;
-	padding-top: calc(var(--header-h) + clamp(0.75rem, 2vw, 1.8rem));
-	overflow: hidden;
-	background: var(--grad-red-spot), var(--grad-gold-spot), var(--bg);
+	z-index: 2;
+	background: var(--paper-sheet);
+	border-bottom: 1px solid var(--raw-ink-950);
+	overflow: visible;
 }
 
-.hero::after {
-	position: absolute;
-	top: 24%;
-	right: -10rem;
-	width: 30rem;
-	height: 30rem;
-	border: 1px solid var(--line-faint);
-	border-radius: 50%;
-	content: '';
-	pointer-events: none;
-}
-
-.hero::before {
-	position: absolute;
-	bottom: 6.5rem;
-	left: -6rem;
-	width: 16rem;
-	height: 16rem;
-	border: 1px solid var(--line-faint);
-	content: '';
-	transform: rotate(12deg);
-	pointer-events: none;
-}
-
-/* Meta line ---------------------------------------------------------------- */
-
-.top {
+.heroInner {
 	position: relative;
-	z-index: var(--z-raised);
+	padding: clamp(0.9rem, 2vw, 1.5rem) var(--band-gutter) clamp(0.9rem, 2vw, 1.4rem);
+}
+
+/* Eyebrow row -------------------------------------------------------------- */
+
+.topRow {
+	display: grid;
+	grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.1fr) minmax(0, 0.65fr);
+	gap: var(--space-sm);
+	align-items: start;
+}
+
+.eyebrowNote {
+	align-self: start;
+	color: var(--fg-dim);
+	transform: rotate(-1.5deg);
+}
+
+.eyebrow {
 	display: flex;
-	align-items: center;
 	justify-content: space-between;
 	gap: var(--space-sm);
+	padding-top: 0.15rem;
 }
 
-.status {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.55rem;
-	font-size: var(--fs-mono);
-	letter-spacing: 0.12em;
-	color: var(--fg-dim);
+.eyebrowWord {
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	font-weight: 600;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	white-space: nowrap;
 }
 
-/* Wordmark ----------------------------------------------------------------- */
+.kicker {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	text-align: right;
+}
+
+.kickerLine {
+	margin: 0;
+	font-size: clamp(1.5rem, 2.4vw, 2.35rem);
+	line-height: 0.92;
+}
+
+.kickerIndent {
+	margin-right: clamp(0.75rem, 3vw, 3rem);
+}
+
+.kickerArrow {
+	position: absolute;
+	top: 118%;
+	right: 2%;
+	width: clamp(4rem, 8vw, 7rem);
+	color: var(--raw-ink-950);
+	transform: rotate(14deg) scaleX(-1);
+	opacity: 0.9;
+}
+
+/* Wordmark and collage ----------------------------------------------------- */
 
 .wordmarkRow {
 	position: relative;
-	z-index: var(--z-base);
-	display: flex;
-	align-items: flex-end;
-	margin-top: clamp(0.5rem, 1.6vw, 1.4rem);
+	margin-top: clamp(0.25rem, 1vw, 0.7rem);
+	margin-bottom: clamp(1.9rem, 4vw, 2.8rem);
 }
 
 .title {
+	position: relative;
+	z-index: 2;
 	margin: 0;
-	line-height: 0.78;
+	line-height: 0;
 }
 
-/* The pseudo copy produces the offset print-misregistration echo. */
-.stack {
+.blob {
 	position: relative;
-	display: block;
+	z-index: 2;
+	width: min(100%, 94%);
+	margin-inline: auto;
 }
 
-.stack::before {
+.photoLeft,
+.photoRight,
+.photoBarista {
 	position: absolute;
-	top: 0;
-	left: 0;
-	z-index: -1;
-	font-family: var(--font-display);
-	font-size: calc(var(--fs-wordmark) * 1.2);
-	font-weight: var(--weight-black);
-	line-height: 0.76;
-	letter-spacing: var(--tracking-tighter);
-	text-transform: uppercase;
-	color: var(--accent);
-	content: attr(data-text);
-	transform: translate(0.035em, 0.028em);
-	user-select: none;
+	z-index: 3;
 }
 
-.wordmark {
-	position: relative;
-	display: block;
-	margin-left: -0.06em;
-	font-size: calc(var(--fs-wordmark) * 1.2);
-	line-height: 0.76;
-	letter-spacing: -0.055em;
-	user-select: none;
-}
-
-.star {
-	position: absolute;
-	top: -0.5rem;
-	right: 4%;
-	color: var(--gold);
-	filter: drop-shadow(0 0 22px var(--gold-soft));
-	transform: rotate(12deg);
-}
-
-.scrollSticker {
-	position: absolute;
-	right: 1%;
-	bottom: -0.4rem;
-	display: inline-flex;
-	align-items: center;
-	gap: 0.45rem;
+.photoLeft {
+	top: 3%;
+	left: 0.5%;
+	width: clamp(5.5rem, 12vw, 11rem);
 	transform: rotate(-4deg);
 }
 
-.scrollSticker::after {
-	font-size: 0.95rem;
-	line-height: 1;
-	content: '↓';
-}
-
-/* Copy and collage --------------------------------------------------------- */
-
-.grid {
-	position: relative;
-	z-index: var(--z-raised);
-	display: grid;
-	flex: 1;
-	grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-	gap: clamp(1rem, 3vw, 2.5rem);
-	align-items: center;
-	padding-top: clamp(0.75rem, 2vw, 1.75rem);
-	padding-bottom: clamp(1.25rem, 2.6vw, 2.25rem);
-}
-
-.copy {
-	display: flex;
-	flex-direction: column;
-	gap: clamp(0.9rem, 1.8vw, 1.4rem);
-	max-width: 33rem;
-	padding-bottom: clamp(0.5rem, 2vw, 1.5rem);
-}
-
-.tagline {
-	max-width: 18ch;
-	font-size: clamp(1.55rem, 2.5vw, 2.15rem);
-	font-weight: var(--weight-medium);
-	line-height: 1.04;
-	color: var(--gold-text);
-	transform: rotate(-1.5deg);
-	transform-origin: left center;
-}
-
-.lead {
-	max-width: var(--measure-narrow);
-	font-size: var(--fs-lead);
-	line-height: 1.55;
-	color: var(--fg-dim);
-}
-
-.actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.8rem;
-	margin-top: 0.35rem;
-}
-
-/* Collage ------------------------------------------------------------------ */
-
-.collage {
-	position: relative;
-	min-height: clamp(19rem, 27vw, 24rem);
-}
-
-.shotMain,
-.shotBarista,
-.shotController {
-	position: absolute;
-	margin: 0;
-	border: 1px solid var(--line-strong);
-	background: var(--bg-soft);
-}
-
-.shotMain {
-	top: 0;
-	right: 2%;
-	z-index: 3;
-	width: min(43%, 17.5rem);
-	padding: 0.4rem;
-	transform: rotate(-2.2deg);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
-}
-
-.shotBarista {
-	top: 8%;
-	left: 30%;
-	z-index: 2;
-	width: min(25%, 10rem);
-	padding: 0.35rem;
+.photoRight {
+	top: 4%;
+	right: 0.5%;
+	width: clamp(5.5rem, 12vw, 11rem);
 	transform: rotate(3.4deg);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-cream);
-}
-
-.shotController {
-	right: 24%;
-	bottom: 2%;
 	z-index: 4;
-	width: min(34%, 13.5rem);
-	padding: 0.35rem;
-	transform: rotate(-4.5deg);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-gold);
 }
 
-.mainMedia {
+.photoBarista {
+	right: 27%;
+	bottom: -9%;
+	width: clamp(4.5rem, 8vw, 7rem);
+	transform: rotate(-2.5deg);
+}
+
+.photoImage {
 	display: block;
-}
-
-/* The billiard room photo is very dark by nature — lift it so the felt reads. */
-.mainMedia img {
-	filter: brightness(1.32) saturate(0.8) contrast(1.04);
-}
-
-.image {
 	width: 100%;
 	height: 100%;
+	aspect-ratio: 3 / 4;
 	object-fit: cover;
 }
 
-.shotMain .image {
-	aspect-ratio: 3 / 4;
+.photoRight .photoImage {
+	aspect-ratio: 4 / 5;
 }
 
-.shotBarista .image {
-	aspect-ratio: 3 / 4;
+.photoSticker {
+	position: absolute;
+	right: -0.5rem;
+	bottom: -0.6rem;
 }
 
-.shotController .image {
-	aspect-ratio: 3 / 2;
+.starTop {
+	position: absolute;
+	top: -18%;
+	right: 42%;
+	z-index: 4;
+	color: var(--raw-ink-950);
+}
+
+/* Leader captions ---------------------------------------------------------- */
+
+.captions {
+	display: flex;
+	gap: clamp(0.5rem, 1.5vw, 1.25rem);
+	padding-top: 0.55rem;
+	border-top: 1px solid var(--raw-ink-950);
 }
 
 .caption {
-	position: absolute;
-	bottom: -0.15rem;
-	left: 0;
-	z-index: 5;
-	max-width: 19ch;
-	font-size: clamp(0.95rem, 1.25vw, 1.18rem);
-	line-height: 1.06;
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	flex: 1;
+	min-width: 0;
+}
+
+.caption :global(.label) {
+	white-space: nowrap;
+	font-size: 0.56rem;
+	letter-spacing: 0.05em;
+}
+
+.captionLeader {
+	opacity: 0.55;
+}
+
+.note {
+	margin-top: 0.5rem;
 	color: var(--fg-dim);
-	transform: rotate(-2deg);
-	transform-origin: left bottom;
+	font-size: clamp(1.05rem, 1.8vw, 1.4rem);
 }
 
-.tape {
+/* Giant facts -------------------------------------------------------------- */
+
+.facts {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--space-sm);
+	margin-top: clamp(0.6rem, 1.4vw, 1rem);
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--raw-ink-950);
+}
+
+.fact {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	min-width: 0;
+}
+
+.factLabel {
+	color: var(--fg-dim);
+	font-size: 0.55rem;
+}
+
+.factValue {
+	font-size: clamp(0.95rem, 1.7vw, 1.6rem);
+	line-height: 1;
+}
+
+/* CTA bar and small print -------------------------------------------------- */
+
+.ctaRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-md);
+	margin-top: clamp(0.75rem, 1.8vw, 1.15rem);
+}
+
+.ctaRow :global(.cta-bar) {
+	min-height: clamp(2.4rem, 4.4vw, 3.2rem);
+	font-size: clamp(1.05rem, 2vw, 1.65rem);
+}
+
+.ctaNote {
+	text-align: right;
+	max-width: 24ch;
+	color: var(--fg-dim);
+	font-size: 0.55rem;
+	line-height: 1.4;
+}
+
+.smallPrint {
+	margin-top: 0.55rem;
+	color: var(--fg-dim);
+	font-size: 0.54rem;
+	letter-spacing: 0.1em;
+}
+
+/* Sticker pinned over the hero's bottom edge, crossing into the ticker band. */
+.crossSticker {
 	position: absolute;
-	top: -0.72rem;
-	left: 50%;
-	z-index: 5;
-	width: 5.2rem;
-	height: 1.3rem;
-	background: var(--gold-soft);
-	border-inline: 1px dashed var(--line);
-	transform: translateX(-50%) rotate(-5deg);
-	backdrop-filter: blur(1px);
-}
-
-.tapeSmall {
-	position: absolute;
-	top: -0.6rem;
-	left: 22%;
-	z-index: 5;
-	width: 3.6rem;
-	height: 1.05rem;
-	background: var(--gold-soft);
-	border-inline: 1px dashed var(--line);
-	transform: rotate(6deg);
-}
-
-.starSmall {
-	position: absolute;
-	bottom: 0.5rem;
-	right: 0;
-	z-index: 5;
-	color: var(--accent);
-	transform: rotate(-8deg);
-}
-
-.marquee {
-	position: relative;
-	z-index: var(--z-raised);
-	border-top: 1px solid var(--line);
-	background: var(--scrim);
-}
-
-/* Reduced motion ----------------------------------------------------------- */
-
-@media (prefers-reduced-motion: no-preference) {
-	.star {
-		animation: star-turn 26s linear infinite;
-	}
-
-	.shotMain {
-		animation: float-main 11s var(--ease-in-out) infinite;
-	}
-
-	.shotBarista {
-		animation: float-barista 13s var(--ease-in-out) infinite;
-	}
-
-	.shotController {
-		animation: float-controller 15s var(--ease-in-out) infinite;
-	}
-}
-
-@keyframes star-turn {
-	to {
-		transform: rotate(372deg);
-	}
-}
-
-@keyframes float-main {
-	50% {
-		transform: rotate(-1.4deg) translateY(-7px);
-	}
-}
-
-@keyframes float-barista {
-	50% {
-		transform: rotate(2.6deg) translateY(6px);
-	}
-}
-
-@keyframes float-controller {
-	50% {
-		transform: rotate(-3.6deg) translateY(-5px);
-	}
+	right: 4%;
+	bottom: -1.05rem;
+	z-index: 40;
 }
 
 /* Responsive --------------------------------------------------------------- */
 
-@media (max-width: 1200px) {
-	.shotBarista {
-		width: min(28%, 10rem);
+@media (max-width: 1023px) {
+	.topRow {
+		grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
 	}
 
-	.shotController {
-		right: 22%;
-	}
-
-	.scrollSticker {
+	.eyebrowNote {
 		display: none;
 	}
-}
 
-@media (max-width: 900px) {
-	.hero {
-		min-height: auto;
+	.eyebrow {
+		grid-column: 1;
+		justify-content: flex-start;
+		gap: clamp(0.5rem, 3vw, 1.5rem);
+		flex-wrap: wrap;
 	}
 
-	.grid {
-		grid-template-columns: 1fr;
-		padding-top: clamp(1rem, 4vw, 2rem);
-		padding-bottom: clamp(1.5rem, 5vw, 2.5rem);
+	.kicker {
+		grid-column: 2;
 	}
 
-	.copy {
-		padding-bottom: 0;
+	.kickerLine {
+		font-size: clamp(1.4rem, 3.6vw, 2.2rem);
 	}
 
-	.collage {
-		min-height: clamp(23rem, 74vw, 30rem);
-		margin-top: 1rem;
+	.photoRight {
+		top: -22%;
 	}
 
-	.shotMain {
-		right: 0;
-		width: min(56%, 19rem);
+	.captions {
+		flex-wrap: wrap;
 	}
 
-	.shotBarista {
-		top: 6%;
-		left: 14%;
-		width: min(31%, 9.5rem);
+	.caption {
+		flex: 0 1 auto;
 	}
 
-	.shotController {
-		right: 16%;
-		bottom: 4%;
-		width: min(40%, 13rem);
+	.captionLeader {
+		display: none;
 	}
 
-	.star {
-		right: 2%;
+	.facts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		row-gap: var(--space-sm);
 	}
 }
 
 @media (max-width: 600px) {
-	.top {
-		align-items: flex-start;
-		flex-direction: column;
-		gap: 0.4rem;
+	.heroInner {
+		padding-top: 0.75rem;
 	}
 
-	.scrollSticker {
+	.wordmarkRow {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 0.4rem 0.6rem;
+		margin-bottom: 1.4rem;
+	}
+
+	.title {
+		flex-basis: 100%;
+		order: -1;
+	}
+
+	.photoLeft,
+	.photoRight {
+		position: static;
+		z-index: 2;
+		width: calc(50% - 0.3rem);
+		margin-top: -0.6rem;
+		order: 1;
+	}
+
+	.photoLeft {
+		transform: rotate(-2.5deg);
+	}
+
+	.photoRight {
+		transform: rotate(2deg);
+	}
+
+	.photoSticker {
+		right: 0.2rem;
+		bottom: 0.2rem;
+	}
+
+	.eyebrow {
+		gap: 0.55rem;
+	}
+
+	.eyebrowWord {
+		font-size: 0.58rem;
+		letter-spacing: 0.1em;
+	}
+
+	.kickerLine {
+		font-size: 1.3rem;
+	}
+
+	.kickerArrow {
 		display: none;
 	}
 
-	.collage {
-		min-height: 25rem;
+	.wordmarkRow {
+		margin-bottom: 1.9rem;
 	}
 
-	.shotBarista {
-		left: 4%;
-		width: 37%;
+	.photoLeft {
+		top: -2%;
+		width: clamp(4.5rem, 22vw, 6rem);
 	}
 
-	.shotController {
-		right: 4%;
-		bottom: 6%;
-		width: 48%;
+	.photoRight {
+		top: -16%;
+		right: 0;
+		width: clamp(5rem, 26vw, 7rem);
 	}
 
-	.caption {
-		bottom: 0;
-		max-width: 14ch;
+	.photoBarista {
+		display: none;
 	}
 
-	.star,
-	.starSmall {
+	.kickerArrow {
+		display: none;
+	}
+
+	.starTop {
+		display: none;
+	}
+
+	.captions {
+		gap: 0.3rem 0.6rem;
+	}
+
+	.caption :global(.label) {
+		font-size: 0.5rem;
+	}
+
+	.factValue {
+		font-size: 1rem;
+		word-break: break-word;
+	}
+
+	.ctaRow {
+		grid-template-columns: 1fr;
+		gap: 0.4rem;
+	}
+
+	.ctaNote {
+		text-align: left;
+		max-width: none;
+	}
+}
+
+/* The scroll sticker must never cross onto the ticker strip on narrow screens. */
+@media (max-width: 900px) {
+	.crossSticker {
 		display: none;
 	}
 }

@@ -1,105 +1,112 @@
-/* Gallery strip — six framed prints pinned along a running line. */
+/* Ink contact-sheet band — six overlapping prints pinned to the poster. */
 
-.section {
+.band {
 	position: relative;
-	padding-block: var(--section-y);
-	border-block: 1px solid var(--line-faint);
-	overflow: hidden;
+	padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.watermarkClip {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	overflow: clip;
+	pointer-events: none;
+}
+
+.watermark {
+	position: absolute;
+	top: 1.5rem;
+	right: -1.5rem;
+	z-index: 0;
+	font-size: clamp(4rem, 12vw, 11rem);
+	line-height: 0.8;
+	color: transparent;
+	-webkit-text-stroke: 1.5px var(--line-strong);
+	opacity: 0.5;
+	pointer-events: none;
+	user-select: none;
+}
+
+.inner {
+	position: relative;
+	z-index: 1;
 }
 
 .head {
 	position: relative;
-	margin-bottom: clamp(2.5rem, 5vw, 4rem);
+	margin-bottom: clamp(1.6rem, 4vw, 2.8rem);
 }
 
 .title {
-	font-size: var(--fs-h2);
+	font-size: clamp(2.4rem, 5.4vw, 5.4rem);
+}
+
+.counter {
+	color: var(--fg-dim);
+}
+
+.headStar {
+	position: absolute;
+	top: -0.75rem;
+	right: 12%;
+	color: var(--paper-sheet);
 }
 
 .cta {
-	color: var(--fg);
+	margin-top: 0.6rem;
 }
 
-.star {
-	position: absolute;
-	top: -3.5rem;
-	right: 0;
-	z-index: 2;
-	color: var(--gold);
-	transform: rotate(18deg);
-}
+/* Contact sheet ------------------------------------------------------------ */
 
-/* Strip -------------------------------------------------------------------- */
-
-.strip {
+.sheet {
 	position: relative;
-}
-
-.strip::before {
-	position: absolute;
-	top: 3.5rem;
-	right: 0;
-	left: 0;
-	height: 1px;
-	background: var(--line);
-	content: '';
 }
 
 .grid {
-	position: relative;
 	display: grid;
 	grid-template-columns: repeat(6, minmax(0, 1fr));
-	gap: clamp(0.75rem, 1.6vw, 1.5rem);
+	gap: clamp(0.8rem, 1.8vw, 1.5rem);
 	align-items: start;
 }
 
 .item {
+	position: relative;
 	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	min-width: 0;
 }
 
 .item:nth-child(1) {
-	grid-column: span 3;
-	margin-top: 1.75rem;
+	grid-column: span 2;
+	margin-top: 1.6rem;
 }
 
 .item:nth-child(2) {
 	grid-column: span 1;
-	margin-top: 0;
 }
 
 .item:nth-child(3) {
 	grid-column: span 2;
-	margin-top: 3.25rem;
+	margin-top: 3rem;
 }
 
 .item:nth-child(4) {
-	grid-column: span 2;
-	margin-top: 0.5rem;
+	grid-column: span 1;
+	margin-top: 0.6rem;
 }
 
 .item:nth-child(5) {
 	grid-column: span 2;
-	margin-top: 2.25rem;
+	margin-top: 2.4rem;
 }
 
 .item:nth-child(6) {
 	grid-column: span 2;
-	margin-top: 0;
+	margin-top: 0.4rem;
 }
 
 .figure {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	margin: 0;
-	width: 100%;
-	border: 1px solid var(--line-strong);
-	background: var(--bg-soft);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-cream);
-	transition: transform var(--dur) var(--ease-out);
-}
-
-.item:nth-child(odd) .figure {
 	transform: rotate(var(--tilt-left));
 }
 
@@ -107,48 +114,79 @@
 	transform: rotate(var(--tilt-right));
 }
 
-.item:nth-child(n) .figure:hover {
-	transform: rotate(0deg);
+.item:nth-child(3n) .figure {
+	transform: rotate(calc(var(--tilt-left) * 0.8));
 }
 
 .image {
+	display: block;
 	width: 100%;
-	height: clamp(13rem, 20vw, 18.5rem);
+	height: clamp(11rem, 17vw, 16rem);
 	object-fit: cover;
+}
+
+.item:nth-child(1) .image,
+.item:nth-child(3) .image {
+	height: clamp(12rem, 19vw, 18rem);
 }
 
 .caption {
 	display: flex;
 	align-items: baseline;
-	gap: 0.5rem;
-	padding: 0.7rem 0.75rem 0.8rem;
-	border-top: 1px solid var(--line);
-	font-family: var(--font-hand);
-	font-size: clamp(1rem, 1.25vw, 1.15rem);
-	font-weight: var(--weight-medium);
-	line-height: 1.1;
-	color: var(--fg-dim);
+	gap: 0.35rem;
+	min-width: 0;
 }
 
-.index {
+.captionIndex {
 	flex: none;
-	font-size: 0.6rem;
-	letter-spacing: 0.1em;
-	color: var(--gold-text);
+	color: var(--accent-text);
+	font-size: 0.52rem;
 }
 
 .captionText {
-	min-width: 0;
+	color: var(--fg-dim);
+	font-size: clamp(0.95rem, 1.3vw, 1.2rem);
+	line-height: 1.05;
+}
+
+.starMid {
+	position: absolute;
+	top: 22%;
+	right: 34%;
+	color: var(--paper-sheet);
+}
+
+.starSmall {
+	position: absolute;
+	bottom: 32%;
+	left: 1%;
+	color: var(--accent);
+}
+
+/* Band footer -------------------------------------------------------------- */
+
+.footRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-sm);
+	margin-top: clamp(1.5rem, 3vw, 2.2rem);
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--line-strong);
+}
+
+.note {
+	color: var(--accent-text);
+}
+
+.footLabel {
+	color: var(--fg-dim);
 }
 
 /* Responsive --------------------------------------------------------------- */
 
 @media (max-width: 1000px) {
-	.head {
-		grid-template-columns: 1fr;
-		align-items: start;
-	}
-
 	.grid {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
@@ -160,15 +198,16 @@
 
 	.item:nth-child(2),
 	.item:nth-child(5) {
-		margin-top: 2rem;
+		margin-top: 1.6rem;
 	}
 
 	.item:nth-child(3),
 	.item:nth-child(6) {
-		margin-top: 1rem;
+		margin-top: 0.8rem;
 	}
 
-	.strip::before {
+	.starMid,
+	.starSmall {
 		display: none;
 	}
 }
@@ -176,7 +215,7 @@
 @media (max-width: 640px) {
 	.grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 1.1rem 0.8rem;
+		gap: 1.2rem 0.8rem;
 	}
 
 	.item:nth-child(n) {
@@ -184,18 +223,17 @@
 	}
 
 	.item:nth-child(even) {
-		margin-top: 1.5rem;
+		margin-top: 1.4rem;
 	}
 
-	.image {
-		height: clamp(11rem, 34vw, 15rem);
+	.image,
+	.item:nth-child(1) .image,
+	.item:nth-child(3) .image {
+		height: clamp(8.5rem, 30vw, 12rem);
 	}
 
-	.caption {
-		padding: 0.55rem 0.6rem 0.6rem;
-	}
-
-	.star {
-		display: none;
+	.watermark {
+		font-size: 3.4rem;
+		top: 1rem;
 	}
 }

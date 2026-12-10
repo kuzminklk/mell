@@ -1,172 +1,246 @@
-/* Manifesto — ink room with one inverted cream-paper quote panel. */
+/* Ink manifesto band — taped duotone collage and condensed statement. */
 
-.section {
-	position: relative;
-	padding-block: var(--section-y);
-	border-block: 1px solid var(--line-faint);
-	overflow: hidden;
+.band {
+	padding-block: clamp(2.5rem, 6vw, 5rem);
 }
 
-.section::before {
-	position: absolute;
-	top: -7rem;
-	left: -5rem;
-	width: 22rem;
-	height: 22rem;
-	border: 1px solid var(--line-faint);
-	content: '';
-	transform: rotate(-9deg);
-	pointer-events: none;
+.inner {
+	position: relative;
 }
 
 .grid {
-	position: relative;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-	gap: clamp(2.5rem, 7vw, 7rem);
+	grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+	gap: clamp(2rem, 5vw, 5rem);
 	align-items: center;
 }
 
-.copy {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-md);
-	max-width: 38rem;
-}
+/* Collage ------------------------------------------------------------------ */
 
-.heading {
-	gap: var(--space-md);
-}
-
-.title {
-	max-width: 22ch;
-	font-size: var(--fs-h2);
-}
-
-.note {
-	padding-top: var(--space-sm);
-	font-size: 0.68rem;
-	line-height: 1.7;
-	letter-spacing: 0.14em;
-	color: var(--gold-text);
-	border-top: 1px solid var(--line);
-}
-
-/* Paper panel -------------------------------------------------------------- */
-
-.paperWrap {
+.visual {
 	position: relative;
+	min-height: clamp(19rem, 30vw, 27rem);
 }
 
-.paper {
-	position: relative;
-	margin: 0;
-	padding: clamp(2rem, 4vw, 3.4rem) clamp(1.75rem, 4vw, 3.4rem) clamp(2.5rem, 5vw, 4rem);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
-	transform: rotate(1.2deg);
-}
-
-.paper::after {
+.frameMain {
 	position: absolute;
-	inset: 0.5rem;
-	border: 1px solid var(--line-red);
-	content: '';
-	pointer-events: none;
+	top: -2.5rem;
+	left: 2%;
+	z-index: 2;
+	width: min(74%, 24rem);
+	transform: rotate(-2.5deg);
 }
 
-.quote {
-	position: relative;
-	max-width: 24ch;
-	font-weight: var(--weight-medium);
-	line-height: 1.08;
-}
-
-.quote::before {
-	display: block;
-	margin-bottom: 0.2em;
-	font-family: var(--font-display);
-	font-size: 2.4em;
-	line-height: 0.6;
-	color: var(--accent-text);
-	content: '«';
-}
-
-.source {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2xs);
-	margin-top: var(--space-md);
-	font-family: var(--font-mono);
-	font-size: var(--fs-mono);
-	font-style: normal;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--accent-text);
-}
-
-.source::before {
-	width: 1.6rem;
-	height: 1px;
-	background: currentColor;
-	content: '';
-}
-
-.tapeLeft {
+.frameSmall {
 	position: absolute;
-	top: -0.9rem;
-	left: 10%;
-	z-index: 4;
+	right: 1%;
+	bottom: 2%;
+	z-index: 3;
+	width: min(42%, 13rem);
+	transform: rotate(3.5deg);
 }
 
-.tapeRight {
-	position: absolute;
-	top: -0.9rem;
-	right: 10%;
-	z-index: 4;
+.image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.frameMain .image {
+	aspect-ratio: 4 / 5;
+}
+
+.frameSmall .image {
+	aspect-ratio: 3 / 4;
 }
 
 .star {
 	position: absolute;
-	top: -1.8rem;
-	right: -1.6rem;
-	z-index: 5;
+	top: 4%;
+	right: 10%;
+	z-index: 4;
 	color: var(--accent);
-	transform: rotate(16deg);
-	filter: drop-shadow(0 0 18px var(--accent-soft));
+}
+
+.arrow {
+	position: absolute;
+	bottom: -1.5rem;
+	left: 18%;
+	z-index: 4;
+	color: var(--raw-cream);
+	transform: rotate(6deg);
+}
+
+.sticker {
+	position: absolute;
+	top: -0.7rem;
+	left: 4%;
+	z-index: 5;
+}
+
+/* Copy --------------------------------------------------------------------- */
+
+.copy {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(0.8rem, 1.8vw, 1.3rem);
+	min-width: 0;
+}
+
+.label {
+	color: var(--fg-dim);
+}
+
+.title {
+	font-size: clamp(2.4rem, 5.4vw, 5.2rem);
+	max-width: 14ch;
+}
+
+.lead {
+	max-width: 38ch;
+	color: var(--fg-dim);
+}
+
+.quote {
+	margin: clamp(0.5rem, 1.5vw, 1rem) 0 0;
+	padding-top: clamp(0.75rem, 2vw, 1.4rem);
+	border-top: 1px solid var(--line-strong);
+}
+
+.quoteText {
+	max-width: 20ch;
+	color: var(--accent-text);
+}
+
+.quoteSource {
+	margin-top: 0.6rem;
+	color: var(--fg-dim);
+}
+
+/* Small-print strip -------------------------------------------------------- */
+
+.sideNote {
+	margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+	font-size: 0.58rem;
+	letter-spacing: 0.08em;
+	color: var(--fg-dim);
+}
+
+.bottomRow {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
+	gap: clamp(1rem, 2.5vw, 2rem);
+	align-items: start;
+	margin-top: clamp(1.6rem, 4vw, 2.8rem);
+}
+
+.strip {
+	position: relative;
+	padding: clamp(0.9rem, 2vw, 1.5rem) clamp(1rem, 2.5vw, 2rem);
+	transform: rotate(-0.6deg);
+}
+
+.callout {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.35rem;
+	padding: clamp(1rem, 2vw, 1.5rem);
+	transform: rotate(1.4deg);
+}
+
+.calloutStar {
+	position: absolute;
+	top: 0.7rem;
+	right: 0.8rem;
+	color: var(--accent);
+}
+
+.calloutLabel {
+	color: var(--fg-dim);
+	font-size: 0.56rem;
+}
+
+.calloutPhone {
+	font-family: var(--font-poster);
+	font-size: clamp(1.1rem, 1.9vw, 1.5rem);
+	font-weight: 600;
+	line-height: 1;
+	color: var(--raw-ink-950);
+	letter-spacing: -0.01em;
+}
+
+.calloutNote {
+	color: var(--accent-text);
+	font-size: clamp(1rem, 1.4vw, 1.2rem);
+}
+
+.calloutCta {
+	margin-top: 0.5rem;
+}
+
+@media (max-width: 900px) {
+	.bottomRow {
+		grid-template-columns: 1fr;
+	}
+
+	.callout {
+		max-width: 22rem;
+	}
+}
+
+.stripHead {
+	display: block;
+	color: var(--fg-dim);
+	font-size: 0.56rem;
+}
+
+.note {
+	margin-block: 0.5rem 0.35rem;
+	color: var(--accent-text);
+}
+
+.strip p:last-child {
+	font-size: var(--fs-smallprint);
+	line-height: 1.5;
 }
 
 /* Responsive --------------------------------------------------------------- */
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
 	.grid {
 		grid-template-columns: 1fr;
-		gap: clamp(2rem, 6vw, 3.5rem);
+		gap: var(--space-xl);
 	}
 
-	.copy {
-		max-width: 44rem;
+	.visual {
+		min-height: clamp(17rem, 62vw, 24rem);
+		max-width: 34rem;
+		width: 100%;
+		margin-inline: auto;
 	}
 
 	.title {
-		max-width: 22ch;
-	}
-
-	.paper {
-		max-width: 40rem;
+		max-width: 18ch;
 	}
 }
 
 @media (max-width: 600px) {
-	.paper {
-		transform: rotate(0.6deg);
+	.visual {
+		min-height: 17rem;
 	}
 
-	.quote {
-		max-width: none;
+	.frameMain {
+		width: 70%;
 	}
 
-	.star {
-		top: -1.4rem;
-		right: -0.5rem;
+	.frameSmall {
+		width: 44%;
+	}
+
+	.arrow {
+		display: none;
 	}
 }

@@ -5,6 +5,8 @@ import {notFound} from 'next/navigation';
 import {routing, type Locale} from '@/i18n/routing';
 import {site} from '@/lib/site';
 import {hours} from '@/content/venue';
+import {HERO} from '@/content/media';
+import StageBackdrop from '@/components/ui/StageBackdrop';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import '../globals.css';
@@ -26,6 +28,8 @@ export const viewport: Viewport = {
 };
 
 const FONT_PRELOADS = [
+	'/fonts/oswald-normal-cyrillic-300-700.woff2',
+	'/fonts/oswald-normal-latin-300-700.woff2',
 	'/fonts/unbounded-normal-cyrillic-300-900.woff2',
 	'/fonts/unbounded-normal-latin-300-900.woff2',
 	'/fonts/golos-text-normal-cyrillic-400-900.woff2',
@@ -153,12 +157,17 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 			</head>
 			<body>
 				<NextIntlClientProvider>
-					<a className="skip-link" href="#main">
-						{t('skipToContent')}
-					</a>
-					<Header />
-					<main id="main">{children}</main>
-					<Footer />
+					<div className="stage">
+						<StageBackdrop image={HERO.room} priority />
+						<div className="sheet">
+							<a className="skip-link" href="#main">
+								{t('skipToContent')}
+							</a>
+							<Header />
+							<main id="main">{children}</main>
+							<Footer />
+						</div>
+					</div>
 					<script
 						type="application/ld+json"
 						dangerouslySetInnerHTML={{

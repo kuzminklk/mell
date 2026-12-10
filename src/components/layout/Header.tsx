@@ -7,29 +7,22 @@ import {localeNames, routing, type Locale} from '@/i18n/routing';
 import {mainNav, site} from '@/lib/site';
 import MellMark from '@/components/brand/MellMark';
 import MellWordmark from '@/components/brand/MellWordmark';
-import ArrowIcon from '@/components/ui/ArrowIcon';
+import {PrintStar} from '@/components/brand/Doodles';
+import CtaBar from '@/components/ui/CtaBar';
 import styles from './Header.module.css';
 
 const MENU_ID = 'site-menu';
 
-/** Sticky header with desktop navigation, locale switch and an accessible mobile panel. */
+/** Printed poster masthead: brand, tiny caps nav, locales, phone and booking bar. */
 export default function Header() {
 	const t = useTranslations();
 	const locale = useLocale() as Locale;
 	const pathname = usePathname();
 	const [open, setOpen] = useState(false);
-	const [scrolled, setScrolled] = useState(false);
 	const toggleRef = useRef<HTMLButtonElement>(null);
 	const panelRef = useRef<HTMLDivElement>(null);
 
 	const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-
-	useEffect(() => {
-		const onScroll = () => setScrolled(window.scrollY > 16);
-		onScroll();
-		window.addEventListener('scroll', onScroll, {passive: true});
-		return () => window.removeEventListener('scroll', onScroll);
-	}, []);
 
 	// Browser history navigation closes the panel; link clicks close it directly.
 	useEffect(() => {
@@ -40,7 +33,7 @@ export default function Header() {
 
 	// Close the panel when the viewport grows into the desktop layout.
 	useEffect(() => {
-		const query = window.matchMedia('(min-width: 1080px)');
+		const query = window.matchMedia('(min-width: 1024px)');
 		const onChange = () => {
 			if (query.matches) setOpen(false);
 		};
@@ -106,14 +99,14 @@ export default function Header() {
 		};
 	}, [open]);
 
-	const localeLinks = (closeOnClick: boolean) =>
+	const localeLinks = (closeOnClick: boolean, variant: 'header' | 'panel') =>
 		routing.locales.map((item) => (
 			<Link
 				key={item}
 				href={pathname || '/'}
 				locale={item}
 				lang={item}
-				className={styles.locale}
+				className={variant === 'header' ? styles.locale : styles.panelLocale}
 				data-active={item === locale ? 'true' : 'false'}
 				aria-label={localeNames[item].native}
 				aria-current={item === locale ? 'page' : undefined}
@@ -124,15 +117,10 @@ export default function Header() {
 		));
 
 	return (
-		<header
-			id="top"
-			className={styles.header}
-			data-scrolled={scrolled ? 'true' : 'false'}
-			data-open={open ? 'true' : 'false'}
-		>
-			<div className={`container ${styles.inner}`}>
+		<header className={styles.header} data-open={open ? 'true' : 'false'}>
+			<div className={styles.masthead}>
 				<Link href="/" className={styles.brand} aria-label={t('meta.siteName')}>
-					<MellMark size={38} />
+					<MellMark size={30} />
 					<span className={styles.brandText}>
 						<MellWordmark size="brand" className={styles.wordmark} />
 						<span className={styles.brandSub}>lounge bar</span>
@@ -140,7 +128,7 @@ export default function Header() {
 				</Link>
 
 				<nav className={styles.nav} aria-label={t('a11y.mainNav')}>
-					{mainNav.map((item) => (
+					{mainNav.map((item, index) => (
 						<Link
 							key={item.key}
 							href={item.href}
@@ -148,6 +136,9 @@ export default function Header() {
 							data-active={isActive(item.href) ? 'true' : 'false'}
 							aria-current={isActive(item.href) ? 'page' : undefined}
 						>
+							<span className={styles.navNum} aria-hidden="true">
+								{String(index + 1).padStart(2, '0')}
+							</span>
 							{t(`nav.${item.key}`)}
 						</Link>
 					))}
@@ -155,24 +146,16 @@ export default function Header() {
 
 				<div className={styles.actions}>
 					<nav className={styles.locales} aria-label={t('a11y.language')}>
-						{localeLinks(false)}
+						{localeLinks(false, 'header')}
 					</nav>
 
-					<a
-						href={site.phoneHref}
-						className={`${styles.phone} mono`}
-						aria-label={`${t('common.phoneLabel')}: ${site.phone}`}
-					>
+					<a href={site.phoneHref} className={`mono ${styles.phone}`}>
 						{site.phone}
 					</a>
 
-					<a
-						href={site.phoneHref}
-						className={`${styles.cta} btn btn--primary btn--small`}
-					>
-						{t('nav.book')}
-						<ArrowIcon size={12} />
-					</a>
+					<CtaBar href={site.phoneHref} size="sm" arrows="in" className={styles.cta}>
+						{t('poster.shared.ctaBar')}
+					</CtaBar>
 
 					<button
 						ref={toggleRef}
@@ -183,10 +166,19 @@ export default function Header() {
 						aria-label={open ? t('a11y.closeMenu') : t('a11y.openMenu')}
 						onClick={() => setOpen((value) => !value)}
 					>
-						<span aria-hidden="true" />
-						<span aria-hidden="true" />
+						<span className={styles.toggleBars} aria-hidden="true">
+							<span />
+							<span />
+						</span>
+						<span className={styles.toggleLabel} aria-hidden="true">
+							{t('nav.menuPage')}
+						</span>
 					</button>
 				</div>
+			</div>
+
+			<div className={styles.mastheadRule} aria-hidden="true">
+				<PrintStar size={9} />
 			</div>
 
 			<div
@@ -197,6 +189,24 @@ export default function Header() {
 				inert={!open}
 			>
 				<div className={styles.panelInner}>
+					<div className={styles.panelTop}>
+						<span className={styles.panelBrand}>
+							<MellMark size={26} />
+							<span className="wordmark wordmark--brand">MELL</span>
+						</span>
+						<button
+							type="button"
+							className={styles.panelClose}
+							aria-label={t('a11y.closeMenu')}
+							onClick={() => {
+								setOpen(false);
+								toggleRef.current?.focus();
+							}}
+						>
+							<span aria-hidden="true">×</span>
+						</button>
+					</div>
+					<p className={`label ${styles.panelLabel}`}>{t('nav.label')}</p>
 					<nav className={styles.mobileNav} aria-label={t('a11y.mainNav')}>
 						{mainNav.map((item, index) => (
 							<Link
@@ -216,10 +226,9 @@ export default function Header() {
 					</nav>
 
 					<div className={styles.panelFoot}>
-						<a href={site.phoneHref} className="btn btn--primary">
-							{site.phone}
-							<ArrowIcon />
-						</a>
+						<CtaBar href={site.phoneHref} size="bar" arrows="in">
+							{t('poster.shared.ctaBar')}
+						</CtaBar>
 						<a
 							href={site.instagram}
 							target="_blank"
@@ -228,11 +237,10 @@ export default function Header() {
 							onClick={() => setOpen(false)}
 						>
 							{site.instagramHandle}
-							<ArrowIcon size={12} />
 							<span className="sr-only">{t('a11y.external')}</span>
 						</a>
 						<nav className={styles.panelLocales} aria-label={t('a11y.language')}>
-							{localeLinks(true)}
+							{localeLinks(true, 'panel')}
 						</nav>
 					</div>
 				</div>

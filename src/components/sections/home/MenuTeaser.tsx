@@ -2,83 +2,106 @@ import {getTranslations} from 'next-intl/server';
 import {Link} from '@/i18n/navigation';
 import {PAGE} from '@/content/media';
 import Photo from '@/components/ui/Photo';
-import ArrowIcon from '@/components/ui/ArrowIcon';
-import Reveal from '@/components/ui/Reveal';
-import Starburst from '@/components/brand/Starburst';
-import Note from '@/components/brand/Note';
+import Ticker from '@/components/ui/Ticker';
+import Sticker from '@/components/brand/Sticker';
+import {PrintStar} from '@/components/brand/Doodles';
+import {stripPrintColon} from './labels';
 import styles from './MenuTeaser.module.css';
 
-/** Kitchen and bar teaser — a pinned menu collage next to the invitation to browse the menu. */
+/** Paper kitchen & bar band: food collage in paper frames, sticker tags, red ticker. */
 export default async function MenuTeaser() {
 	const t = await getTranslations('home.menuTeaser');
+	const poster = await getTranslations('poster.menu');
+	const homePoster = await getTranslations('poster.home');
 	const gallery = await getTranslations('galleryPage');
 	const tags = t.raw('tags') as string[];
+	const lines = poster.raw('lines') as string[];
+	const sectionLabels = homePoster.raw('sectionLabels') as string[];
 
 	return (
-		<section className={styles.section} aria-labelledby="menu-teaser-title">
-			<div className={`container ${styles.grid}`}>
-				<Reveal variant="fade" className={styles.collage}>
-					<figure className={`${styles.shot} ${styles.shotBurger}`}>
-						<span className={styles.tape} aria-hidden="true" />
+		<section className={`band band--paper ${styles.band}`} aria-labelledby="menu-title">
+			<span className={styles.watermarkClip} aria-hidden="true">
+				<span className={`poster-title poster-title--outline ${styles.watermark}`}>
+					{t('kicker')}
+				</span>
+			</span>
+
+			<Ticker items={tags} tone="red" size="md" className={styles.ticker} />
+
+			<div className={`band__inner ${styles.inner}`}>
+				<div className={styles.head}>
+					<p className={`label ${styles.label}`}>{stripPrintColon(sectionLabels[2])}</p>
+					<h2 id="menu-title" className={`poster-title poster-title--xl ${styles.title}`}>
+						{t('title')}
+					</h2>
+					<p className={`poster-lead ${styles.lead}`}>{t('lead')}</p>
+					<div className={styles.tags}>
+						{tags.map((tag, index) => (
+							<Sticker
+								key={tag}
+								tone={index % 3 === 0 ? 'red' : index % 3 === 1 ? 'cream' : 'ink'}
+								tilt={index % 2 === 0 ? 'left' : 'right'}
+								size="sm"
+							>
+								{tag}
+							</Sticker>
+						))}
+					</div>
+				</div>
+
+				<div className={styles.collage}>
+					<figure className={`paper-frame paper-frame--taped ${styles.shotBurger}`}>
 						<Photo
 							image={PAGE.menuBurger}
 							alt={gallery('items.5.alt')}
-							sizes="(max-width: 900px) 52vw, 20vw"
-							tone="warm"
+							sizes="(max-width: 900px) 44vw, 17vw"
 							className={styles.image}
 						/>
 					</figure>
-					<figure className={`${styles.shot} ${styles.shotPasta}`}>
+					<figure className={`paper-frame ${styles.shotPasta}`}>
 						<Photo
 							image={PAGE.menuPasta}
 							alt={gallery('items.4.alt')}
-							sizes="(max-width: 900px) 40vw, 16vw"
-							tone="warm"
+							sizes="(max-width: 900px) 38vw, 15vw"
 							className={styles.image}
 						/>
 					</figure>
-					<figure className={`${styles.shot} ${styles.shotDrink}`}>
+					<figure className={`paper-frame paper-frame--red ${styles.shotDrink}`}>
 						<Photo
 							image={PAGE.menuDrink}
 							alt={gallery('items.7.alt')}
-							sizes="(max-width: 900px) 34vw, 13vw"
-							tone="warm"
+							sizes="(max-width: 900px) 34vw, 12vw"
 							className={styles.image}
 						/>
 					</figure>
-					<figure className={`${styles.shot} ${styles.shotDessert}`}>
+					<figure className={`paper-frame paper-frame--small ${styles.shotDessert}`}>
 						<Photo
 							image={PAGE.menuDessert}
 							alt={gallery('items.6.alt')}
-							sizes="(max-width: 900px) 32vw, 12vw"
-							tone="warm"
+							sizes="(max-width: 900px) 30vw, 11vw"
 							className={styles.image}
 						/>
 					</figure>
-					<Starburst className={styles.star} size={64} />
-					<Note tone="muted" rotate="right" className={styles.caption}>
-						{t('caption')}
-					</Note>
-				</Reveal>
+					<PrintStar size={30} className={styles.star} />
+					<p className={`annotation ${styles.caption}`}>{t('caption')}</p>
+				</div>
 
-				<Reveal variant="up" delay={80} className={styles.copy}>
-					<p className="kicker">{t('kicker')}</p>
-					<h2 id="menu-teaser-title" className={`display-title ${styles.title}`}>
-						{t('title')}
-					</h2>
-					<p className={`lead ${styles.lead}`}>{t('lead')}</p>
-					<ul className={styles.tags}>
-						{tags.map((tag) => (
-							<li key={tag} className="tag tag--gold">
-								{tag}
-							</li>
-						))}
-					</ul>
-					<Link href="/menu" className={`btn btn--ghost ${styles.cta}`}>
-						{t('cta')}
-						<ArrowIcon />
+				<div className={styles.footRow}>
+					<div className={styles.notes}>
+						<p className={`label ${styles.noteLine}`}>{lines[0]}</p>
+						<p className={`label ${styles.noteLine}`}>{lines[1]}</p>
+						<p className={`mono ${styles.handNote}`}>{poster('note')}</p>
+					</div>
+					<Link href="/menu" className={`cta-bar ${styles.cta}`}>
+						<span className="cta-bar__arrow" aria-hidden="true">
+							→
+						</span>
+						<span className="cta-bar__label">{t('cta')}</span>
+						<span className="cta-bar__arrow" aria-hidden="true">
+							←
+						</span>
 					</Link>
-				</Reveal>
+				</div>
 			</div>
 		</section>
 	);

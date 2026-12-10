@@ -1,241 +1,292 @@
-/* Visit block — address, hours, booking and map links in a contact sheet. */
+/* Paper visit band — giant facts, poster hours table, printed map card. */
 
-.section {
+.band {
 	position: relative;
-	padding-block: var(--section-y);
-	background: var(--bg);
-	border-top: 1px solid var(--line-faint);
-	overflow: hidden;
+	padding-block: clamp(2.5rem, 6vw, 5rem);
 }
 
-.section::before {
+.watermarkClip {
 	position: absolute;
-	top: -10rem;
-	right: -8rem;
-	width: 30rem;
-	height: 30rem;
-	border: 1px solid var(--line-faint);
-	border-radius: 50%;
-	content: '';
+	inset: 0;
+	z-index: 0;
+	overflow: clip;
 	pointer-events: none;
+}
+
+.watermark {
+	position: absolute;
+	top: 1.2rem;
+	right: -1.5rem;
+	z-index: 0;
+	font-size: clamp(4rem, 13vw, 12rem);
+	line-height: 0.8;
+	color: transparent;
+	opacity: 0.14;
+	pointer-events: none;
+	user-select: none;
 }
 
 .inner {
 	position: relative;
+	z-index: 1;
 }
 
 .head {
 	position: relative;
-	margin-bottom: clamp(2.5rem, 5vw, 4rem);
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	column-gap: clamp(1.5rem, 4vw, 4rem);
+	row-gap: 0.6rem;
+	align-items: end;
+	margin-bottom: clamp(1.8rem, 4.5vw, 3rem);
+}
+
+.label {
+	grid-column: 1;
+	color: var(--fg-dim);
 }
 
 .title {
-	max-width: 17ch;
-	font-size: var(--fs-h2);
+	grid-column: 1;
+	max-width: 16ch;
+	font-size: clamp(2.4rem, 6.4vw, 6.4rem);
+}
+
+.lead {
+	grid-column: 2;
+	grid-row: 2 / span 2;
+	max-width: 32ch;
+	color: var(--fg-dim);
 }
 
 .star {
 	position: absolute;
-	top: -1.25rem;
+	top: -0.5rem;
 	right: 0;
-	z-index: 2;
-	color: var(--gold);
-	transform: rotate(14deg);
+	width: clamp(3.5rem, 7vw, 6rem);
+	height: auto;
+	color: var(--accent);
 }
 
-/* Contact sheet ------------------------------------------------------------ */
+/* Grid --------------------------------------------------------------------- */
 
 .grid {
 	display: grid;
-	grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-	gap: clamp(1rem, 2.2vw, 1.75rem);
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+	grid-template-areas:
+		'facts hours'
+		'map figure';
+	gap: clamp(1.4rem, 3vw, 2.4rem) clamp(1.5rem, 4vw, 4rem);
 	align-items: start;
 }
 
-.booking {
-	grid-column: 1;
-	position: relative;
+/* Giant facts -------------------------------------------------------------- */
+
+.facts {
+	grid-area: facts;
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	align-self: stretch;
-	padding: clamp(1.5rem, 3vw, 2.5rem);
-	background: var(--bg-raised);
+	gap: 0.9rem;
+	padding-right: clamp(0rem, 2vw, 2rem);
 }
 
-.hoursPanel {
-	grid-column: 2;
-	position: relative;
-	align-self: stretch;
-	padding: clamp(1.5rem, 3vw, 2.5rem);
-	background: var(--bg-raised);
-}
-
-.contacts {
-	grid-column: 1;
+.fact {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	gap: 0.55rem;
-	padding: clamp(0.5rem, 1vw, 0.75rem) 0;
+	gap: 0.15rem;
 }
 
-.figureWrap {
-	grid-column: 2;
-	justify-self: center;
-	width: min(72%, 15rem);
+.factLabel {
+	color: var(--fg-dim);
 }
+
+.address {
+	font-size: clamp(1.5rem, 3vw, 2.6rem);
+	max-width: 18ch;
+}
+
+.phone {
+	font-size: clamp(1.6rem, 3.4vw, 2.9rem);
+	letter-spacing: 0.01em;
+	transition: color var(--dur-fast) var(--ease-out);
+}
+
+.phone:hover {
+	color: var(--accent-text);
+}
+
+.annotation {
+	color: var(--accent-text);
+	max-width: 26ch;
+}
+
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1rem;
+	padding-top: 0.4rem;
+	border-top: 1px solid var(--line);
+}
+
+.link {
+	color: var(--fg);
+	text-decoration: underline;
+	text-decoration-color: var(--line-strong);
+	text-underline-offset: 0.25em;
+}
+
+.link:hover {
+	color: var(--accent-text);
+}
+
+/* Hours -------------------------------------------------------------------- */
+
+.hoursWrap {
+	grid-area: hours;
+	position: relative;
+	padding: clamp(1rem, 2vw, 1.5rem);
+	border: 1px solid var(--raw-ink-950);
+	background: var(--paper-sheet-light);
+}
+
+.hoursSticker {
+	position: absolute;
+	top: -0.7rem;
+	right: 0.8rem;
+	z-index: 2;
+}
+
+.hoursLabel {
+	color: var(--fg-dim);
+}
+
+.table {
+	margin-top: 0.45rem;
+}
+
+.hoursNote {
+	margin-top: 0.55rem;
+	color: var(--fg-dim);
+	font-size: 0.56rem;
+}
+
+/* Printed map card --------------------------------------------------------- */
+
+.map {
+	grid-area: map;
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	border: 1px solid var(--raw-ink-950);
+	background: var(--raw-paper);
+}
+
+.mapArt {
+	position: relative;
+	min-height: clamp(11rem, 18vw, 15rem);
+	border-right: 1px solid var(--raw-ink-950);
+	background:
+		repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 2.2rem),
+		repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 2.2rem),
+		var(--raw-paper);
+}
+
+.mapStreet {
+	position: absolute;
+	background: var(--raw-ink-950);
+	opacity: 0.82;
+}
+
+.mapStreet[data-horizontal='true'] {
+	top: 46%;
+	left: -10%;
+	width: 120%;
+	height: 7px;
+	transform: rotate(-4deg);
+}
+
+.mapStreet[data-vertical='true'] {
+	top: -10%;
+	left: 38%;
+	width: 6px;
+	height: 120%;
+	transform: rotate(6deg);
+}
+
+.mapPin {
+	position: absolute;
+	top: 42%;
+	left: 52%;
+	width: 0.85rem;
+	height: 0.85rem;
+	border: 3px solid var(--raw-paper);
+	border-radius: 50%;
+	background: var(--accent);
+	box-shadow: 0 0 0 1px var(--raw-ink-950);
+}
+
+.mapStar {
+	position: absolute;
+	right: 1rem;
+	bottom: 0.9rem;
+	color: var(--raw-ink-950);
+}
+
+.mapMeta {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	padding: clamp(0.8rem, 1.6vw, 1.2rem);
+	background: var(--raw-paper);
+}
+
+.mapLabel {
+	color: var(--fg-dim);
+}
+
+.coords {
+	font-size: clamp(0.72rem, 1.1vw, 0.92rem);
+	letter-spacing: 0.02em;
+}
+
+.mapNote {
+	color: var(--accent-text);
+}
+
+/* Entrance photo ----------------------------------------------------------- */
 
 .figure {
+	grid-area: figure;
 	position: relative;
-	margin: 0;
-	padding: 0.4rem;
-	background: var(--bg-soft);
-	border: 1px solid var(--line-strong);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
-	transform: rotate(var(--tilt-right));
+	justify-self: center;
+	width: min(78%, 15rem);
+	margin: -2.2rem 0 0;
+	transform: rotate(2.4deg);
 }
 
 .image {
+	display: block;
 	width: 100%;
 	height: auto;
 	aspect-ratio: 9 / 16;
 	object-fit: cover;
 }
 
-.tape {
-	position: absolute;
-	top: -0.65rem;
-	left: 18%;
-	z-index: 3;
-	width: 4rem;
-	height: 1.15rem;
-	background: var(--gold-soft);
-	border-inline: 1px dashed var(--line);
-	transform: rotate(-5deg);
-}
+/* CTA ---------------------------------------------------------------------- */
 
-.label {
-	font-size: 0.66rem;
-	letter-spacing: 0.16em;
-	color: var(--gold-text);
-}
-
-.labelSpaced {
-	margin-top: 1.1rem;
-}
-
-.phone {
-	display: inline-block;
-	margin-top: 0.6rem;
-	font-family: var(--font-display);
-	font-size: clamp(1.5rem, 2.5vw, 2.15rem);
-	font-weight: 700;
-	line-height: 1.05;
-	letter-spacing: -0.02em;
-	transition: color var(--dur) var(--ease-out);
-}
-
-.phone:hover {
-	color: var(--gold-text);
-}
-
-.hint {
-	max-width: 34ch;
-	margin-top: 0.75rem;
-	font-size: var(--fs-small);
-	line-height: 1.55;
-	color: var(--fg-dim);
-}
-
-.bookCta {
-	margin-top: auto;
-}
-
-/* Hours table -------------------------------------------------------------- */
-
-.openSticker {
-	position: absolute;
-	top: -0.8rem;
-	right: 1.25rem;
-	z-index: 3;
-	font-size: 0.62rem;
-}
-
-.table {
-	width: 100%;
-	margin-top: 0.75rem;
-	border-collapse: collapse;
-}
-
-.table th,
-.table td {
-	padding-block: clamp(0.38rem, 0.7vw, 0.52rem);
-	border-bottom: 1px solid var(--line-faint);
-	font-family: var(--font-mono);
-	font-size: var(--fs-mono);
-	font-weight: 400;
-	letter-spacing: 0.08em;
-	text-align: left;
-	text-transform: uppercase;
-}
-
-.table th {
-	width: 40%;
-	color: var(--muted);
-}
-
-.table td {
-	color: var(--fg);
-	text-align: right;
-	letter-spacing: 0.04em;
-}
-
-.table tr:last-child th,
-.table tr:last-child td {
-	border-bottom: 0;
-}
-
-.note {
-	max-width: 36ch;
-	margin-top: 1rem;
-	font-size: var(--fs-micro);
-	line-height: 1.5;
-	color: var(--muted);
-}
-
-/* Links -------------------------------------------------------------------- */
-
-.contactLink {
-	display: inline-flex;
+.ctaRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
 	align-items: center;
-	gap: 0.45rem;
-	padding-block: 0.2rem;
-	font-family: var(--font-mono);
-	font-size: var(--fs-mono);
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	gap: var(--space-md);
+	margin-top: clamp(1.5rem, 4vw, 2.6rem);
+	padding-top: 0.7rem;
+	border-top: 1px solid var(--line-strong);
+}
+
+.ctaNote {
 	color: var(--fg-dim);
-	border-bottom: 1px solid var(--line);
-	transition:
-		color var(--dur) var(--ease-out),
-		border-color var(--dur) var(--ease-out);
-}
-
-.contactLink svg {
-	color: var(--muted);
-	transition: transform var(--dur) var(--ease-out);
-}
-
-.contactLink:hover,
-.contactLink:focus-visible {
-	color: var(--gold-text);
-	border-color: var(--gold-text);
-}
-
-.contactLink:hover svg,
-.contactLink:focus-visible svg {
-	transform: translate(2px, -2px);
+	text-align: right;
+	max-width: 24ch;
 }
 
 /* Responsive --------------------------------------------------------------- */
@@ -243,36 +294,53 @@
 @media (max-width: 1000px) {
 	.head {
 		grid-template-columns: 1fr;
-		align-items: start;
 	}
 
-	.title {
-		max-width: 24ch;
+	.lead {
+		grid-column: 1;
+		grid-row: auto;
+		max-width: 46ch;
 	}
 
 	.grid {
 		grid-template-columns: 1fr;
+		grid-template-areas:
+			'facts'
+			'hours'
+			'map'
+			'figure';
 	}
 
-	.booking,
-	.hoursPanel,
-	.contacts,
-	.figureWrap {
-		grid-column: 1;
+	.figure {
+		margin-top: 0;
+		width: min(58%, 15rem);
 	}
 
-	.figureWrap {
-		width: min(58%, 16rem);
-		margin-top: 1rem;
+	.mapArt {
+		min-height: 12rem;
+	}
+
+	.ctaRow {
+		grid-template-columns: 1fr;
+	}
+
+	.ctaNote {
+		text-align: left;
+		max-width: none;
 	}
 }
 
 @media (max-width: 600px) {
-	.star {
-		display: none;
+	.watermark {
+		font-size: 4rem;
 	}
 
-	.figureWrap {
-		width: min(72%, 15rem);
+	.map {
+		grid-template-columns: 1fr;
+	}
+
+	.mapArt {
+		border-right: 0;
+		border-bottom: 1px solid var(--raw-ink-950);
 	}
 }

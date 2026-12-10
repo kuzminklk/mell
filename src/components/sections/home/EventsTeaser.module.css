@@ -1,204 +1,210 @@
-/* Events teaser — numbered occasion rows and one pinned photograph. */
+/* Bright-red occasions band with giant condensed headline and sticker set. */
 
-.section {
+.band {
 	position: relative;
-	padding-block: var(--section-y);
-	overflow: hidden;
+	padding-block: clamp(2.5rem, 6vw, 5rem);
 }
 
-.section::before {
+.watermarkClip {
 	position: absolute;
-	left: -9rem;
-	bottom: -9rem;
-	width: 28rem;
-	height: 28rem;
-	border: 1px solid var(--line-faint);
-	border-radius: 50%;
-	content: '';
+	inset: 0;
+	z-index: 0;
+	overflow: clip;
 	pointer-events: none;
 }
 
-.grid {
+.watermark {
+	position: absolute;
+	right: -2rem;
+	bottom: -1.5rem;
+	z-index: 0;
+	font-size: clamp(6rem, 18vw, 17rem);
+	line-height: 0.8;
+	color: transparent;
+	-webkit-text-stroke: 2px color-mix(in srgb, var(--raw-ink-950) 38%, transparent);
+	pointer-events: none;
+	user-select: none;
+}
+
+.inner {
+	position: relative;
+	z-index: 1;
+}
+
+.head {
 	position: relative;
 	display: grid;
-	grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-	gap: clamp(2.5rem, 6vw, 6rem);
-	align-items: center;
+	grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+	column-gap: clamp(1.5rem, 4vw, 4rem);
+	row-gap: 0.6rem;
+	align-items: end;
 }
 
-.copy {
-	display: flex;
-	flex-direction: column;
-	gap: clamp(0.9rem, 1.8vw, 1.4rem);
-}
-
-.heading {
-	gap: var(--space-md);
+.label {
+	grid-column: 1;
+	color: var(--fg-dim);
 }
 
 .title {
+	grid-column: 1;
 	max-width: 17ch;
-	font-size: var(--fs-h2);
+	font-size: clamp(2.6rem, 6.8vw, 6.8rem);
 }
 
-/* Numbered rows ------------------------------------------------------------ */
-
-.list {
-	display: flex;
-	flex-direction: column;
-	margin-top: clamp(0.5rem, 1.5vw, 1rem);
-	border-top: 1px solid var(--line);
+.lead {
+	grid-column: 2;
+	grid-row: 2 / span 2;
+	max-width: 32ch;
+	color: var(--fg-dim);
 }
 
-.list li {
-	border-bottom: 1px solid var(--line);
+.star {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: clamp(4rem, 8vw, 7rem);
+	height: auto;
+	color: var(--raw-ink-950);
 }
 
-.row {
-	display: flex;
+/* Grid --------------------------------------------------------------------- */
+
+.grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: clamp(2rem, 4vw, 4rem);
 	align-items: center;
-	gap: clamp(0.8rem, 1.6vw, 1.4rem);
-	padding-block: clamp(0.8rem, 1.4vw, 1.05rem);
-	transition:
-		color var(--dur) var(--ease-out),
-		padding-left var(--dur) var(--ease-out);
+	margin-top: clamp(1.5rem, 4vw, 2.8rem);
 }
 
-.row:hover,
-.row:focus-visible {
-	padding-left: 0.6rem;
-	color: var(--gold-text);
+.stickers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: clamp(0.5rem, 1.4vw, 1rem);
+	align-content: start;
 }
 
-.rowIndex {
-	flex: none;
-	font-size: 0.62rem;
-	letter-spacing: 0.12em;
-	color: var(--accent-text);
-}
-
-.rowTitle {
-	min-width: 0;
-	font-family: var(--font-display);
-	font-size: clamp(1.05rem, 1.7vw, 1.4rem);
-	font-weight: 500;
-	line-height: 1.15;
-	letter-spacing: -0.01em;
-	text-transform: uppercase;
-}
-
-.rowArrow {
-	flex: none;
-	margin-left: auto;
-	color: var(--muted);
-	transition:
-		color var(--dur) var(--ease-out),
-		transform var(--dur) var(--ease-out);
-}
-
-.row:hover .rowArrow,
-.row:focus-visible .rowArrow {
-	color: var(--gold-text);
-	transform: translate(2px, -2px);
-}
-
-.cta {
-	align-self: flex-start;
-	margin-top: 0.5rem;
-	color: var(--fg);
+.stickers :global(.sticker) {
+	font-size: clamp(0.95rem, 1.8vw, 1.5rem);
+	padding: 0.35em 0.6em;
 }
 
 /* Visual ------------------------------------------------------------------- */
 
 .visual {
 	position: relative;
-	min-height: clamp(22rem, 30vw, 28rem);
 }
 
 .figure {
-	position: absolute;
-	top: 0;
-	right: 4%;
+	position: relative;
+	width: min(84%, 19rem);
 	margin: 0;
-	padding: 0.45rem;
-	width: min(82%, 21rem);
-	border: 1px solid var(--line-strong);
-	background: var(--bg-soft);
-	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
-	transform: rotate(var(--tilt-right));
+	transform: rotate(2.4deg);
+}
+
+.figure :global(.paper-frame__media) {
+	display: block;
 }
 
 .image {
+	display: block;
 	width: 100%;
 	height: auto;
-	aspect-ratio: 3 / 4;
+	aspect-ratio: 4 / 5;
 	object-fit: cover;
 }
 
-.tape {
-	position: absolute;
-	top: -0.7rem;
-	left: 22%;
-	z-index: 3;
-	width: 4.6rem;
-	height: 1.2rem;
-	background: var(--gold-soft);
-	border-inline: 1px dashed var(--line);
-	transform: rotate(-6deg);
-}
-
-.sticker {
+.photoSticker {
 	position: absolute;
 	right: 2%;
-	bottom: 7%;
+	bottom: 8%;
 	z-index: 4;
 }
 
-.star {
+.arrow {
 	position: absolute;
-	top: 2%;
-	right: 0;
-	color: var(--gold);
-	transform: rotate(-12deg);
+	left: 4%;
+	bottom: -1.5rem;
+	z-index: 4;
+	color: var(--raw-ink-950);
+	transform: rotate(8deg) scaleX(-1);
+}
+
+/* CTA ---------------------------------------------------------------------- */
+
+.ctaRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 0.55fr);
+	gap: clamp(1rem, 2.5vw, 2rem);
+	align-items: center;
+	margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
+	padding-top: 0.6rem;
+	border-top: 1px solid var(--line-strong);
+}
+
+.ctaSide {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.note {
+	color: var(--fg);
+}
+
+.more {
+	color: var(--fg);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
+}
+
+.more:hover {
+	color: var(--raw-ink-950);
 }
 
 /* Responsive --------------------------------------------------------------- */
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
+	.head {
+		grid-template-columns: 1fr;
+	}
+
+	.lead {
+		grid-column: 1;
+		grid-row: auto;
+	}
+
+	.title {
+		max-width: 20ch;
+	}
+
 	.grid {
 		grid-template-columns: 1fr;
-		gap: clamp(2.5rem, 7vw, 3.5rem);
 	}
 
 	.visual {
-		min-height: clamp(20rem, 56vw, 26rem);
-		max-width: 34rem;
-		width: 100%;
-		margin-inline: auto;
+		order: -1;
 	}
 
 	.figure {
-		right: 8%;
-		width: min(72%, 20rem);
-	}
-}
-
-@media (max-width: 600px) {
-	.visual {
-		min-height: 21rem;
-	}
-
-	.figure {
-		right: 4%;
-		width: 78%;
-	}
-
-	.sticker {
-		right: 0;
-		bottom: 4%;
+		width: min(70%, 17rem);
 	}
 
 	.star {
 		display: none;
+	}
+
+	.ctaRow {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 600px) {
+	.watermark {
+		font-size: 5rem;
+	}
+
+	.stickers :global(.sticker) {
+		font-size: 0.85rem;
 	}
 }

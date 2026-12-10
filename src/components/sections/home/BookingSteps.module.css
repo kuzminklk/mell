@@ -1,0 +1,163 @@
+/* Red booking band — giant ink starburst behind the booking poster. */
+
+.band {
+	position: relative;
+	padding-block: clamp(2.5rem, 6vw, 5rem);
+	overflow: hidden;
+}
+
+.starWrap {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	z-index: 0;
+	width: clamp(20rem, 46vw, 40rem);
+	color: var(--raw-ink-950);
+	transform: translate(-50%, -50%) rotate(-9deg);
+	pointer-events: none;
+}
+
+.star {
+	width: 100%;
+	height: auto;
+}
+
+.spark {
+	position: absolute;
+	top: 1.4rem;
+	right: var(--band-gutter);
+	color: var(--raw-ink-950);
+}
+
+.inner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.label {
+	color: var(--raw-cream);
+}
+
+.title {
+	max-width: 15ch;
+	font-size: clamp(2.6rem, 7.4vw, 7.4rem);
+	color: var(--raw-cream);
+}
+
+/* Step chain --------------------------------------------------------------- */
+
+.steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(0.9rem, 2.5vw, 2.2rem);
+	width: 100%;
+	max-width: 74rem;
+	margin-top: clamp(1.4rem, 3.5vw, 2.6rem);
+	text-align: left;
+}
+
+.step {
+	position: relative;
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.8rem 0.9rem;
+	border: 1px solid var(--line-strong);
+	background: color-mix(in srgb, var(--raw-ink-950) 12%, transparent);
+}
+
+.chip {
+	margin-top: 0.1rem;
+}
+
+.stepBody {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	min-width: 0;
+}
+
+.stepTitle {
+	font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+	color: var(--raw-cream-bright);
+}
+
+.stepText {
+	font-size: var(--fs-smallprint);
+	line-height: 1.4;
+	color: var(--raw-cream);
+}
+
+.arrow {
+	position: absolute;
+	top: 50%;
+	right: -2.2rem;
+	z-index: 2;
+	color: var(--raw-cream);
+	transform: translateY(-50%) rotate(-8deg);
+}
+
+.step:last-child .arrow {
+	display: none;
+}
+
+/* Footer of the band ------------------------------------------------------- */
+
+.foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: center;
+	gap: var(--space-sm) var(--space-md);
+	margin-top: clamp(1.2rem, 3vw, 2rem);
+}
+
+.note {
+	color: var(--raw-cream-bright);
+}
+
+.extra {
+	color: var(--raw-cream);
+}
+
+.inner :global(.cta-bar) {
+	margin-top: clamp(1rem, 2.5vw, 1.6rem);
+	max-width: 60rem;
+}
+
+.ctaNote {
+	margin-top: 0.5rem;
+	color: var(--raw-cream);
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+	.step {
+		flex-direction: column;
+	}
+
+	.arrow {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.steps {
+		grid-template-columns: 1fr;
+		max-width: 28rem;
+	}
+
+	.title {
+		font-size: clamp(2.3rem, 11vw, 3.6rem);
+	}
+
+	.starWrap {
+		width: 34rem;
+		opacity: 0.9;
+	}
+}

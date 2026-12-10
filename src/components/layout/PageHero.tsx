@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import type {ImageAsset} from '@/content/media';
 import Photo from '@/components/ui/Photo';
 import Starburst from '@/components/brand/Starburst';
+import {PrintStar} from '@/components/brand/Doodles';
 import styles from './PageHero.module.css';
 
 type PageHeroProps = {
@@ -17,9 +18,9 @@ type PageHeroProps = {
 };
 
 /**
- * Shared editorial page header for inner routes: kicker, display title, lead,
- * and one tilted photograph with a handwritten caption. The public prop API is
- * stable — every inner route composes it.
+ * Shared poster page header for inner routes: `: LABEL` kicker, giant
+ * condensed title, lead, aside and one taped duotone print. The public prop
+ * API is stable — every inner route composes it.
  */
 export default function PageHero({
 	kicker,
@@ -32,29 +33,31 @@ export default function PageHero({
 	priority = true,
 }: PageHeroProps) {
 	return (
-		<section className={styles.hero}>
-			<div className={`container ${styles.grid}`}>
+		<section className={`band band--paper ${styles.hero}`}>
+			<PrintStar size={18} className={styles.heroStar} />
+			<div className={`band__inner ${styles.inner}`}>
 				<div className={styles.copy}>
-					<p className="kicker">{kicker}</p>
-					<h1 className={`display-title display-title--lg ${styles.title}`}>{title}</h1>
-					{lead ? <p className={`lead ${styles.lead}`}>{lead}</p> : null}
+					<p className={`label ${styles.kicker}`}>{kicker}</p>
+					<h1 className={`poster-title poster-title--xl ${styles.title}`}>{title}</h1>
+					{lead ? <p className={`poster-lead ${styles.lead}`}>{lead}</p> : null}
 					{aside ? <div className={styles.aside}>{aside}</div> : null}
 				</div>
 
 				{image ? (
-					<figure className={styles.figure}>
-						<span className={styles.tape} aria-hidden="true" />
+					<figure className={`paper-frame paper-frame--taped ${styles.figure}`}>
 						<Photo
 							image={image}
 							alt={imageAlt || caption || title}
-							sizes="(max-width: 900px) 100vw, 44vw"
+							sizes="(max-width: 900px) 100vw, 42vw"
 							priority={priority}
-							tone="warm"
 							className={styles.image}
 						/>
-						<Starburst className={styles.star} size={64} variant="rays" />
+						<Starburst className={styles.star} size={58} variant="spiked" outline />
+						<PrintStar size={14} className={styles.printStar} />
 						{caption ? (
-							<figcaption className={`hand ${styles.caption}`}>{caption}</figcaption>
+							<figcaption className={`annotation ${styles.caption}`}>
+								{caption}
+							</figcaption>
 						) : null}
 					</figure>
 				) : null}
