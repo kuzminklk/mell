@@ -4,6 +4,11 @@ import type {Locale} from '@/i18n/routing';
 import {pageMetadata} from '@/lib/seo';
 import {PAGE} from '@/content/media';
 import PageHero from '@/components/layout/PageHero';
+import PlayBilliards from '@/components/sections/play/PlayBilliards';
+import PlayPs5 from '@/components/sections/play/PlayPs5';
+import PlayFootball from '@/components/sections/play/PlayFootball';
+import PlayBooking from '@/components/sections/play/PlayBooking';
+import styles from './page.module.css';
 
 type PageProps = {
 	params: Promise<{locale: string}>;
@@ -25,15 +30,47 @@ export default async function PlayPage({params}: PageProps) {
 	const {locale} = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations('play');
+	const nav = await getTranslations('nav');
+
+	const jumpLinks = [
+		{href: '#billiards', num: t('billiards.num'), label: t('billiards.kicker')},
+		{href: '#ps5', num: t('ps5.num'), label: t('ps5.kicker')},
+		{href: '#football', num: t('football.num'), label: t('football.kicker')},
+		{href: '#booking', num: '', label: t('booking.kicker')},
+	];
 
 	return (
-		<PageHero
-			kicker={t('hero.kicker')}
-			title={t('hero.title')}
-			lead={t('hero.lead')}
-			image={PAGE.playBilliard}
-			imageAlt={t('hero.title')}
-			caption={t('hero.caption')}
-		/>
+		<>
+			<PageHero
+				kicker={t('hero.kicker')}
+				title={t('hero.title')}
+				lead={t('hero.lead')}
+				image={PAGE.playBilliard}
+				imageAlt={t('hero.caption')}
+				caption={t('hero.caption')}
+				aside={
+					<nav className={styles.jump} aria-label={nav('label')}>
+						{jumpLinks.map((link) => (
+							<a
+								key={link.href}
+								href={link.href}
+								className={`tag ${styles.jumpLink}`}
+							>
+								{link.num ? (
+									<span className={styles.jumpNum} aria-hidden="true">
+										{link.num}
+									</span>
+								) : null}
+								{link.label}
+							</a>
+						))}
+					</nav>
+				}
+			/>
+			<PlayBilliards />
+			<PlayPs5 />
+			<PlayFootball />
+			<PlayBooking />
+		</>
 	);
 }

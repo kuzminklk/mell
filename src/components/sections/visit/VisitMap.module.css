@@ -1,0 +1,167 @@
+.section {
+	position: relative;
+	overflow: hidden;
+	background: var(--bg-deep);
+}
+
+.inner {
+	display: grid;
+	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	gap: clamp(2.5rem, 5vw, 4.5rem);
+	align-items: center;
+}
+
+.copy {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-sm);
+}
+
+.lead {
+	max-width: 40ch;
+}
+
+.links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2xs);
+	margin-top: var(--space-2xs);
+}
+
+.city {
+	margin-top: var(--space-sm);
+	color: var(--gold-text);
+}
+
+.panel {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 4 / 3;
+	overflow: hidden;
+	border: 1px solid var(--line-strong);
+	background: var(--grad-red-spot), var(--bg-raised);
+	box-shadow: var(--shadow-photo);
+}
+
+.panel::before {
+	position: absolute;
+	inset: 0;
+	background-image:
+		repeating-linear-gradient(0deg, var(--line-faint) 0 1px, transparent 1px 3.5rem),
+		repeating-linear-gradient(90deg, var(--line-faint) 0 1px, transparent 1px 3.5rem);
+	content: '';
+}
+
+.mapArt {
+	position: absolute;
+	inset: 0;
+}
+
+.roadA,
+.roadB {
+	position: absolute;
+	left: -15%;
+	width: 130%;
+	height: 1px;
+	background: var(--line-strong);
+}
+
+.roadA {
+	top: 34%;
+	transform: rotate(16deg);
+}
+
+.roadB {
+	top: 68%;
+	transform: rotate(-11deg);
+}
+
+.street {
+	position: absolute;
+	top: -10%;
+	left: 46%;
+	width: 1px;
+	height: 120%;
+	background: var(--line);
+	transform: rotate(8deg);
+}
+
+.route {
+	position: absolute;
+	top: 48%;
+	left: -10%;
+	width: 120%;
+	height: 2px;
+	background: var(--accent);
+	box-shadow: var(--glow-red);
+	opacity: 0.6;
+	transform: rotate(-31deg);
+}
+
+.pinStar {
+	position: absolute;
+	top: 50%;
+	left: 54%;
+	color: var(--accent);
+	opacity: 0.85;
+	transform: translate(-50%, -50%) rotate(10deg);
+}
+
+.pin {
+	position: absolute;
+	top: 50%;
+	left: 54%;
+	display: grid;
+	place-items: center;
+	width: 3.4rem;
+	aspect-ratio: 1;
+	border: 1px solid var(--line-strong);
+	border-radius: 50%;
+	background: var(--bg);
+	box-shadow: var(--shadow-lift), var(--glow-red);
+	transform: translate(-50%, -50%);
+}
+
+.coords {
+	position: absolute;
+	bottom: var(--space-sm);
+	left: var(--space-sm);
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--line);
+	background: var(--bg-deep);
+	letter-spacing: var(--tracking-mono);
+	color: var(--fg-dim);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.pin {
+		animation: pin-pulse calc(var(--dur-float) * 0.5) var(--ease-in-out) infinite;
+	}
+
+	.pinStar {
+		animation: pin-turn calc(var(--dur-marquee) * 1.2) linear infinite;
+	}
+}
+
+@keyframes pin-pulse {
+	50% {
+		transform: translate(-50%, calc(-50% - 6px));
+	}
+}
+
+@keyframes pin-turn {
+	to {
+		transform: translate(-50%, -50%) rotate(370deg);
+	}
+}
+
+@media (max-width: 900px) {
+	.inner {
+		grid-template-columns: 1fr;
+	}
+
+	.panel {
+		aspect-ratio: 3 / 2;
+	}
+}

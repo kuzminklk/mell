@@ -1,0 +1,133 @@
+.section {
+	position: relative;
+	overflow: hidden;
+	background: var(--grad-red-spot), var(--bg-deep);
+}
+
+.inner {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.head {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: clamp(2rem, 5vw, 4rem);
+	align-items: start;
+}
+
+.intro {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-sm);
+}
+
+.lead {
+	max-width: 48ch;
+}
+
+.cta {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-xs);
+	padding: clamp(1.25rem, 3vw, 2rem);
+	border: 1px solid var(--line);
+	background: var(--bg-raised);
+	box-shadow: var(--shadow-card);
+}
+
+.button {
+	margin-bottom: var(--space-2xs);
+}
+
+.phone {
+	color: var(--fg-dim);
+	letter-spacing: var(--tracking-mono);
+}
+
+.hint {
+	max-width: 32ch;
+}
+
+.steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.step {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2xs);
+	padding-top: var(--space-md);
+	border-top: 1px solid var(--line-strong);
+}
+
+.stepNum {
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	font-weight: var(--weight-bold);
+	line-height: var(--lh-tight);
+	color: var(--accent-text);
+}
+
+.stepTitle {
+	font-size: var(--fs-h4);
+}
+
+.stepText {
+	max-width: 30ch;
+	color: var(--fg-dim);
+}
+
+.star {
+	position: absolute;
+	top: 12%;
+	right: 3%;
+	color: var(--gold);
+	opacity: 0.9;
+	transform: rotate(10deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.star {
+		animation: book-turn calc(var(--dur-marquee) * 0.95) linear infinite;
+	}
+}
+
+@keyframes book-turn {
+	to {
+		transform: rotate(370deg);
+	}
+}
+
+@media (max-width: 900px) {
+	.head {
+		grid-template-columns: 1fr;
+	}
+
+	.cta {
+		width: 100%;
+	}
+
+	.steps {
+		grid-template-columns: 1fr;
+	}
+
+	.star {
+		top: auto;
+		right: var(--space-sm);
+		bottom: var(--space-md);
+		opacity: 0.5;
+	}
+}
+
+@media (max-width: 560px) {
+	.step {
+		padding-top: var(--space-sm);
+	}
+}

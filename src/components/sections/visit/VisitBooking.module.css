@@ -1,0 +1,85 @@
+.section {
+	position: relative;
+	overflow: hidden;
+	background: var(--bg);
+}
+
+.inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	gap: clamp(2.5rem, 5vw, 4.5rem);
+	align-items: center;
+}
+
+.copy {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-sm);
+}
+
+.lead {
+	max-width: 46ch;
+}
+
+.note {
+	max-width: 34ch;
+}
+
+.actions {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-xs);
+}
+
+.channels {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3xs);
+	margin-top: var(--space-2xs);
+}
+
+.channel {
+	letter-spacing: var(--tracking-mono);
+	color: var(--fg);
+	transition: color var(--dur-fast) var(--ease-out);
+}
+
+.channel:hover {
+	color: var(--accent-text);
+}
+
+.star {
+	position: absolute;
+	top: 12%;
+	right: 4%;
+	color: var(--gold-text);
+	opacity: 0.8;
+	transform: rotate(12deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.star {
+		animation: booking-turn var(--dur-marquee) linear infinite;
+	}
+}
+
+@keyframes booking-turn {
+	to {
+		transform: rotate(372deg);
+	}
+}
+
+@media (max-width: 900px) {
+	.inner {
+		grid-template-columns: 1fr;
+	}
+
+	.star {
+		top: auto;
+		bottom: var(--space-sm);
+		right: var(--space-sm);
+		opacity: 0.45;
+	}
+}

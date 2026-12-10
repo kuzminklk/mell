@@ -1,0 +1,228 @@
+.section {
+	position: relative;
+	overflow: hidden;
+	background: var(--grad-gold-spot), var(--bg);
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: clamp(2rem, 4.5vw, 4rem);
+	align-items: stretch;
+}
+
+.address {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-sm);
+	padding: clamp(1.5rem, 3vw, 2.5rem);
+	border: 1px solid var(--line);
+	background: var(--bg-raised);
+}
+
+.addressText {
+	max-width: 18ch;
+	font-family: var(--font-display);
+	font-size: var(--fs-h3);
+	font-weight: var(--weight-bold);
+	line-height: var(--lh-tight);
+	letter-spacing: var(--tracking-display);
+}
+
+.addressNote {
+	max-width: 24ch;
+}
+
+.addressFoot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: var(--space-md);
+	margin-top: auto;
+	padding-top: var(--space-md);
+}
+
+.addressStar {
+	position: absolute;
+	top: var(--space-md);
+	right: var(--space-md);
+	color: var(--gold);
+	opacity: 0.8;
+	transform: rotate(12deg);
+}
+
+.hours {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+	padding: clamp(1.5rem, 3vw, 2.5rem);
+	border: 1px solid var(--line);
+	background: var(--bg);
+}
+
+.table {
+	width: 100%;
+	margin-top: var(--space-2xs);
+	border-collapse: collapse;
+}
+
+.table th,
+.table td {
+	padding-block: var(--space-2xs);
+	border-top: 1px solid var(--line);
+	text-align: left;
+	vertical-align: baseline;
+}
+
+.table tr:first-child th,
+.table tr:first-child td {
+	border-top: 0;
+}
+
+.table th {
+	padding-right: var(--space-md);
+	color: var(--gold-text);
+	font-weight: 600;
+}
+
+.table td {
+	font-variant-numeric: tabular-nums;
+	color: var(--fg);
+}
+
+.table tr[data-late='true'] td {
+	color: var(--fg-strong);
+}
+
+.table tr[data-closed='true'] td {
+	color: var(--muted);
+}
+
+.closed {
+	color: var(--fg-dim);
+	letter-spacing: var(--tracking-tight);
+}
+
+.table tr[data-late='true'] td::after {
+	display: inline-block;
+	width: 0.4rem;
+	height: 0.4rem;
+	margin-left: var(--space-2xs);
+	border-radius: 50%;
+	background: var(--gold);
+	content: '';
+	vertical-align: middle;
+}
+
+.dash {
+	padding-inline: var(--space-3xs);
+	color: var(--muted);
+}
+
+.hoursNote {
+	max-width: 34ch;
+	font-size: var(--fs-small);
+	color: var(--fg-dim);
+}
+
+.openFrom {
+	color: var(--gold-text);
+}
+
+.contacts {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+	gap: clamp(2rem, 4vw, 3.5rem);
+	align-items: center;
+	padding: clamp(1.5rem, 3vw, 2.5rem);
+	border: 1px solid var(--line);
+	background: var(--grad-gold-spot), var(--bg-raised);
+}
+
+.contactsCopy {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-sm);
+}
+
+.contactList {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-sm);
+	width: 100%;
+}
+
+.contactRow {
+	display: grid;
+	grid-template-columns: minmax(7rem, 0.35fr) 1fr;
+	gap: var(--space-sm);
+	align-items: baseline;
+	padding-top: var(--space-xs);
+	border-top: 1px solid var(--line);
+}
+
+.contactRow dt {
+	color: var(--gold-text);
+}
+
+.contactRow dd {
+	margin: 0;
+}
+
+.contactLink {
+	font-family: var(--font-display);
+	font-size: var(--fs-h4);
+	font-weight: var(--weight-bold);
+	letter-spacing: var(--tracking-tight);
+	transition: color var(--dur-fast) var(--ease-out);
+}
+
+.contactLink:hover {
+	color: var(--accent-text);
+}
+
+.contactNote {
+	max-width: 34ch;
+}
+
+.venueShot {
+	justify-self: end;
+	width: min(100%, 16rem);
+}
+
+.venuePhoto {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+}
+
+@media (max-width: 900px) {
+	.grid {
+		grid-template-columns: 1fr;
+	}
+
+	.addressStar {
+		position: static;
+		align-self: flex-end;
+	}
+
+	.contacts {
+		grid-template-columns: 1fr;
+	}
+
+	.venueShot {
+		justify-self: start;
+	}
+}
+
+@media (max-width: 560px) {
+	.contactRow {
+		grid-template-columns: 1fr;
+		gap: var(--space-3xs);
+	}
+}

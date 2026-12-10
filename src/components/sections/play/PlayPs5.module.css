@@ -1,0 +1,176 @@
+.section {
+	position: relative;
+	overflow: hidden;
+	background: var(--grad-gold-spot), var(--bg-raised);
+}
+
+.inner {
+	display: grid;
+	grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+	gap: clamp(2.5rem, 6vw, 5.5rem);
+	align-items: center;
+}
+
+.media {
+	position: relative;
+	justify-self: start;
+	width: min(100%, 36rem);
+	min-width: 0;
+}
+
+.photo {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	object-fit: cover;
+}
+
+.sticker {
+	position: absolute;
+	top: calc(var(--space-lg) * -0.5);
+	right: calc(var(--space-lg) * -0.35);
+	z-index: var(--z-raised);
+}
+
+.star {
+	position: absolute;
+	left: calc(var(--space-lg) * -0.55);
+	bottom: var(--space-xl);
+	color: var(--accent);
+	transform: rotate(-12deg);
+}
+
+.copy {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-md);
+}
+
+.heading {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: clamp(0.75rem, 2vw, 1.5rem);
+}
+
+.heading h2 {
+	max-width: 16ch;
+}
+
+.index {
+	font-size: var(--fs-numeral);
+	text-shadow: var(--glow-red);
+}
+
+.lead {
+	max-width: 46ch;
+}
+
+.games {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2xs);
+}
+
+.gamesLabel {
+	color: var(--fg-dim);
+}
+
+.gameList {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2xs);
+}
+
+.game {
+	color: var(--fg);
+}
+
+.facts {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	width: 100%;
+	gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.fact {
+	padding-top: var(--space-sm);
+	border-top: 1px solid var(--line);
+}
+
+.fact dt {
+	margin-bottom: var(--space-3xs);
+	color: var(--gold-text);
+}
+
+.factValue {
+	font-size: var(--fs-h4);
+	line-height: var(--lh-snug);
+}
+
+.note {
+	max-width: 40ch;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.star {
+		animation: pads-turn calc(var(--dur-marquee) * 0.9) linear infinite;
+	}
+
+	.sticker {
+		animation: sticker-drift calc(var(--dur-float) * 0.9) var(--ease-in-out) infinite;
+	}
+}
+
+@keyframes pads-turn {
+	to {
+		transform: rotate(348deg);
+	}
+}
+
+@keyframes sticker-drift {
+	50% {
+		translate: 0 -0.4rem;
+	}
+}
+
+@media (max-width: 900px) {
+	.inner {
+		grid-template-columns: 1fr;
+	}
+
+	.heading h2 {
+		max-width: none;
+	}
+
+	.sticker {
+		top: calc(var(--space-md) * -0.8);
+		right: calc(var(--space-sm) * -0.8);
+	}
+
+	.star {
+		left: auto;
+		right: var(--space-sm);
+		bottom: var(--space-md);
+	}
+}
+
+@media (max-width: 560px) {
+	.facts {
+		grid-template-columns: 1fr;
+		gap: 0;
+	}
+
+	.fact {
+		display: grid;
+		grid-template-columns: minmax(6rem, 0.45fr) 1fr;
+		gap: var(--space-sm);
+		align-items: baseline;
+		padding-block: var(--space-2xs);
+	}
+
+	.fact dt {
+		margin-bottom: 0;
+	}
+}
