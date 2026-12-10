@@ -1,255 +1,186 @@
-# Visual language — late-night collage
+# Visual language — the poster sheet
 
-Status: **implemented** (2026-12-10). Owner: designer.
-Related: [spec](../specs/visual-language.md) · [ADR 0003](../decisions/0003-late-night-collage-visual-language.md) · [typography.md](typography.md) · [collage-system.md](collage-system.md)
+Status: **implemented** (v2 art-direction pass, 2026-12-10). Owner: designer.
+Related: [reference-analysis.md](reference-analysis.md) · [typography.md](typography.md) · [collage-system.md](collage-system.md) · [spec](../specs/visual-language.md)
 
 ## The idea
 
-Mell is a lounge bar and billiard club in Volkovysk: red felt, warm tungsten
-lamps, PlayStation in the corner, hookah and kitchen until late. The site should
-feel like the room after dark — **a collage pinned to a black wall, not a
-nightclub template**.
+The site is a **printed poster sheet pinned over the dark billiard room**. Warm
+paper stock with a grain and a hard shadow fills the page; the room itself is only
+visible as a fixed, dim duotone photograph in the sheet's margins. Inside the
+sheet, sections are hard-edged **print bands** — paper, ink, billiard red — packed
+with condensed display type, mono annotations, duotone photo prints in paper
+frames, poster tables, stickers, stars and tickers.
 
-Everything starts from four values: billiard-room ink `#0a090b`, cream paper
-`#f4ebdd`, the red of the felt `#d8232f`, and the tungsten gold of the logo
-`#e9a13b`. Type is loud in display sizes and quiet in reading sizes. Photography
-comes from the venue itself. Decoration is physical and imperfect: rotated
-frames, offset shadows, torn tape, starbursts, ticker strips, oversized indices.
+Two family rules drive every decision:
 
-The collage is assembled, not scattered. Each viewport gets:
+1. **Sheet grammar over page grammar.** No airy landing-page sections. Every band
+   carries type, annotation and at least one collage element; bands alternate
+   colour and elements cross their boundaries.
+2. **Print, not glow.** Flats, hairlines, offset shadows, misregistration and
+   grain replace gradients, blurs and glass effects. The only "light" is the two
+   defined accent glows, and even those are used sparingly.
 
-1. **one anchor** — an oversized display line or a full-bleed photo;
-2. **one accent** — a red primary action or a red felt surface, never both
-   competing;
-3. **two or three scraps** — a starburst, a tape/sticker label, an annotation —
-   placed to overlap the edges of the anchor, not floating in empty space.
+This is the v2 reading of the KIKS reference (see
+[reference-analysis.md](reference-analysis.md)): same design family — sheet,
+blobs, condensed caps, dense annotation, duotone collage — in Mell's own palette,
+facts and languages.
 
-## How the KIKS reference was adapted (not copied)
+## Layers
 
-The art-direction study was the KIKS billiard-club concept on Behance. It was
-used to extract composition rules; none of its assets, copy, palette or type are
-in this repository.
-
-| Borrowed from the reference                                | Replaced with Mell's own                                                               |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Collage layering: photos, type and stickers overlapping    | Same layering, but built from Mell's real photography                                  |
-| Oversized display lettering as the main compositional mass | Unbounded 700–900 — a real Cyrillic-capable variable face, not custom blobby lettering |
-| Mono micro-labels and data rails                           | JetBrains Mono labels, the header rail, coordinates and the ticker                     |
-| Handwritten marginalia and drawn arrows                    | Caveat annotations (`Note`), gold or cream, one thought each                           |
-| Tape strips and sticker chips                              | `.tape` / `.sticker`, using gold/red/cream paper stock                                 |
-| Starburst marks                                            | `Starburst` with irregular, deterministic spikes — hand-drawn feel, no randomness      |
-| Ticker marquees of service words                           | `Marquee` with localized service words from the catalogue                              |
-| Monochrome / duotone photography                           | Real venue photos under warm-mono and felt-red duotone treatments                      |
-| Asymmetric editorial grids and numbered room labels        | Split headings, oversized `01`–`04` indices, 7/5 editorial splits                      |
-| **Pink + mint + black palette**                            | **Ink + billiard red + tungsten gold + cream.** No green, no blue, no pastel, no pink  |
-| **Pink felt tables and pink neon as the brand**            | **Red felt** (billiard red), red neon reflections from the venue's own room            |
-| Multi-hue gradients and glow blobs                         | Single-hue gradients only; two defined glows (`--glow-red`, `--glow-gold`)             |
-| Custom lettering with illegible blobs                      | Legible Unbounded for RU/BE/EN, with Caveat supplying the human hand                   |
-| Behance presentation screenshots                           | Production pages with localized copy, real alt text and metadata                       |
-
-The result should read as "this venue at night", not as "that concept in another
-colour". If a decision could be made by copying the reference 1:1, it is the
-wrong decision for Mell.
+| Layer   | What it is                                                                                                          | Implementation                                                   |
+| ------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Stage   | Near-black room; heavy grain; fixed dark duotone venue photo dimmed by a scrim                                      | `.stage`, `StageBackdrop` (`ui/StageBackdrop.tsx`)               |
+| Sheet   | Warm paper `#efe3cc` sheet with a 1px grain, hard shadow and visible margins (3vw on desktop, full-bleed on mobile) | `.sheet`                                                         |
+| Bands   | Full-width print stripes inside the sheet: paper / ink / billiard red / bright red                                  | `.band`, `.band--paper                                           | --ink | --red | --red-loud`, `.band__inner` |
+| Collage | Photographic prints, stickers, stars, tape, labels, tables and type placed across the bands                         | components + utilities in [collage-system.md](collage-system.md) |
 
 ## Palette
 
-Raw values live only in `src/styles/tokens.css`. Components consume the semantic
-tokens in the second column.
+Raw values live only in `src/styles/tokens.css`. The v2 palette adds warm paper
+stocks to the v1 ink/red/gold set:
 
-### Ink and cream
+| Token                                     | Value                             | Role                                                                          |
+| ----------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| `--paper-sheet` (`--raw-paper-warm`)      | `#efe3cc`                         | The poster sheet stock — dominant surface                                     |
+| `--paper-sheet-light` (`--raw-paper`)     | `#f7efe2`                         | Paper frames, chips, raised paper blocks                                      |
+| `--paper-sheet-deep` (`--raw-paper-deep`) | `#e3d2b4`                         | Paper shading, table rules                                                    |
+| `--raw-ink-950`                           | `#0a090b`                         | Ink band, ink type on paper, blob wordmark                                    |
+| `--raw-ink-1000`                          | `#050405`                         | Stage backdrop / deepest wells                                                |
+| `--accent`                                | `#d8232f`                         | Billiard-red print band, primary CTA, markers, photo offset shadows           |
+| `--accent-bright`                         | `#ff3b3f`                         | Loud red band (`--red-loud`), hover                                           |
+| `--raw-cream` / `--raw-cream-bright`      | `#f4ebdd` / `#fff8ec`             | Cream type on ink/red, blob wordmark on ink                                   |
+| `--gold` / `--gold-text` / `--gold-deep`  | `#e9a13b` / `#f2b75c` / `#7a4c0e` | Tungsten-gold **micro accent only**: starbursts, tiny labels, focus, 18+ chip |
+| `--paper-accent-text`                     | `#8f0f1a`                         | Red text on paper                                                             |
+| `--paper-gold-text`                       | `#7a4c0e`                         | Gold text on paper                                                            |
 
-| Semantic token | Raw token            | Value     | Role                                     |
-| -------------- | -------------------- | --------- | ---------------------------------------- |
-| `--bg`         | `--raw-ink-950`      | `#0a090b` | Default page ink                         |
-| `--bg-deep`    | `--raw-ink-1000`     | `#050405` | Deepest wells, full-bleed dark bands     |
-| `--bg-raised`  | `--raw-ink-900`      | `#110f12` | Raised panels, header/footer rail, cards |
-| `--bg-soft`    | `--raw-ink-850`      | `#161317` | Photo backing, hover fills               |
-| `--bg-felt`    | `--raw-felt`         | `#1d0d10` | Dark red-felt surface for game sections  |
-| `--fg`         | `--raw-cream`        | `#f4ebdd` | Body and heading type on ink             |
-| `--fg-strong`  | `--raw-cream-bright` | `#fff8ec` | Highest-emphasis display type            |
-| `--fg-dim`     | `--raw-cream-dim`    | `#cdbfad` | Secondary copy, captions                 |
-| `--muted`      | `#8f8273`            | `#8f8273` | Meta text, disabled-looking labels       |
-| `--paper`      | `--raw-cream`        | `#f4ebdd` | Cream paper surface                      |
-| `--paper-fg`   | `--raw-ink-950`      | `#0a090b` | Type on cream paper                      |
+Rules: paper is the dominant surface; ink bands are the second voice; billiard
+red is a print accent (1–2 bands, plus CTA/markers); gold never becomes a large
+field or body text. No green or blue UI hues, no multi-hue gradients. (The venue
+photography may of course contain green cloth — see Imagery.)
 
-### Accents — exactly two
+## Contrast (measured, WCAG 2.x)
 
-| Semantic token    | Value     | Allowed use                                                            |
-| ----------------- | --------- | ---------------------------------------------------------------------- |
-| `--accent`        | `#d8232f` | Red felt surfaces, markers, **one primary action per view**, selection |
-| `--accent-bright` | `#ff3b3f` | Hover of red actions, small live signals (`--live-dot`)                |
-| `--accent-deep`   | `#8f0f1a` | Red text on cream paper (`--paper-accent-text`), pressed states        |
-| `--accent-text`   | `#ff6b6f` | Small red text on ink (links, kickers)                                 |
-| `--gold`          | `#e9a13b` | Stickers, tape stock, stat marks, focus ring on ink                    |
-| `--gold-bright`   | `#f6c46a` | Gold hover, hand annotations on ink                                    |
-| `--gold-text`     | `#f2b75c` | Small gold labels (`.kicker`)                                          |
-| `--gold-deep`     | `#7a4c0e` | Gold text on cream paper (`--paper-gold-text`)                         |
+AA needs 4.5:1 for normal text, 3:1 for large text (≥24px regular / ≥18.66px
+bold) and UI boundaries. Values measured on the token hex values.
 
-Red and gold are the only accents. There is no green in the system (not even for
-"felt" — the venue's red felt is the brand), no blue, no purple, no third accent,
-and no multi-hue gradient. Single-hue gradients built from the tokens above are
-allowed and are used for the display wordmark, felt washes and paper.
+| Foreground               | Background             | Ratio       | Use                                 |
+| ------------------------ | ---------------------- | ----------- | ----------------------------------- |
+| ink `#0a090b`            | paper `#efe3cc`        | **15.64:1** | Body, display, tables on the sheet  |
+| paper-ink-soft `#4b4348` | paper                  | **7.53:1**  | Secondary copy on paper             |
+| paper-muted `#6b5f55`    | paper                  | **4.87:1**  | Meta labels on paper only           |
+| red-deep `#8f0f1a`       | paper                  | **7.34:1**  | Red text/links on paper             |
+| gold-deep `#7a4c0e`      | paper                  | **5.76:1**  | Gold labels on paper                |
+| billiard red `#d8232f`   | paper                  | 3.93:1      | Large text/borders only on paper    |
+| gold `#e9a13b`           | paper                  | **1.72:1**  | **Forbidden as text on paper**      |
+| cream `#f4ebdd`          | ink `#0a090b`          | **16.82:1** | Body/display on ink bands           |
+| muted `#8f8273`          | ink                    | 5.31:1      | Meta on ink                         |
+| accent-text `#ff6b6f`    | ink                    | 7.18:1      | Small red text on ink               |
+| gold-text `#f2b75c`      | ink                    | 11.07:1     | Gold labels on ink                  |
+| cream-bright `#fff8ec`   | billiard red `#d8232f` | **4.73:1**  | Body + display on `.band--red`      |
+| ink `#0a090b`            | bright red `#ff3b3f`   | **5.63:1**  | Body + display on `.band--red-loud` |
+| ink-900 `#110f12`        | bright red             | 5.40:1      | Secondary copy on `.band--red-loud` |
+| cream-bright             | red-deep `#8f0f1a`     | 8.84:1      | Deep-red contexts                   |
+| gold-text (focus)        | ink                    | 11.07:1     | Focus ring on ink                   |
+| ink (focus)              | paper                  | 15.64:1     | Focus ring on paper                 |
 
-### Lines, glows and overlays
+Rules that follow:
 
-| Token                        | Use                                                   |
-| ---------------------------- | ----------------------------------------------------- |
-| `--line`                     | Standard 1px hairline on ink (frames, rules, borders) |
-| `--line-strong`              | Frames that must survive against photography          |
-| `--line-faint`               | Optional ghost rules, grid marks                      |
-| `--line-red`                 | Red-tinted rules and tag borders                      |
-| `--line-gold`                | Gold-tinted tag borders                               |
-| `--line-felt`                | Hairlines on the felt surface scope                   |
-| `--scrim` / `--scrim-strong` | Photo captions/overlays; dialog backdrops             |
-| `--glow-red` / `--glow-gold` | The only glow effects in the system                   |
+- **`.band--red` carries cream type only** — no ink body text, no gold/red small
+  text (the band scope maps those signals to cream).
+- **`.band--red-loud`** is the only red field that can carry ink small text; use
+  it for the loudest one-band moment, not everywhere.
+- Never use `--accent`/`--gold` raw values for small text on paper; the band
+  scopes remap `--accent-text`/`--gold-text` to the safe deep values, so write
+  component code against the semantic tokens.
+- Selection: ink on paper / cream on ink; focus rings follow the band scope.
 
-## Contrast (measured)
+## Bands and rhythm
 
-Ratios use the WCAG 2.x relative-luminance formula, measured on the token hex
-values. AA needs **4.5:1** for normal text and **3:1** for large text (≥ 24px
-regular or ≥ 18.66px bold) and UI boundaries.
-
-| Foreground                           | Background        | Ratio       | Verdict / rule                                           |
-| ------------------------------------ | ----------------- | ----------- | -------------------------------------------------------- |
-| `--fg` `#f4ebdd`                     | `--bg`            | **16.82:1** | AA/AAA — body and display on ink                         |
-| `--fg-dim` `#cdbfad`                 | `--bg`            | **11.03:1** | AA/AAA — secondary copy, captions                        |
-| `--muted` `#8f8273`                  | `--bg`            | **5.31:1**  | AA — meta text only, not body                            |
-| `--gold-text` `#f2b75c`              | `--bg`            | **11.07:1** | AA/AAA — kickers, labels                                 |
-| `--accent-text` `#ff6b6f`            | `--bg`            | **7.18:1**  | AA — small red links                                     |
-| `--fg` on `--bg-raised`              | `#110f12`         | 16.15:1     | AA/AAA                                                   |
-| `--fg-dim` on `--bg-raised`          | `#110f12`         | 10.58:1     | AA/AAA                                                   |
-| `--muted` on `--bg-raised`           | `#110f12`         | 5.09:1      | AA                                                       |
-| `--accent` `#d8232f`                 | `--bg`            | **3.98:1**  | **Large text / surfaces only** — never small text        |
-| `--accent-bright` `#ff3b3f`          | `--bg`            | 5.63:1      | OK for large text/hover fills                            |
-| `--accent-contrast` `#fff8ec`        | `--accent`        | **4.73:1**  | AA — default red button label                            |
-| `--accent-ink` `#0a090b`             | `--accent-bright` | **5.63:1**  | AA — red button hover label (ink on bright red)          |
-| `--gold-contrast` `#0a090b`          | `--gold`          | **9.11:1**  | AA/AAA — gold button and sticker labels                  |
-| `--gold-contrast` on `--gold-bright` | `#f6c46a`         | 12.69:1     | AA/AAA — gold hover                                      |
-| `--paper-fg` `#0a090b`               | `--paper`         | **16.82:1** | AA/AAA — body on cream paper                             |
-| `--paper-fg-dim` `#4b4348`           | `--paper`         | **8.10:1**  | AA/AAA — secondary copy on paper                         |
-| `--paper-muted` `#6b5f55`            | `--paper`         | **5.24:1**  | AA — meta on paper                                       |
-| `--paper-accent-text` `#8f0f1a`      | `--paper`         | **7.90:1**  | AA — red text on paper                                   |
-| `--paper-gold-text` `#7a4c0e`        | `--paper`         | **6.20:1**  | AA — gold labels on paper                                |
-| `--accent` `#d8232f`                 | `--paper`         | 4.23:1      | Large text/borders only on paper                         |
-| `--gold` `#e9a13b`                   | `--paper`         | 1.85:1      | **Forbidden as text on cream** — use `--paper-gold-text` |
-| `--gold-text` (focus ring)           | `--bg`            | 11.07:1     | Visible focus indicator on ink                           |
-| `--paper-fg` (focus ring)            | `--paper`         | 16.82:1     | Visible focus indicator on paper                         |
-| `--fg` (selection)                   | `--accent`        | 4.73:1      | Selection is readable                                    |
-
-Rules that follow from the table:
-
-- **Never use `--accent` or `--gold` for small text on cream paper.** The paper
-  scope remaps `--accent-text`/`--gold-text` to the safe deep values, so use the
-  semantic tokens and the scope does the right thing.
-- The red button's hover is **ink on bright red** (5.63:1). Cream-on-bright-red
-  is 3.34:1 and must not be used for its small mono label.
-- Small red copy on ink uses `--accent-text`, never `--accent`.
-- Do not invent additional alpha values for text colours; use `--muted`,
-  `--fg-dim` or the accent tokens.
-
-## Surfaces and section rhythm
-
-Four ink surfaces and one paper surface. Sections **alternate**, and a page gets
-**at most one cream paper section** — paper is a collage cutout, not a theme.
-
-| Scope class                            | Paints                                      | When to use                                            |
-| -------------------------------------- | ------------------------------------------- | ------------------------------------------------------ |
-| `.surface-deep` / `.section--deep`     | `--bg-deep`                                 | Full-bleed photo/CTA bands, footer base                |
-| _(default ink)_                        | `--bg`                                      | Most narrative sections                                |
-| `.surface-raised` / `.section--raised` | `--bg-raised`                               | Cards, tables, menu list panels                        |
-| `.surface-felt` / `.section--felt`     | red felt wash (`--grad-felt` + `--bg-felt`) | Game-heavy sections: billiards, PS5, football          |
-| `.surface-paper` / `.section--paper`   | cream paper + inverted tokens               | One editorial cutout per page (menu, manifesto, visit) |
-
-Surface scopes remap the **semantic tokens**, so primitives invert automatically:
-`.kicker` turns deep gold, `.lead` turns warm grey, `.btn--primary` keeps its red
-but text switches to the safe accent, focus rings turn ink, `.panel` becomes a
-light paper card. Never write per-component overrides for paper — use the scope.
+| Band              | Paints                                      | Typical content                                       |
+| ----------------- | ------------------------------------------- | ----------------------------------------------------- |
+| `.band--paper`    | `--paper-sheet`, ink type                   | Hero, manifesto, dense rules/tables, menu             |
+| `.band--ink`      | ink, cream type                             | Photo collage band, quote/merch-like features, footer |
+| `.band--red`      | billiard red `#d8232f`, cream type (4.73:1) | One CTA/events band per page                          |
+| `.band--red-loud` | bright red `#ff3b3f`, ink type (5.63:1)     | Optional louder ticker/CTA band                       |
 
 Composition rules:
 
-- Never put paper directly against paper; always separate with ink, a photo, or a
-  rule.
-- The felt scope is a **dark red wash**, not a saturated red fill. Whole-bleed
-  red (`--accent`) is reserved for buttons, stickers, small markers and the
-  offset photo shadows.
-- Grain is a base-layer effect (`.grain`, `body::before`), not a surface.
+- Start on paper (the sheet), alternate paper/ink, place 0–2 red bands per page.
+- Bands are hard-edged and full-width; never round, never inset with a gradient.
+- Elements cross band boundaries: photo frames, stickers, numerals and labels are
+  pulled up/down by `--band-pad` fractions (`.pull-up`, `.pull-up-lg`).
+- Density target per band: a display headline, ≥2 annotation/label elements, one
+  photographic print or table, one sticker/star/doodle — no naked paragraphs.
+- Small-print columns (`.smallprint`) and `.fact` typography are first-class
+  content, not filler.
+- Only one paper sheet; the stage backdrop is never a section background.
 
-## Layout and composition
+## Poster typography, misregistration, annotation
 
-- Grid: `--container` 1440px, `--container-wide` 1680px for full editorial
-  spreads, `--container-narrow` 1040px for reading columns; gutter
-  `clamp(1.25rem, 3.4vw, 4rem)`.
-- Section rhythm: `--section-y` `clamp(4.5rem, 9vw, 9rem)`; `.section--tight`
-  for two adjacent sections that belong together.
-- Asymmetry: 7/5 or 8/4 splits, not 50/50; offset photo stacks; a display line
-  that intentionally runs against the column edge.
-- Collage pieces overlap edges but never collide with body copy. Keep 1–2
-  overlaps per group.
-- Rotations are small and tokenised: `--tilt-left` `-1.5deg`, `--tilt-right`
-  `2deg`, `--tilt-left-lg` `-4deg`, `--tilt-right-lg` `3.2deg`.
-- Photo frames get **one** offset shadow (red, gold or cream) on the side facing
-  away from the content, plus `--shadow-photo`.
-- Oversized indices (`01`–`04`) are mono/display numerals placed as a collage
-  pin, usually breaking the card's top edge (`top: -1.3rem` conventions in
-  sections). These need overflow-visible wrappers — the `Reveal` component does
-  not clip non-`clip` variants for exactly this reason.
+- Display: **Oswald** condensed 300–700, uppercase, tracking −0.01…−0.025em,
+  line-height 0.9. Sizes `--fs-poster-xl … --fs-poster-2xs` (see
+  [typography.md](typography.md)).
+- Misregistration ("ghost") is a print offset of 0.045–0.05em in red or ink:
+  `.poster-title--ghost-red|--ghost-ink|--ghost-paper`.
+- `.poster-title--outline` is a 2px stroke — Oswald has clean, non-overlapping
+  contours, so outlines stay crisp at large sizes.
+- Annotations are mono uppercase introduced by a colon (`.label`), Caveat
+  handwriting (`.annotation`, `Note`), leader rules (`.leader`) and drawn arrows
+  (`DoodleArrow`, `Scribble`).
+- Density: in a band, cap decorative marks at roughly one sticker + one star +
+  one doodle/annotation group; keep 1–3 duotone prints.
 
 ## Imagery
 
-- **Real venue photography only.** Locally committed WebP from the venue's
-  Instagram, documented in `docs/design/image-credits.md` (content owner). No stock photos,
-  no AI-generated imagery, no Instagram CDN hotlinks, no third-party embeds.
-- **Choose photos without baked-in promo text** for hero/collage slots. The
-  venue's Instagram posts often carry Cyrillic captions and prices; those belong
-  in a text overlay, not inside the image (they break `/en` and `/be`).
-- Treatment is warm-mono or felt-red duotone. Available on `Photo` via
-  `tone="mono" | "warm" | "duotone"`, or the `.photo-mono` / `.photo-warm` /
-  `.photo-duotone` classes. Reserve full-colour crops for food/gallery detail
-  where colour is the subject.
-- Frames: `.photo-frame` + `--red` / `--gold` / `--cream` offset shadow, 1px
-  `--line-strong` hairline, optional `tilt`, optional `.grain` overlay.
-- Captions use Caveat (`.photo-frame__caption`, the `caption` prop on `Photo`) —
-  short, localized, human ("Красное сукно и один шар до победы").
-- Every photo has localized alt text from the catalogues. Decorative crops are
-  `aria-hidden` or alt `""`. The collage in the hero never carries essential
-  information that only the image provides.
+- Real venue photography only, committed locally and credited in
+  [image-credits.md](image-credits.md); no stock, no AI imagery, no CDN hotlinks.
+- **Duotone/halftone reprints**: the shared pipeline renders every key photo as
+  `red` (ink→billiard red), `cream` (ink→warm cream) and `halftone` (coarse
+  ink/red print screen) variants under `public/images/duotone/`. They are the
+  default collage treatment; full colour is reserved for food prints in paper
+  frames and the stage backdrop source.
+- Prints live in `.paper-frame` (`--red`, `--taped`, `--small`) — paper mount,
+  1px ink border, hard offset shadow, tape strips, slight rotations (±1.5–4deg).
+  Use `Photo duotone="…"` with `print` for the multiply-on-paper look.
+- No baked-in promo text in collage photos (breaks `/be` and `/en`); hero/feature
+  photography must be text-free.
+- Every photo has localized alt text; decorative crops are `aria-hidden`/`alt=""`.
 
-## Decoration, texture, motion
+## Texture and motion
 
-- Decorative vocabulary: `Starburst` (burst/sparkle/rays), `Tape`, `Sticker`,
-  `Note` (handwritten annotation + drawn arrow), `.numeral` indices,
-  `.halftone`, `.grain`, `.live-dot`, marquee.
-- All decorative SVG is `aria-hidden` and `focusable="false"`.
-- Limit: **one starburst + one tape/sticker + one annotation per viewport
-  cluster.** If all three appear twice, delete one.
-- Motion: scroll reveals (`Reveal`, `up`/`fade`/`rise`/`clip`), slow float
-  (`.float`), marquee scroll, short hover nudges on buttons and links. Durations
-  `--dur-fast` 180ms, `--dur` 380ms, `--dur-slow` 900ms; easings `--ease-out`,
-  `--ease-in-out`, `--ease-spring`.
-- `prefers-reduced-motion: reduce` disables floats, marquee animation and reveal
-  transitions while keeping all content visible. No scroll-jacking, no parallax,
-  no autoplaying video, no motion library.
+- Textures: paper grain over the sheet (`--texture-paper-grain`), hatch
+  (`.hatch`), stage noise (`--texture-grain`). Grain is low-opacity and never
+  over interactive text at readable size.
+- Motion stays restrained and physical: tickers scroll/pause on hover, photos
+  and chips get a 2px tactile hover, `Reveal` fades/slides once on scroll.
+  Durations `--dur-fast/--dur/--dur-slow`; no parallax, no scroll-jacking.
+- `prefers-reduced-motion: reduce` disables tickers, floats and reveal
+  transitions while keeping all content visible.
+
+## Accessibility rules
+
+- One `h1` per page (the poster headline), heading levels never skip.
+- Text contrast per the table above; on red bands only cream/ink per the scope.
+- Focus rings visible on paper (ink) and ink (gold) surfaces.
+- Stickers/labels stay real text (not images); decorative SVGs are `aria-hidden`.
+- The mobile menu and gallery lightbox stay keyboard-operable; album/lightbox
+  and header work is unchanged from the behaviour specs.
+- Density must not break reflow: no horizontal scroll at 390px; text stays
+  zoomable (rem/clamp), overlapping decorations are absolutely positioned and
+  may hide below 620px — never the reading content.
 
 ## Do / Don't
 
-| Do                                                       | Don't                                                     |
-| -------------------------------------------------------- | --------------------------------------------------------- |
-| Use `--accent` for one primary action per view           | Paint two red buttons side by side                        |
-| Keep red and gold as **signals**                         | Use gold for body copy or gold text on cream (1.85:1)     |
-| Let one oversized display line carry the view            | Fill the screen with multiple competing display lines     |
-| Rotate collage pieces by 1.5–4 degrees                   | Rotate body copy or interactive controls                  |
-| Use real venue photos with mono/duotone treatment        | Use stock/AI imagery, or colour photos with baked-in text |
-| Write short Caveat annotations in the client's language  | Use Caveat for body copy or long sentences                |
-| Alternate ink surfaces, one cream paper section per page | Make cream the global background, or stack paper on paper |
-| Put labels in mono uppercase                             | Put paragraphs in uppercase or mono                       |
-| Reveal content on scroll with `Reveal`                   | Hide essential content behind animation or JS             |
-| Keep focus rings visible on both ink and paper           | Remove outlines or rely on hover-only states              |
-
-## Anti-patterns from the reference
-
-These are explicitly **not** part of Mell's language, even though they appear in
-the KIKS study: pink/mint pastel palette, blobby custom lettering, screenshot
-mockup collages, heavy drop shadows on type, neon-yellow highlights, oversized
-outlined Cyrillic (Unbounded's overlapping contour construction becomes visible
-as line noise in long outlined Cyrillic strings — prefer `gradient-text` for long
-display lines), and any colour outside ink/cream/red/gold.
+| Do                                                     | Don't                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------ |
+| One paper sheet, visible dark stage margins            | Full-bleed paper on desktop, or multiple sheets        |
+| Alternate paper/ink bands; 1–2 red bands               | Red as the main background or three red bands in a row |
+| Giant Oswald caps with tight line-height               | Rounded friendly sans headings, letter-spaced caps     |
+| Dense annotation: labels, stickers, smallprint         | Empty airy sections with one centred heading           |
+| Duotone prints in taped paper frames                   | Full-colour stock photos, glassy rounded cards         |
+| Gold as micro accent (stars, 18+, focus)               | Gold body text or gold blocks on paper                 |
+| Misregistration shadows, hard offset shadows           | Soft glows, blur shadows, multi-hue gradients          |
+| Elements crossing band edges by `--band-pad` fractions | Elements floating in random positions                  |
+| Real facts as giant type (phone, address, hours)       | Invented prices/events, lorem, placeholder copy        |
+| Everything responsive and AA-checked in BE/EN too      | Designing only the RU string at 1440                   |

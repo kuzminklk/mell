@@ -30,6 +30,11 @@
 	--raw-cream-bright: #fff8ec;
 	--raw-cream-dim: #cdbfad;
 
+	/* Warm print-paper stocks for the v2 poster sheet. */
+	--raw-paper: #f7efe2;
+	--raw-paper-warm: #efe3cc;
+	--raw-paper-deep: #e3d2b4;
+
 	/* Warm greys for type on cream paper (ink mixed with cream). */
 	--raw-paper-ink: #3d363a;
 	--raw-paper-ink-soft: #4b4348;
@@ -120,6 +125,54 @@
 	--scrollbar-thumb: var(--raw-ink-700);
 	--scrollbar-thumb-hover: var(--raw-ink-600);
 	--scrollbar-track: var(--bg-deep);
+
+	/* Poster sheet (v2) --------------------------------------------------- */
+
+	--paper-sheet: var(--raw-paper-warm);
+	--paper-sheet-light: var(--raw-paper);
+	--paper-sheet-deep: var(--raw-paper-deep);
+	--paper-ink: var(--raw-ink-950);
+	--stage-bg: var(--raw-ink-1000);
+	--stage-scrim: rgb(5 4 5 / 72%);
+	--sheet-max: 1560px;
+	--sheet-margin: clamp(0rem, 3vw, 3.5rem);
+	--sheet-shadow: 0 28px 80px -32px rgb(0 0 0 / 88%), 0 1px 0 rgb(244 235 221 / 10%);
+	--band-pad: clamp(1.75rem, 4.5vw, 5rem);
+	--band-gutter: clamp(1.25rem, 5vw, 5rem);
+	--table-line: rgb(10 9 11 / 32%);
+	--table-line-strong: rgb(10 9 11 / 78%);
+
+	/* Poster typography (condensed display) ------------------------------- */
+
+	--font-poster: 'Oswald', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+	--fs-poster-xl: clamp(3.6rem, 10.2vw, 10.5rem);
+	--fs-poster: clamp(2.6rem, 6.8vw, 7rem);
+	--fs-poster-sm: clamp(1.9rem, 4vw, 3.6rem);
+	--fs-poster-xs: clamp(1.35rem, 2.4vw, 2rem);
+	--fs-poster-2xs: clamp(1.1rem, 1.6vw, 1.4rem);
+	--lh-poster: 0.9;
+	--tracking-poster: -0.01em;
+	--tracking-poster-wide: 0.04em;
+	--weight-poster: 700;
+	--fs-smallprint: 0.7rem;
+	--fs-tiny: 0.62rem;
+
+	/* Misregistration (ghost) shadows ------------------------------------- */
+
+	--ghost-x: 0.045em;
+	--ghost-y: 0.05em;
+	--ghost-red: var(--accent);
+	--ghost-ink: var(--raw-ink-950);
+	--ghost-paper: var(--raw-cream-dim);
+
+	/* Print decorations ---------------------------------------------------- */
+
+	--shadow-hard: 4px 4px 0 var(--raw-ink-950);
+	--shadow-hard-red: 4px 4px 0 var(--accent);
+	--sticker-border: 1px solid var(--raw-ink-950);
+	--paper-grain-opacity: 0.5;
+	--texture-paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23p)' opacity='0.55'/%3E%3C/svg%3E");
+	--texture-hatch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-2 2 2-2M0 8 8 0M6 10 10 6' stroke='%230a090b' stroke-width='1' opacity='0.25'/%3E%3C/svg%3E");
 
 	/* Typography ---------------------------------------------------------- */
 
@@ -302,5 +355,121 @@
 	--line: var(--line-felt);
 	--line-strong: rgb(216 35 47 / 38%);
 	--focus-color: var(--gold-text);
+	color: var(--fg);
+}
+
+/* v2 poster sheet + band scopes --------------------------------------------
+   The sheet is a warm paper stock; bands inside it are printed in paper, ink
+   or billiard red. Each scope re-maps the semantic tokens so every primitive
+   inverts correctly, exactly like the v1 `.surface-paper` scope. `paper` is
+   the sheet default; `ink`, `red` and `red-loud` are its inversions.
+   Contrast: ink on paper 16.8:1; paper on ink 16.8:1; paper on red 4.7:1;
+   ink on bright red 5.6:1 (see docs/design/visual-language.md). */
+
+.sheet,
+.band--paper,
+.surface-paper,
+.section--paper {
+	--bg: var(--paper-sheet);
+	--bg-raised: var(--paper-sheet-light);
+	--bg-soft: var(--paper-sheet-deep);
+	--fg: var(--raw-ink-950);
+	--fg-strong: var(--raw-ink-1000);
+	--fg-dim: var(--raw-paper-ink-soft);
+	--muted: var(--raw-paper-ink-muted);
+	--muted-strong: var(--raw-paper-ink-soft);
+	--line: var(--paper-line);
+	--line-strong: var(--paper-line-strong);
+	--line-faint: rgb(10 9 11 / 7%);
+	--line-red: rgb(216 35 47 / 55%);
+	--line-gold: rgb(122 76 14 / 45%);
+	--accent-text: var(--paper-accent-text);
+	--gold-text: var(--paper-gold-text);
+	--focus-color: var(--raw-ink-950);
+	--selection-bg: var(--raw-ink-950);
+	--selection-fg: var(--raw-cream-bright);
+	--table-line: rgb(10 9 11 / 32%);
+	--table-line-strong: rgb(10 9 11 / 78%);
+	--ghost-contrast: var(--ghost-red);
+	color: var(--fg);
+}
+
+.band--ink,
+.surface-deep,
+.section--deep {
+	--bg: var(--raw-ink-950);
+	--bg-raised: var(--raw-ink-900);
+	--bg-soft: var(--raw-ink-850);
+	--fg: var(--raw-cream);
+	--fg-strong: var(--raw-cream-bright);
+	--fg-dim: var(--raw-cream-dim);
+	--muted: #8f8273;
+	--muted-strong: #b3a695;
+	--line: rgb(244 235 221 / 16%);
+	--line-strong: rgb(244 235 221 / 34%);
+	--line-faint: rgb(244 235 221 / 8%);
+	--line-red: rgb(216 35 47 / 55%);
+	--line-gold: rgb(233 161 59 / 45%);
+	--accent-text: #ff6b6f;
+	--gold-text: #f2b75c;
+	--focus-color: var(--gold-text);
+	--selection-bg: var(--accent);
+	--selection-fg: var(--raw-cream-bright);
+	--table-line: rgb(244 235 221 / 26%);
+	--table-line-strong: rgb(244 235 221 / 62%);
+	--ghost-contrast: var(--ghost-red);
+	color: var(--fg);
+}
+
+/* Billiard-red print band: cream type (4.7:1). Gold/red text is unwelcome on
+   red, so the scope maps those signals to cream. */
+.band--red {
+	--bg: var(--accent);
+	--bg-raised: var(--accent-deep);
+	--bg-soft: var(--accent-deep);
+	--fg: var(--accent-contrast);
+	--fg-strong: var(--raw-cream-bright);
+	--fg-dim: var(--raw-cream);
+	--muted: var(--raw-cream);
+	--muted-strong: var(--raw-cream-bright);
+	--line: rgb(255 248 236 / 34%);
+	--line-strong: rgb(255 248 236 / 58%);
+	--line-faint: rgb(255 248 236 / 16%);
+	--line-red: rgb(10 9 11 / 45%);
+	--line-gold: rgb(255 248 236 / 40%);
+	--accent-text: var(--raw-cream-bright);
+	--gold-text: var(--raw-cream-bright);
+	--focus-color: var(--raw-cream-bright);
+	--selection-bg: var(--raw-ink-950);
+	--selection-fg: var(--raw-cream-bright);
+	--table-line: rgb(255 248 236 / 40%);
+	--table-line-strong: var(--raw-cream-bright);
+	--ghost-contrast: var(--ghost-ink);
+	color: var(--fg);
+}
+
+/* Bright "print red": ink type (5.6:1) for the loudest posters/CTA bands. */
+.band--red-loud {
+	--bg: var(--accent-bright);
+	--bg-raised: var(--accent);
+	--bg-soft: var(--accent);
+	--fg: var(--raw-ink-950);
+	--fg-strong: var(--raw-ink-1000);
+	--fg-dim: var(--raw-ink-900);
+	--muted: var(--raw-ink-800);
+	--muted-strong: var(--raw-ink-900);
+	--line: rgb(10 9 11 / 36%);
+	--line-strong: rgb(10 9 11 / 62%);
+	--line-faint: rgb(10 9 11 / 16%);
+	--line-red: rgb(10 9 11 / 52%);
+	--line-gold: rgb(10 9 11 / 40%);
+	--accent-text: var(--raw-red-deep);
+	--gold-text: var(--raw-ink-900);
+	--focus-color: var(--raw-ink-950);
+	--selection-bg: var(--raw-ink-950);
+	--selection-fg: var(--raw-cream-bright);
+	--table-line: rgb(10 9 11 / 36%);
+	--table-line-strong: rgb(10 9 11 / 78%);
+	--ghost-contrast: var(--ghost-ink);
 	color: var(--fg);
 }

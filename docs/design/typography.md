@@ -1,206 +1,152 @@
-# Typography — Mell
+# Typography — v2 poster typography
 
-Status: **implemented** (2026-12-10). Owner: designer.
+Status: **implemented** (v2 art-direction pass, 2026-12-10). Owner: designer.
 Related: [visual-language.md](visual-language.md) · [collage-system.md](collage-system.md) · [spec: visual language](../specs/visual-language.md)
 
-Mell uses four self-hosted families, each with one job. The display face is the
-brand; the body face is the reading voice; the hand is the human annotation; the
-mono is the data layer.
+v2 shifts the display voice to a condensed poster face. Unbounded is demoted to
+the small brand lockup; Oswald carries every headline.
 
-## Families, roles and loading
+## Families and roles
 
-| Family             | Token            | Role                                                   | Weights available  |
-| ------------------ | ---------------- | ------------------------------------------------------ | ------------------ |
-| **Unbounded**      | `--font-display` | Display headings, MELL wordmark, big numerals, marquee | 300–900 (variable) |
-| **Golos Text**     | `--font-body`    | Body copy, leads, descriptions, menu text              | 400–900 (variable) |
-| **Caveat**         | `--font-hand`    | Handwritten annotations, photo captions, quote marks   | 400–700 (variable) |
-| **JetBrains Mono** | `--font-mono`    | Kickers, labels, buttons, data, coordinates, ticker    | 400–700 (variable) |
+| Family             | Token            | Role                                                                                         | Weights            |
+| ------------------ | ---------------- | -------------------------------------------------------------------------------------------- | ------------------ |
+| **Oswald**         | `--font-poster`  | Poster display, headlines, subheads, buttons/CTA bars, tickers, tables' headers, giant facts | 300–700 (variable) |
+| **Golos Text**     | `--font-body`    | Body copy, descriptions, menu text, table cells                                              | 400–900            |
+| **JetBrains Mono** | `--font-mono`    | `: LABEL` annotations, micro text, numbers, coordinates, small print caps                    | 400–700            |
+| **Caveat**         | `--font-hand`    | Handwritten margin notes, photo captions                                                     | 400–700            |
+| **Unbounded**      | `--font-display` | Small brand lockup only (`MellWordmark`, `MellMark` wordmark)                                | 300–900            |
 
-- Files live in `public/fonts` as `woff2`, split by subset (Cyrillic, Latin,
-  Cyrillic-ext, Latin-ext) and vendored by `scripts/fetch-fonts.py`. Licences are
-  SIL Open Font License 1.1 — see the script header.
-- `src/styles/fonts.css` declares the `@font-face` rules with `font-display:
-swap` and per-subset `unicode-range`. Do not edit it by hand; re-run the script.
-- The locale layout (`src/app/[locale]/layout.tsx`) preloads only the core
-  Cyrillic + Latin Unbounded and Golos Text subsets. Extra subsets and the hand/
-  mono faces load through normal font loading.
-- No CDN fonts, no Google Fonts requests, no `@import` from the network.
+Fallback stacks: `'Arial Narrow'`, `'Helvetica Neue'` for poster; system sans for
+body; `'Courier New'` for mono; generic cursive for Caveat. Fallbacks are
+emergency-only (offline/very old browsers) and are never part of the design.
 
-Fallback stacks in the tokens are emergency-only renders (`Arial Black`,
-`Helvetica Neue`, a generic cursive, `Courier New`). They never appear on a
-normal connection and must not be used to design around.
+## Loading and preload
+
+- Self-hosted woff2 subsets in `public/fonts/`, vendored by
+  `scripts/fetch-fonts.py`: Unbounded, **Oswald**, Golos Text, Caveat, JetBrains
+  Mono; Cyrillic / Cyrillic-ext / Latin / Latin-ext each.
+- `src/styles/fonts.css` is generated — do not hand-edit; re-run the script.
+- **Locale layout preload requirement** (frontend owner): add
+  `/fonts/oswald-normal-cyrillic-300-700.woff2` and
+  `/fonts/oswald-normal-latin-300-700.woff2` to the existing preload list (keep
+  the Unbounded Cyrillic/Latin preloads for the lockup). Oswald is above the fold
+  on every page; a late swap there is visible.
+- `font-display: swap`, per-subset `unicode-range`, no external font requests.
 
 ## Type scale
 
-Sizes are fluid clamps stored as tokens. Use the token, never a raw size.
+| Token                                                                                   | Value                            | Class / use                                                                    |
+| --------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------ |
+| `--fs-poster-xl`                                                                        | `clamp(3.6rem, 10.2vw, 10.5rem)` | `.poster-title--xl` — hero statements                                          |
+| `--fs-poster`                                                                           | `clamp(2.6rem, 6.8vw, 7rem)`     | `.poster-title` default — band headlines                                       |
+| `--fs-poster-sm`                                                                        | `clamp(1.9rem, 4vw, 3.6rem)`     | `.poster-title--sm`, `SectionHeading` titles                                   |
+| `--fs-poster-xs`                                                                        | `clamp(1.35rem, 2.4vw, 2rem)`    | `.poster-title--xs`, small band titles                                         |
+| `--fs-poster-2xs`                                                                       | `clamp(1.1rem, 1.6vw, 1.4rem)`   | `.poster-lead`, buttons, CTA labels                                            |
+| `--fs-smallprint`                                                                       | `0.7rem`                         | `.smallprint`, `.poster-smallprint`, step copy                                 |
+| `--fs-tiny`                                                                             | `0.62rem`                        | `.label`, chips, table headers, ticker caps                                    |
+| `--lh-poster`                                                                           | `0.9`                            | Poster display line-height                                                     |
+| `--tracking-poster`                                                                     | `-0.01em`                        | Poster default tracking                                                        |
+| `--tracking-poster-wide`                                                                | `0.04em`                         | Poster caps that need air (tickers, small caps)                                |
+| `--fs-wordmark`                                                                         | `clamp(4.5rem, 19vw, 16rem)`     | Legacy `.wordmark` (Unbounded lockup) — v2 uses `BlobWordmark` for hero/footer |
+| `--fs-lead` / `--fs-body` / `--fs-mono` / `--fs-quote` / `--fs-numeral` / `--fs-hand` … | v1 scale                         | Golos body, mono labels, Caveat notes, outlines                                |
 
-| Token                 | Value                            | Class / usage                                         |
-| --------------------- | -------------------------------- | ----------------------------------------------------- |
-| `--fs-wordmark`       | `clamp(4.5rem, 19vw, 16rem)`     | Home hero MELL (`.wordmark--hero`)                    |
-| `--fs-display-xl`     | `clamp(4rem, 14vw, 12rem)`       | Oversized statement lines                             |
-| `--fs-display`        | `clamp(3.2rem, 9vw, 8rem)`       | `.display-title--xl`                                  |
-| `--fs-h1`             | `clamp(2.6rem, 6.4vw, 5.4rem)`   | Page `h1`, `.display-title--lg`, `.wordmark--display` |
-| `--fs-h2`             | `clamp(2rem, 4.2vw, 3.6rem)`     | `.display-title` (default section heading)            |
-| `--fs-h3`             | `clamp(1.4rem, 2.4vw, 2rem)`     | `.display-title--sm`, card titles                     |
-| `--fs-h4`             | `clamp(1.1rem, 1.5vw, 1.35rem)`  | Small sub-headings                                    |
-| `--fs-lead`           | `clamp(1.1rem, 1.5vw, 1.35rem)`  | `.lead`, intro paragraphs                             |
-| `--fs-body`           | `clamp(1rem, 1.1vw, 1.1rem)`     | `body` default, paragraphs                            |
-| `--fs-small`          | `0.95rem`                        | Compact lists, menu descriptions                      |
-| `--fs-caption`        | `0.85rem`                        | Photo captions, footnotes                             |
-| `--fs-micro`          | `0.8rem`                         | Very small data labels where mono is too wide         |
-| `--fs-mono`           | `0.75rem`                        | `.mono`, `.kicker`, `.link-underline`                 |
-| `--fs-tag`            | `0.7rem`                         | `.tag`, `.sticker` chips                              |
-| `--fs-button`         | `0.78rem`                        | `.btn` label                                          |
-| `--fs-button-sm`      | `0.72rem`                        | `.btn--small`                                         |
-| `--fs-button-lg`      | `0.82rem`                        | `.btn--large`                                         |
-| `--fs-quote`          | `clamp(1.6rem, 3.4vw, 2.6rem)`   | `.quote` (display sans quote)                         |
-| `--fs-quote-hand`     | `clamp(1.9rem, 4.2vw, 3.2rem)`   | `.quote--hand`                                        |
-| `--fs-hand`           | `clamp(1.2rem, 2vw, 1.6rem)`     | `.hand`, `.note`                                      |
-| `--fs-hand-lg`        | `clamp(1.6rem, 3vw, 2.4rem)`     | `.hand--lg`                                           |
-| `--fs-numeral`        | `clamp(2.8rem, 6vw, 5.2rem)`     | `.numeral` indices `01`–`04`                          |
-| `--fs-marquee`        | `clamp(0.95rem, 1.6vw, 1.35rem)` | `.marquee__item`                                      |
-| `--fs-photo-caption`  | `clamp(1.05rem, 1.4vw, 1.3rem)`  | `.photo-frame__caption`                               |
-| `--fs-wordmark-brand` | `1.15rem`                        | Header/footer MELL (`MellWordmark size="brand"`)      |
+`h1–h6` default to Oswald (`--font-poster`, 700, `--lh-poster`). Body copy default
+is Golos Text at `--fs-body` / 1.6. Use the tokens; never raw sizes in modules.
 
 ## Leading and tracking
 
-| Token                | Value      | Applied to                                            |
-| -------------------- | ---------- | ----------------------------------------------------- |
-| `--lh-display`       | `0.92`     | Display headings (`h1–h6` default, `.display-title`)  |
-| `--lh-tight`         | `1.05`     | Small display titles (`.display-title--sm`), `.quote` |
-| `--lh-snug`          | `1.35`     | Dense lists, table rows                               |
-| `--lh-lead`          | `1.55`     | `.lead`                                               |
-| `--lh-body`          | `1.6`      | `body` paragraphs                                     |
-| `--tracking-tighter` | `-0.045em` | Hero wordmark, oversized numerals                     |
-| `--tracking-display` | `-0.025em` | Display titles                                        |
-| `--tracking-tight`   | `-0.01em`  | Small display titles                                  |
-| `--tracking-normal`  | `0`        | Body, hand annotations                                |
-| `--tracking-mono`    | `0.1em`    | `.mono` data labels                                   |
-| `--tracking-label`   | `0.16em`   | `.kicker`, uppercase micro labels                     |
-| `--tracking-button`  | `0.12em`   | Button labels                                         |
-| `--tracking-tag`     | `0.08em`   | Tags and stickers                                     |
-| `--tracking-marquee` | `0.08em`   | Marquee items                                         |
-
-Display type is **uppercase** (`.display-title` applies `text-transform:
-uppercase`); tiny mono labels are uppercase too. Golos Text body is **never**
-uppercase, never letter-spaced negatively, never set in Unbounded.
+- Poster display: line-height 0.9–0.94, tracking −0.01 to −0.025em. Do not track
+  tighter than `--tracking-poster` on long Cyrillic lines — collisions appear.
+- Long multi-line headlines: `text-wrap: balance` is set on `h1–h6` and
+  `.poster-title`; prefer manual `<br>` for 2–3-line poster splits (see hero spec).
+- Body: 1.55–1.6, max `--measure` 58ch; small print 1.4–1.45.
+- `: LABEL` mono annotations: uppercase, `--fs-tiny`, tracking 0.06em; the colon is
+  rendered by `.label::before` — do not type it into the copy.
+- Buttons/CTA: Oswald 500 uppercase, tracking 0.05em; CTA bar labels scale with
+  the bar (`clamp(1.05rem, 2.4vw, 2rem)` at full width).
 
 ## Specimens
 
-### Display hierarchy
+### Poster headline with notes and ghost print
 
 ```html
-<p class="kicker">Что внутри</p>
-<h2 class="display-title">Четыре причины не уходить домой</h2>
-<p class="lead">Всё в одном месте: играете, ужинаете и остаётесь до закрытия.</p>
+<p class="label">: НОВОГО ФОРМАТА</p>
+<h1 class="poster-title poster-title--xl">
+	ТВОЁ ЛЮБИМОЕ<br />
+	ЗАВЕДЕНИЕ<br />
+	<span class="poster-title--outline">В ГОРОДЕ</span>
+</h1>
+<p class="annotation">играй до утра →</p>
 ```
 
-- Kicker: JetBrains Mono 600, `--fs-mono`, `--tracking-label`, `--gold-text`.
-- Title: Unbounded 700, `--fs-h2`, uppercase, `--lh-display`.
-- Lead: Golos Text 400, `--fs-lead`, `--fg-dim`, max `--measure` 58ch.
-
-Use `.display-title--xl` only for a deliberate oversized statement, at most once
-per page. `SectionHeading` (`align="start|split|center"`) renders the
-kicker/index/title/lead combination for you.
-
-### The wordmark
-
-MELL is always Unbounded 900, uppercase, `--tracking-tighter`, line-height 0.78.
-Never letter-space it out, never use a system font, never put it on a photo
-without a scrim or frame backing.
-
-```tsx
-<MellWordmark size="brand" />            // header/footer lockup
-<MellWordmark size="display" variant="outline" />
-<MellWordmark size="hero" variant="gradient" as="p" />
-```
-
-`variant="gradient"` uses the single-hue `--grad-display` (bright cream to aged
-cream, clipped to text). `variant="outline"` uses `-webkit-text-stroke` — see the
-caveat below.
-
-### Annotations
-
-Caveat is a **marginalia voice**, not body copy. One short thought per note,
-ideally ≤ 40 characters, gold or cream, often tilted.
-
-```tsx
-<Note tone="gold" rotate="left" arrow="right">стол у окна</Note>
-<p class="hand">Бильярд — это шахматы в движении</p>
-```
-
-Never set a paragraph in Caveat, never use it for navigation, form labels or
-required information that only exists in the annotation.
-
-### Data labels
+### Band heading, lead and small print
 
 ```html
-<p class="mono">53.1535° N · 24.4583° E</p>
-<span class="tag tag--gold">Русский · американский</span>
-<span class="sticker sticker--red">PS5</span>
+<SectionHeading kicker="ЭТО МЕСТО" title="ГДЕ ИГРАЮТ БЕЗ НАПРЯЖЕНИЯ" ghost />
+<p class="poster-lead">Красное сукно, приглушённый свет, PlayStation в углу…</p>
+<div class="smallprint">
+	<p>: РУССКИЙ И АМЕРИКАНСКИЙ БИЛЬЯРД</p>
+	<p>: PLAYSTATION 5 ДО 4 ИГРОКОВ</p>
+</div>
 ```
 
-JetBrains Mono uppercase, `--tracking-mono` or the tag/button tracking tokens.
-Digits are tabular-friendly; coordinates, phone numbers, hours and indices stay
-in mono so they read as data, not prose.
+### Giant typographic fact
 
-## Cyrillic, Belarusian and Latin
+```html
+<p class="label">: БРОНЬ СТОЛА</p>
+<p class="fact">+375 33 992 44 44</p>
+```
 
-- Unbounded is **much wider in uppercase Cyrillic** than in Latin (measured
-  ≈ 0.94em per Cyrillic capital vs ≈ 0.76em per Latin in the display sizes used
-  by the generated OG cards). Cyrillic display lines therefore need shorter
-  lines, smaller clamps or more line breaks; let `text-wrap: balance` help, and
-  test `/be` first because Belarusian copy is usually the longest.
-- Belarusian uses `ў`, `і`, `е` variants and can be longer than Russian; do not
-  design a card, chip or button that only fits the Russian string. Buttons are
-  `white-space: nowrap` — check the longest locale before adding a long label.
-- Latin islands (MELL, PS5, Instagram, Google Maps, coordinates, `18+`) are
-  allowed inside localized copy and are not translated. Keep them exactly as
-  written.
-- Do not manually hyphenate display type. Unbounded does not ship a hyphenation
-  dictionary and broken display words look like mistakes.
+## The wordmark
 
-## Outline type — accepted caveat
+Two different brand marks, two jobs:
 
-`-webkit-text-stroke` on Unbounded renders the font's underlying contour
-construction, so at large sizes long outlined strings show faint internal lines
-(e.g. Cyrillic `Д`, `В`, `А`). This is a property of this particular variable
-font. Rules:
+- **`BlobWordmark`** (hero/footer/section accents): hand-drawn SVG, not type.
+  Four bean letters built from capsule strokes + swelling circles, thin scribble
+  loops and tiny spaced `M E L L` marks. Tones: `ink` (paper/red bands), `cream`
+  and `red` (ink bands), `paper`, `outline` (flat bands). Props: `loops`,
+  `labels`, `size` (`hero`/`band`/`accent`), `decorative`, `label`. Footer giant
+  crop: wrap in `.blob-crop.blob-crop--bottom` (+ `--half`).
+- **`MellWordmark` / `MellMark`** (header/footer lockup, favicon family):
+  Unbounded 900 `MELL`, tight tracking; the small brand cue, never a hero
+  headline in v2.
 
-- Use outline for **short Latin/digit lockups** (`MELL`, `01`, `04`) at
-  `--text-stroke-width` 1.5px, or for decorative marks where the "sketched"
-  texture is acceptable.
-- For long Cyrillic display lines prefer `.display-title--gradient` /
-  `.gradient-text` or a plain solid cream line.
-- Never outline body copy, labels or controls.
+Rules: never stretch/letter-space the blob (it is an SVG); the blob is
+brand-Latin only; keep `label="MELL"` so an `h1` around it has a text name; set
+`decorative` only when a real text MELL is adjacent.
+
+## Cyrillic, Belarusian, Latin
+
+- Oswald's Cyrillic is narrower than Unbounded's; headline strings fit, but
+  **Belarusian is the longest locale** — check `/be` first when setting `<br>`
+  splits or nowrap chips.
+- Poster display is uppercase; uppercase Cyrillic `Ё`, `Ў`, `І` read fine in
+  Oswald. Do not manually hyphenate display type.
+- Latin brand islands (`MELL`, `PS5`, `Instagram`, `18+`, coordinates) stay
+  Latin inside localized copy.
+- Outline type on Oswald is clean; still restrict outlines to short lines at
+  ≥40px and never use outlines for body/labels.
 
 ## Accessibility
 
-- Body copy is `--fs-body` 16–17.6px with 1.6 leading — never below 16px for
-  reading paragraphs.
-- Small text (mono labels, tags, captions) is 11–13px and only uses AA-safe token
-  pairs: `--gold-text`, `--accent-text`, `--fg-dim`, `--muted` on ink;
-  `--paper-gold-text`, `--paper-accent-text`, `--paper-fg-dim`,
-  `--paper-muted` on cream. See the contrast table in
-  [visual-language.md](visual-language.md).
-- Do not use text-as-image for content. The only text baked into images is the
-  generated OG card, which duplicates the page's title/description and is
-  described by the `ogAlt` alt text.
-- Honour user font scaling: sizes are in `rem`/`clamp`, never fixed `px` for
-  copy. `clamp()` keeps the 390px layout readable without horizontal scroll.
-- Underline links that are not obviously links; the mono `.link-underline`
-  pattern draws its rule on hover/focus, so also keep the label itself
-  descriptive (`Смотреть меню`, not `Подробнее`).
+- Body text ≥16px with 1.6 leading; mono labels ≥11px using `--gold-text`,
+  `--accent-text`, `--fg-dim`, `--muted` (ink) or the paper-scope equivalents.
+- On red bands: cream type only (4.73:1); ink type only on `.band--red-loud`
+  (5.63:1). Never gold/red small text on red.
+- Stay in `rem`/`clamp`; no fixed px copy sizes; no text baked into images (the
+  generated OG card duplicates title/description and has `ogAlt`).
+- `.label::before` adds the colon for screen readers as text content — fine, but
+  never make the colon the only label delimiter in interactive controls.
 
 ## Do / Don't
 
-| Do                                                  | Don't                                                    |
-| --------------------------------------------------- | -------------------------------------------------------- |
-| Use Unbounded uppercase for display, tight tracking | Substitute a system sans for Unbounded                   |
-| Keep Golos Text 400–500 for reading, 1.6 leading    | Set paragraphs in mono or Caveat                         |
-| One display idea per viewport                       | Stack three equal display headlines                      |
-| Use `--fs-*`, `--lh-*`, `--tracking-*` tokens       | Hardcode `font-size: 42px` / `letter-spacing: 1px`       |
-| Let Caveat annotate, not explain                    | Use Caveat for headings, labels or body                  |
-| Uppercase only display and short mono labels        | Uppercase long body copy or menu descriptions            |
-| Localize and test `/be` (longest strings)           | Design to the Russian string and let Belarusian overflow |
-| Keep Latin brand islands as written (`MELL`, `PS5`) | Transliterate the wordmark                               |
+| Do                                             | Don't                                                      |
+| ---------------------------------------------- | ---------------------------------------------------------- |
+| Oswald uppercase for all display               | Use Unbounded as a headline face again                     |
+| 2–3 manual line breaks in hero/band headlines  | Let a 6-word uppercase line wrap unattended at 390px       |
+| `: LABEL` mono annotations via `.label`        | Type the colon manually or use gold body labels            |
+| Caveat for one short human thought             | Caveat for body copy, labels or steps                      |
+| Blob wordmark for the hero/footer mass         | Letter-space/stretch the blob or outline it at small sizes |
+| Ghost offset 0.045–0.05em in red/ink           | Soft drop shadows or glow behind type                      |
+| Preload Oswald cyr+lat in the locale layout    | New CDN fonts or another display face                      |
+| Test `/be` (longest) and 390px before shipping | Design only the RU desktop string                          |

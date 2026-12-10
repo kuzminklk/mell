@@ -1,64 +1,69 @@
-# Design documentation — Mell
+# Design documentation — Mell (v2 poster sheet)
 
-The design system behind the Mell site: the "late-night collage" identity, the
-token vocabulary in `src/styles/`, and the brand/UI primitives in
-`src/components/brand/` and `src/components/ui/`.
+The design system behind the Mell site since the v2 art-direction pass: a warm
+printed **poster sheet** pinned over a dark duotone venue backdrop, adapted from
+the KIKS billiard-club site reference. Everything here is implemented in
+`src/styles/` and `src/components/{brand,ui}/`.
 
-| Document                                 | Contents                                                                                                                                   |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [visual-language.md](visual-language.md) | Identity, palette with measured WCAG contrast, surfaces, imagery, motion, do/don't, how the KIKS reference was adapted rather than copied  |
-| [typography.md](typography.md)           | Families, roles, type scale and specimens, tracking/leading, wordmark rules, Cyrillic vs Latin notes, accessibility                        |
-| [collage-system.md](collage-system.md)   | Token reference, every global class and React primitive with its API, composition patterns for sections, extension rules, asset generation |
-| `image-credits.md` (content owner)       | Photo source account, dates and usage notes in this directory                                                                              |
+| Document                                       | Contents                                                                                 |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [reference-analysis.md](reference-analysis.md) | KIKS → Mell device inventory, adapted-not-cloned decision, risks                         |
+| [visual-language.md](visual-language.md)       | Concept, paper/ink/red bands, measured WCAG contrast, imagery, density rules, do/don't   |
+| [typography.md](typography.md)                 | Oswald poster type, Golos/JetBrains/Caveat roles, scale, wordmark, preloads              |
+| [collage-system.md](collage-system.md)         | Tokens, every global class, every React primitive, composition recipes, duotone pipeline |
+| [image-credits.md](image-credits.md)           | Photo source account and usage notes (content owner)                                     |
 
 ## Status
 
-Status: **implemented** (2026-12-10). The tokens, primitives, brand assets and
-these documents exist in the working tree; the site is being assembled on top of
-them by the frontend owners. Contrast values in the tables were measured, not
-estimated. The design docs describe what the code does today — if a rule here
-and a rule in the code disagree, the code and this document both need a fix in
-the same change.
+Status: **implemented** in the working tree (2026-12-10, v2 design foundation).
+The frontend owners are rebuilding layout/pages on top of this contract; the
+static visual contract is the prototype in `.cache/design-v2/` (not shipped):
+
+- `.cache/design-v2/hero-1440.png` — poster hero at 1440×900
+- `.cache/design-v2/hero-390.png` — poster hero at 390×844
+- `.cache/design-v2/full-1440.png` — full prototype page (bands, tables, footer)
+- `.cache/design-v2/hero-annotated-1440.png` + `hero-spec.md` — annotated hero spec
 
 ## Who reads what
 
-- **Section owners** (`src/components/sections/**`): start with
-  [collage-system.md](collage-system.md) — the class vocabulary and component
-  API are the contract. Use [visual-language.md](visual-language.md) for art
-  direction decisions, [typography.md](typography.md) for type roles.
-- **Layout/page owners**: the same, plus the layout utilities (`.container`,
-  `.section`, `.full-bleed`) and surface scopes (`.surface-paper`,
-  `.surface-felt`).
-- **Content owner**: [visual-language.md](visual-language.md) § Imagery and the
-  image credits file. Copy lives in `messages/`, not in components.
-- **QA / release**: the accessibility and motion sections at the end of
-  [visual-language.md](visual-language.md).
+- **Section owners**: [collage-system.md](collage-system.md) is the contract
+  (classes + component props); [hero-spec.md](../../.cache/design-v2/hero-spec.md)
+  and the prototype screenshots are the fidelity target.
+- **Layout owner**: sheet/stage wrapper (`.stage` > `StageBackdrop` > `.sheet`),
+  band rhythm, header/footer inside the sheet. Oswald preloads in the locale
+  layout (see [typography.md](typography.md)).
+- **Content owner**: [visual-language.md](visual-language.md) § Imagery + the
+  image credits file. Copy stays in `messages/`.
+- **QA / release**: accessibility and motion sections of
+  [visual-language.md](visual-language.md); contrast table below is measured.
 
 ## Source of truth
 
-| Layer                                 | Location                                      | Rule                                                                                     |
-| ------------------------------------- | --------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Colour, type, layout, motion, effects | `src/styles/tokens.css`                       | The only place raw colour literals live. Components use semantic tokens.                 |
-| Global primitives                     | `src/styles/components.css`                   | Class vocabulary documented in [collage-system.md](collage-system.md).                   |
-| Base layer                            | `src/styles/base.css`                         | Reset, document defaults, focus/selection/scrollbar, layout utilities, reveal fallbacks. |
-| React primitives                      | `src/components/brand/`, `src/components/ui/` | Props documented in [collage-system.md](collage-system.md).                              |
-| Brand assets                          | `public/brand/`, `public/og/`, favicon/icons  | Generated by `scripts/generate-brand-assets.py`.                                         |
+| Layer                                       | Location                                      | Rule                                                                                                                          |
+| ------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Colour, type, layout, motion, print effects | `src/styles/tokens.css`                       | Only place raw colour literals live                                                                                           |
+| Global primitives                           | `src/styles/components.css`                   | v1 class names still work; v2 poster system appended below                                                                    |
+| Base layer                                  | `src/styles/base.css`                         | Reset, focus/selection/scrollbar, layout utilities, reduced-motion fallbacks                                                  |
+| React primitives                            | `src/components/brand/`, `src/components/ui/` | Props in [collage-system.md](collage-system.md)                                                                               |
+| Duotone reprints                            | `public/images/duotone/`                      | Generated by `scripts/generate-duotone.py` from committed originals                                                           |
+| Brand/OG assets                             | `public/brand/`, `public/og/`, favicon/icons  | Generated by `scripts/generate-brand-assets.py` in the v2 language (poster-sheet OG cards, paper blob icons, blob/ball marks) |
 
-## Regenerating brand and OG assets
+## Regeneration commands
 
 ```bash
-python3 scripts/generate-brand-assets.py     # favicon, app icons, brand mark, all OG cards
-python3 scripts/generate-og.py               # per-locale OG cards only (alias for --og-only)
+python3 scripts/fetch-fonts.py            # self-hosted woff2 (Unbounded, Oswald, Golos, Caveat, JetBrains Mono)
+python3 scripts/generate-duotone.py       # public/images/duotone/*.webp (PIL only, deterministic)
+python3 scripts/generate-duotone.py --check   # manifest/aspect/size validation
+python3 scripts/generate-duotone.py --only hero-room play-ps5   # subset
+python3 scripts/generate-brand-assets.py  # favicon, app icons, OG cards (headless Chrome; v1 artwork)
 ```
-
-The generator renders local HTML with headless Chrome using the same self-hosted
-WebFonts and venue photography as the site; it never fetches anything from the
-network. OG copy is read from `messages/{locale}.json` so it follows the
-catalogues. Details and the guard against stale opening-hours claims are in
-[collage-system.md](collage-system.md) § Brand and OG assets
 
 ## Related documentation
 
 - [Spec: visual language](../specs/visual-language.md) — acceptance criteria
-- [ADR 0003: late-night collage visual language](../decisions/0003-late-night-collage-visual-language.md)
-- [Spec: accessibility](../specs/accessibility.md), [ADR 0004: local photography](../decisions/0004-local-instagram-photography.md)
+  (still describes the v1 language; the v2 update is owned by the docs writer)
+- [Spec: accessibility](../specs/accessibility.md)
+- [ADR 0003: visual language](../decisions/0003-late-night-collage-visual-language.md)
+  (v1 decision record; v2 adaptation is documented in
+  [reference-analysis.md](reference-analysis.md))
+- [ADR 0004: local photography](../decisions/0004-local-instagram-photography.md)

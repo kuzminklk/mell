@@ -489,8 +489,8 @@
 /* Type treatments ---------------------------------------------------------- */
 
 .display-title {
-	font-family: var(--font-display);
-	font-size: var(--fs-h2);
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-sm);
 	font-weight: var(--weight-bold);
 	letter-spacing: var(--tracking-display);
 	line-height: var(--lh-display);
@@ -498,21 +498,25 @@
 }
 
 .display-title--xl {
-	font-size: var(--fs-display);
+	font-size: var(--fs-poster-xl);
 }
 
 .display-title--lg {
-	font-size: var(--fs-h1);
+	font-size: var(--fs-poster);
 }
 
 .display-title--sm {
-	font-size: var(--fs-h3);
+	font-size: var(--fs-poster-2xs);
 	letter-spacing: var(--tracking-tight);
 	line-height: var(--lh-tight);
 }
 
 .display-title--tight {
 	letter-spacing: var(--tracking-tighter);
+}
+
+.display-title--ghost {
+	text-shadow: var(--ghost-x) var(--ghost-y) 0 var(--ghost-red);
 }
 
 /* Outlined display type mirrors the KIKS outline-lettering, in our own font. */
@@ -543,7 +547,7 @@
 }
 
 .quote {
-	font-family: var(--font-display);
+	font-family: var(--font-poster);
 	font-size: var(--fs-quote);
 	font-weight: var(--weight-medium);
 	line-height: var(--lh-tight);
@@ -561,7 +565,7 @@
 
 /* Oversized editorial index (01–04). */
 .numeral {
-	font-family: var(--font-display);
+	font-family: var(--font-poster);
 	font-size: var(--fs-numeral);
 	font-weight: var(--weight-black);
 	line-height: 0.82;
@@ -710,7 +714,7 @@
 	align-items: center;
 	gap: 2.5rem;
 	margin-right: 2.5rem;
-	font-family: var(--font-display);
+	font-family: var(--font-poster);
 	font-size: var(--fs-marquee);
 	font-weight: var(--weight-medium);
 	letter-spacing: var(--tracking-marquee);
@@ -886,4 +890,1034 @@
 	.live-dot {
 		animation: none;
 	}
+}
+
+/* ==========================================================================
+   v2 — POSTER SHEET SYSTEM
+   The page is a warm paper poster pinned over a dark duotone venue backdrop.
+   Inside the sheet, sections are hard-edged print bands: paper / ink / red.
+   These rules are additive: v1 class names keep working, but display type,
+   stickers, tape and buttons are re-skinned below in the poster language.
+   ========================================================================== */
+
+/* Stage and sheet ---------------------------------------------------------- */
+
+.stage {
+	position: relative;
+	min-height: 100dvh;
+	padding-block: var(--sheet-margin);
+	background: var(--stage-bg);
+}
+
+.stage-backdrop {
+	position: fixed;
+	inset: 0;
+	z-index: var(--z-base);
+	overflow: hidden;
+	background: var(--stage-bg);
+	pointer-events: none;
+}
+
+.stage-backdrop__media {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.85;
+	filter: grayscale(1) contrast(1.08) brightness(0.62);
+}
+
+.stage-backdrop__scrim {
+	position: absolute;
+	inset: 0;
+	background: var(--stage-scrim);
+	background-image: var(--grad-ink-fade-up);
+}
+
+.sheet {
+	position: relative;
+	z-index: var(--z-raised);
+	width: min(100% - 2 * var(--sheet-margin), var(--sheet-max));
+	margin-inline: auto;
+	background: var(--paper-sheet);
+	box-shadow: var(--sheet-shadow);
+	overflow: clip;
+}
+
+/* Printed paper grain over the whole sheet (decorative, non-interactive). */
+.sheet::after {
+	position: absolute;
+	inset: 0;
+	z-index: 20;
+	pointer-events: none;
+	background-image: var(--texture-paper-grain);
+	content: '';
+	mix-blend-mode: multiply;
+	opacity: var(--paper-grain-opacity);
+}
+
+@media (max-width: 720px) {
+	.stage {
+		padding-block: 0;
+	}
+
+	.sheet {
+		width: 100%;
+		box-shadow: none;
+	}
+}
+
+/* Bands -------------------------------------------------------------------- */
+
+.band {
+	position: relative;
+	padding-block: var(--band-pad);
+}
+
+.band--flush {
+	padding-block: 0;
+}
+
+.band--tight {
+	padding-block: clamp(1rem, 2.5vw, 2rem);
+}
+
+.band--paper {
+	background: var(--paper-sheet);
+}
+
+.band--ink {
+	background: var(--raw-ink-950);
+}
+
+.band--red {
+	background: var(--accent);
+}
+
+.band--red-loud {
+	background: var(--accent-bright);
+}
+
+.band--border-top {
+	border-top: 1px solid var(--line-strong);
+}
+
+.band__inner {
+	position: relative;
+	width: 100%;
+	max-width: var(--container-wide);
+	margin-inline: auto;
+	padding-inline: var(--band-gutter);
+}
+
+.band--bleed .band__inner {
+	max-width: none;
+	padding-inline: 0;
+}
+
+.band__grid {
+	display: grid;
+	gap: clamp(1.5rem, 3.5vw, 3.5rem);
+}
+
+/* Poster typography -------------------------------------------------------- */
+
+.poster-title {
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster);
+	font-weight: var(--weight-poster);
+	line-height: var(--lh-poster);
+	letter-spacing: var(--tracking-poster);
+	text-transform: uppercase;
+	text-wrap: balance;
+}
+
+.poster-title--xl {
+	font-size: var(--fs-poster-xl);
+}
+
+.poster-title--lg {
+	font-size: var(--fs-poster);
+}
+
+.poster-title--sm {
+	font-size: var(--fs-poster-sm);
+}
+
+.poster-title--xs {
+	font-size: var(--fs-poster-xs);
+	line-height: 0.94;
+}
+
+.poster-title--thin {
+	font-weight: 300;
+}
+
+.poster-title--regular {
+	font-weight: 400;
+}
+
+.poster-title--medium {
+	font-weight: 500;
+}
+
+.poster-title--tight {
+	letter-spacing: -0.025em;
+}
+
+.poster-title--wide {
+	letter-spacing: var(--tracking-poster-wide);
+}
+
+.poster-title--outline {
+	color: transparent;
+	-webkit-text-stroke: 2px var(--fg);
+	text-stroke: 2px var(--fg);
+}
+
+.poster-title--ghost-red {
+	text-shadow: var(--ghost-x) var(--ghost-y) 0 var(--ghost-red);
+}
+
+.poster-title--ghost-ink {
+	text-shadow: var(--ghost-x) var(--ghost-y) 0 var(--ghost-ink);
+}
+
+.poster-title--ghost-paper {
+	text-shadow: var(--ghost-x) var(--ghost-y) 0 var(--ghost-paper);
+}
+
+/* Inline "highlighter" print block behind words. */
+.poster-title--highlight,
+.highlight {
+	background: var(--fg);
+	box-decoration-break: clone;
+	color: var(--bg);
+	padding: 0 0.1em;
+	-webkit-box-decoration-break: clone;
+}
+
+.highlight--red {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.highlight--ink {
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.highlight--paper {
+	background: var(--raw-paper);
+	color: var(--raw-ink-950);
+}
+
+.poster-lead {
+	max-width: var(--measure);
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-2xs);
+	font-weight: 400;
+	line-height: 1.3;
+}
+
+.poster-body {
+	max-width: var(--measure);
+	font-size: var(--fs-body);
+	line-height: var(--lh-body);
+}
+
+.poster-smallprint {
+	font-size: var(--fs-smallprint);
+	line-height: 1.45;
+}
+
+.smallprint {
+	font-size: var(--fs-smallprint);
+	line-height: 1.45;
+	columns: 3;
+	column-gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.smallprint--2 {
+	columns: 2;
+}
+
+.smallprint--4 {
+	columns: 4;
+}
+
+.fact {
+	font-family: var(--font-poster);
+	font-size: clamp(1.6rem, 3.4vw, 3rem);
+	font-weight: 600;
+	line-height: 0.95;
+	letter-spacing: -0.01em;
+	text-transform: uppercase;
+}
+
+.fact--mono {
+	font-family: var(--font-mono);
+	font-size: clamp(1rem, 1.6vw, 1.35rem);
+	font-weight: 500;
+	letter-spacing: 0.04em;
+}
+
+/* Annotations, labels and rules -------------------------------------------- */
+
+.label {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.35em;
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	font-weight: 500;
+	letter-spacing: 0.06em;
+	line-height: 1.3;
+	text-transform: uppercase;
+	color: var(--fg);
+}
+
+.label::before {
+	content: ':';
+	margin-right: 0.1em;
+}
+
+.label--asterisk::before {
+	content: '*';
+}
+
+.label--plus::before {
+	content: '+';
+}
+
+.label--dim {
+	color: var(--fg-dim);
+}
+
+.label--red {
+	color: var(--accent-text);
+}
+
+.label--lg {
+	font-size: var(--fs-smallprint);
+}
+
+.annotation {
+	font-family: var(--font-hand);
+	font-size: clamp(1.15rem, 2vw, 1.55rem);
+	font-weight: 500;
+	line-height: 1.05;
+	color: var(--fg);
+}
+
+.leader {
+	display: inline-block;
+	min-width: 2rem;
+	height: 1px;
+	background: var(--fg);
+	flex: 1;
+	opacity: 0.8;
+}
+
+.leader--dotted {
+	height: 0;
+	background: none;
+	border-top: 1px dashed var(--fg);
+}
+
+.leader--soft {
+	opacity: 0.4;
+}
+
+.rule--ink {
+	background: var(--fg);
+	opacity: 0.85;
+}
+
+.rule--dotted {
+	height: 0;
+	background: none;
+	border-top: 1px dotted var(--fg);
+}
+
+/* Sticker chips, tape, numbered chips -------------------------------------- */
+
+.sticker {
+	background: var(--raw-paper);
+	border: var(--sticker-border);
+	border-radius: 0;
+	box-shadow: none;
+	color: var(--raw-ink-950);
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	line-height: 1.1;
+	padding: 0.3em 0.5em;
+	transform: rotate(var(--tilt-left));
+	white-space: nowrap;
+}
+
+.sticker--red {
+	background: var(--accent);
+	color: var(--accent-contrast);
+	transform: rotate(var(--tilt-right));
+}
+
+.sticker--cream {
+	background: var(--raw-paper);
+	color: var(--raw-ink-950);
+}
+
+.sticker--ink {
+	background: var(--raw-ink-950);
+	border-color: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.sticker--gold {
+	background: var(--gold);
+	border-color: var(--raw-ink-950);
+	color: var(--raw-ink-950);
+}
+
+.sticker--outline {
+	background: transparent;
+	color: var(--fg);
+}
+
+.sticker--flat {
+	transform: none;
+}
+
+.sticker--tilt-left {
+	transform: rotate(var(--tilt-left));
+}
+
+.sticker--tilt-right {
+	transform: rotate(var(--tilt-right));
+}
+
+.sticker--lg {
+	font-size: var(--fs-mono);
+	padding: 0.4em 0.65em;
+}
+
+.tape {
+	background: rgb(247 239 226 / 86%);
+	border: 1px solid rgb(10 9 11 / 45%);
+	box-shadow: none;
+	clip-path: none;
+	color: var(--raw-ink-950);
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	padding: 0.28em 0.7em;
+	transform: rotate(var(--tape-rotate, var(--tilt-left)));
+}
+
+.tape--red {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.tape--ink {
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.tape--gold {
+	background: var(--gold);
+	color: var(--raw-ink-950);
+}
+
+.num-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: var(--chip-size, 1.75rem);
+	height: var(--chip-size, 1.75rem);
+	border-radius: 50%;
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	font-weight: 700;
+	line-height: 1;
+}
+
+.num-chip--paper {
+	background: var(--raw-paper);
+	border: 1px solid var(--raw-ink-950);
+	color: var(--raw-ink-950);
+}
+
+.num-chip--red {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.num-chip--lg {
+	--chip-size: 2.5rem;
+	font-size: var(--fs-smallprint);
+}
+
+/* Step chains: numbered chips joined by drawn arrows. */
+.step {
+	position: relative;
+	display: flex;
+	gap: 0.75rem;
+	align-items: flex-start;
+}
+
+.step__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	padding-top: 0.1rem;
+}
+
+/* CTA bar — the reference's "→ ЗАБРОНИРОВАТЬ ←" print bar ------------------ */
+
+.cta-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: clamp(0.6rem, 2vw, 2.5rem);
+	width: 100%;
+	padding: 0.5em 0.8em;
+	border: 1px solid var(--raw-ink-950);
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+	font-family: var(--font-poster);
+	font-size: clamp(1.05rem, 2.4vw, 2rem);
+	font-weight: 500;
+	letter-spacing: 0.01em;
+	line-height: 1;
+	text-align: center;
+	text-transform: uppercase;
+	transition:
+		background-color var(--dur-fast) var(--ease-out),
+		border-color var(--dur-fast) var(--ease-out),
+		color var(--dur-fast) var(--ease-out);
+}
+
+.cta-bar__arrow {
+	font-family: var(--font-poster);
+	font-size: 1.2em;
+	font-weight: 400;
+	line-height: 0.8;
+}
+
+.cta-bar__label {
+	flex: 1;
+}
+
+a.cta-bar:hover,
+a.cta-bar:focus-visible {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.cta-bar--paper {
+	border-color: var(--raw-ink-950);
+	background: var(--raw-paper);
+	color: var(--raw-ink-950);
+}
+
+.cta-bar--red {
+	border-color: var(--raw-ink-950);
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+a.cta-bar--paper:hover,
+a.cta-bar--paper:focus-visible,
+a.cta-bar--red:hover,
+a.cta-bar--red:focus-visible {
+	border-color: var(--raw-ink-950);
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.cta-bar--inline {
+	display: inline-flex;
+	gap: 0.6em;
+	width: auto;
+	padding: 0.32em 0.6em;
+	font-size: var(--fs-poster-2xs);
+}
+
+.cta-bar--sm {
+	padding: 0.4em 0.7em;
+	font-size: clamp(0.9rem, 1.7vw, 1.2rem);
+}
+
+/* Ticker with star separators --------------------------------------------- */
+
+.ticker {
+	display: flex;
+	overflow: hidden;
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.ticker__track {
+	display: flex;
+	flex: none;
+	animation: marquee-scroll var(--dur-marquee) linear infinite;
+	will-change: transform;
+}
+
+.ticker:hover .ticker__track,
+.ticker:focus-within .ticker__track {
+	animation-play-state: paused;
+}
+
+.ticker__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 1em;
+	padding: 0.5em 0.9em;
+	font-family: var(--font-poster);
+	font-size: clamp(0.85rem, 1.5vw, 1.2rem);
+	font-weight: 500;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.ticker__star {
+	width: 0.8em;
+	height: 0.8em;
+	flex: none;
+}
+
+.ticker--paper {
+	background: var(--raw-paper);
+	color: var(--raw-ink-950);
+}
+
+.ticker--red {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.ticker--lg .ticker__item {
+	padding: 0.6em 0.9em;
+	font-size: clamp(1.1rem, 2.2vw, 1.8rem);
+}
+
+/* Poster tables ------------------------------------------------------------ */
+
+.poster-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-family: var(--font-body);
+	font-size: clamp(0.8rem, 1vw, 0.92rem);
+	line-height: 1.3;
+}
+
+.poster-table th {
+	padding: 0.5rem 0.55rem;
+	border: 1px solid var(--fg);
+	background: var(--fg);
+	color: var(--bg);
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-align: left;
+	text-transform: uppercase;
+}
+
+.poster-table td {
+	padding: 0.45rem 0.55rem;
+	border-bottom: 1px solid var(--table-line);
+	vertical-align: middle;
+}
+
+.poster-table tr:last-child td {
+	border-bottom-color: var(--table-line-strong);
+}
+
+.time-cell {
+	display: inline-block;
+	padding: 0.12rem 0.4rem;
+	background: var(--fg);
+	color: var(--bg);
+	font-family: var(--font-mono);
+	font-size: var(--fs-tiny);
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+.time-cell--closed {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.cell--closed {
+	color: var(--accent-text);
+}
+
+/* Paper photo frames ------------------------------------------------------- */
+
+.paper-frame {
+	position: relative;
+	margin: 0;
+	padding: 0.45rem 0.45rem 0;
+	border: 1px solid var(--raw-ink-950);
+	background: var(--raw-paper);
+	box-shadow: var(--shadow-hard);
+}
+
+.paper-frame img {
+	display: block;
+	width: 100%;
+	height: auto;
+	object-fit: cover;
+}
+
+.paper-frame__caption {
+	display: block;
+	padding: 0.4rem 0.2rem 0.45rem;
+	font-family: var(--font-hand);
+	font-size: clamp(1rem, 1.4vw, 1.25rem);
+	line-height: 1.1;
+	color: var(--raw-ink-950);
+}
+
+.paper-frame--red {
+	box-shadow: var(--shadow-hard-red);
+}
+
+.paper-frame--flat {
+	box-shadow: none;
+}
+
+.paper-frame--small {
+	padding: 0.3rem 0.3rem 0;
+}
+
+.paper-frame--taped::before,
+.paper-frame--taped::after {
+	position: absolute;
+	width: 4.2rem;
+	height: 1.25rem;
+	border: 1px solid rgb(10 9 11 / 18%);
+	background: rgb(247 239 226 / 82%);
+	content: '';
+}
+
+.paper-frame--taped::before {
+	top: -0.55rem;
+	left: 0.9rem;
+	transform: rotate(-7deg);
+}
+
+.paper-frame--taped::after {
+	right: 0.9rem;
+	bottom: -0.35rem;
+	transform: rotate(5deg);
+}
+
+.img-print {
+	filter: contrast(1.02);
+	mix-blend-mode: multiply;
+}
+
+/* Print textures and blocks ------------------------------------------------ */
+
+.grain-paper {
+	position: relative;
+}
+
+.grain-paper::after {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image: var(--texture-paper-grain);
+	content: '';
+	mix-blend-mode: multiply;
+	opacity: var(--paper-grain-opacity);
+}
+
+.hatch {
+	position: relative;
+}
+
+.hatch::after {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background-image: var(--texture-hatch);
+	content: '';
+	opacity: 0.5;
+}
+
+.ink-block {
+	padding: var(--space-md);
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.paper-block {
+	padding: var(--space-md);
+	border: 1px solid var(--raw-ink-950);
+	background: var(--raw-paper);
+	color: var(--raw-ink-950);
+}
+
+.bordered {
+	border: 1px solid var(--fg);
+}
+
+/* Composition utilities ---------------------------------------------------- */
+
+.pull-up {
+	margin-top: calc(var(--band-pad) * -0.45);
+}
+
+.pull-up-lg {
+	margin-top: calc(var(--band-pad) * -0.8);
+}
+
+.pull-down {
+	margin-bottom: calc(var(--band-pad) * -0.45);
+}
+
+.pull-down-lg {
+	margin-bottom: calc(var(--band-pad) * -0.8);
+}
+
+.crop-box {
+	overflow: hidden;
+}
+
+.cols-2 {
+	columns: 2;
+	column-gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+.cols-3 {
+	columns: 3;
+	column-gap: clamp(1rem, 2.5vw, 2.5rem);
+}
+
+@media (max-width: 900px) {
+	.smallprint,
+	.cols-3 {
+		columns: 2;
+	}
+}
+
+@media (max-width: 600px) {
+	.smallprint,
+	.cols-2,
+	.cols-3 {
+		columns: 1;
+	}
+}
+
+/* Poster buttons (re-skin of the v1 .btn family) --------------------------- */
+
+.btn {
+	border-radius: 0;
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-2xs);
+	font-weight: 500;
+	letter-spacing: 0.05em;
+	min-height: 2.9rem;
+	padding: 0.55rem 1.15rem;
+}
+
+.btn--primary {
+	border-color: var(--raw-ink-950);
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.btn--primary:hover {
+	border-color: var(--raw-ink-950);
+	background: var(--accent-bright);
+	color: var(--raw-ink-950);
+}
+
+.btn--gold {
+	border-color: var(--raw-ink-950);
+	background: var(--gold);
+	color: var(--raw-ink-950);
+}
+
+.btn--gold:hover {
+	border-color: var(--raw-ink-950);
+	background: var(--gold-bright);
+	color: var(--raw-ink-950);
+}
+
+.btn--ghost {
+	border-color: var(--fg);
+	color: var(--fg);
+}
+
+.btn--ghost:hover {
+	border-color: var(--fg);
+	background: var(--fg);
+	color: var(--bg);
+}
+
+.btn--paper {
+	border-color: var(--raw-ink-950);
+	background: var(--raw-paper);
+	color: var(--raw-ink-950);
+}
+
+.btn--paper:hover {
+	border-color: var(--raw-ink-950);
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.btn--ink {
+	border-color: var(--raw-ink-950);
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.btn--ink:hover {
+	border-color: var(--accent);
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+/* Tactile hover for framed photos and sticker chips. */
+@media (prefers-reduced-motion: no-preference) {
+	.paper-frame,
+	.sticker {
+		transition:
+			transform var(--dur) var(--ease-out),
+			box-shadow var(--dur) var(--ease-out);
+	}
+
+	.paper-frame:hover {
+		translate: 0 -2px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ticker__track {
+		animation: none;
+	}
+}
+
+/* ==========================================================================
+   v2 — BLOB WORDMARK, DOODLES, extra print primitives
+   ========================================================================== */
+
+.blob-wordmark {
+	display: block;
+	width: 100%;
+	line-height: 0;
+}
+
+.blob-wordmark svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.blob-wordmark--hero {
+	width: 100%;
+}
+
+.blob-wordmark--band {
+	width: 100%;
+	max-width: 72rem;
+}
+
+.blob-wordmark--accent {
+	max-width: 22rem;
+}
+
+/* Giant cropped footer lockup: clip the bottom of the blobs at the sheet edge. */
+.blob-crop {
+	position: relative;
+	overflow: clip;
+}
+
+.blob-crop--bottom {
+	height: clamp(8rem, 24vw, 21rem);
+}
+
+.blob-crop--bottom .blob-wordmark {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 100%;
+	transform: translateY(28%);
+}
+
+.blob-crop--bottom.blob-crop--half .blob-wordmark {
+	transform: translateY(38%);
+}
+
+/* Doodles ------------------------------------------------------------------ */
+
+.doodle {
+	display: block;
+	overflow: visible;
+}
+
+.doodle-ink {
+	color: var(--fg);
+}
+
+.doodle-red {
+	color: var(--accent);
+}
+
+.doodle-paper {
+	color: var(--paper-sheet);
+}
+
+.doodle-dim {
+	color: var(--fg-dim);
+}
+
+.doodle-star {
+	display: inline-block;
+	vertical-align: middle;
+}
+
+/* Ticker speed + direction (same contract as the marquee attributes). */
+.ticker[data-speed='slow'] .ticker__track {
+	animation-duration: calc(var(--dur-marquee) * 1.8);
+}
+
+.ticker[data-speed='fast'] .ticker__track {
+	animation-duration: calc(var(--dur-marquee) * 0.62);
+}
+
+.ticker[data-reverse='true'] .ticker__track {
+	animation-direction: reverse;
+}
+
+/* Extra sticker size. */
+.sticker--sm {
+	padding: 0.22em 0.4em;
+	font-size: var(--fs-tiny);
+}
+
+/* Small print caps and narrow helper. */
+.upsell {
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-2xs);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	line-height: 1.15;
+	text-transform: uppercase;
 }

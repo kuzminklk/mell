@@ -1,480 +1,423 @@
-# Collage system — tokens, primitives, composition
+# Collage system — poster-sheet primitives (v2)
 
-Status: **implemented** (2026-12-10). Owner: designer.
-Related: [visual-language.md](visual-language.md) · [typography.md](typography.md) · [spec](../specs/visual-language.md)
+Status: **implemented** (v2 art-direction pass, 2026-12-10). Owner: designer.
+Related: [reference-analysis.md](reference-analysis.md) · [visual-language.md](visual-language.md) · [typography.md](typography.md)
 
-This is the contract between the design system and every section component. If a
-section needs something that is not here, message the designer instead of
-inventing a private variant — the design system is expected to grow here, not in
-`src/components/sections/**`.
+This is the contract between the design system and every section. v2 is
+additive: all v1 class names still work, but display type, chips, buttons and the
+page shell are re-skinned in the poster language and new primitives are added.
+Need something that is not here? Message the designer instead of inventing a
+private variant.
 
 ## File map
 
-| Path                                                                                                                       | What lives there                                                                                          |
-| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `src/styles/tokens.css`                                                                                                    | Raw palette, semantic tokens, type scale, layout, motion, effects, surface scopes                         |
-| `src/styles/base.css`                                                                                                      | Reset, document defaults, focus/selection/scrollbar, layout utilities, reduced-motion/no-script fallbacks |
-| `src/styles/components.css`                                                                                                | Global class vocabulary (this document)                                                                   |
-| `src/components/brand/MellMark.tsx`                                                                                        | Ball + M lockup                                                                                           |
-| `src/components/brand/MellWordmark.tsx`                                                                                    | MELL wordmark treatment                                                                                   |
-| `src/components/brand/Starburst.tsx`                                                                                       | Hand-drawn starburst SVG                                                                                  |
-| `src/components/brand/Tape.tsx`                                                                                            | Torn paper tape label                                                                                     |
-| `src/components/brand/Sticker.tsx`                                                                                         | Paper sticker chip                                                                                        |
-| `src/components/brand/Note.tsx`                                                                                            | Caveat annotation with optional drawn arrow                                                               |
-| `src/components/ui/SectionHeading.tsx`                                                                                     | Kicker/index + display title + lead/aside heading                                                         |
-| `src/components/ui/Reveal.tsx`                                                                                             | Client scroll reveal (IntersectionObserver)                                                               |
-| `src/components/ui/Marquee.tsx`                                                                                            | Running ticker strip                                                                                      |
-| `src/components/ui/Photo.tsx`                                                                                              | next/image wrapper with frames, tones, captions                                                           |
-| `src/components/ui/ArrowIcon.tsx`                                                                                          | Small outbound arrow                                                                                      |
-| `public/favicon.svg`, `public/icon.png`, `public/apple-icon.png`, `public/brand/mell-mark.svg`, `public/og/{ru,be,en}.png` | Generated brand assets (`scripts/generate-brand-assets.py`)                                               |
+| Path                                                                                                           | What lives there                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/styles/tokens.css`                                                                                        | Raw palette (ink/paper/red/gold), semantic tokens, poster type scale, band + sheet scopes, print effects, textures                      |
+| `src/styles/base.css`                                                                                          | Reset, document defaults, focus/selection/scrollbar, layout utilities, reduced-motion/no-script fallbacks                               |
+| `src/styles/components.css`                                                                                    | v1 primitives + the v2 poster system appended below (stage/sheet/bands, poster type, annotation kit, tables, frames, tickers, CTA bars) |
+| `src/styles/fonts.css`                                                                                         | Generated `@font-face` for Unbounded, Oswald, Golos Text, Caveat, JetBrains Mono                                                        |
+| `src/components/brand/BlobWordmark.tsx`                                                                        | Blobby MELL SVG wordmark (hero/footer/accent)                                                                                           |
+| `src/components/brand/Doodles.tsx`                                                                             | `DoodleArrow`, `Scribble`, `Paperclip`, `PrintStar`                                                                                     |
+| `src/components/brand/{MellMark,MellWordmark,Starburst,Sticker,Tape,Note}.tsx`                                 | Brand marks and print scraps (restyled chips/tape)                                                                                      |
+| `src/components/ui/{StageBackdrop,NumberChip,CtaBar,Ticker,SectionHeading,Reveal,Marquee,Photo,ArrowIcon}.tsx` | Layout/print UI primitives                                                                                                              |
+| `public/images/duotone/`                                                                                       | Generated duotone/halftone reprints (script: `scripts/generate-duotone.py`)                                                             |
+| `.cache/design-v2/`                                                                                            | Static visual prototype + screenshots + `hero-spec.md` (not shipped)                                                                    |
 
-Surface scopes (`.surface-paper`, `.surface-felt`) are declared in
-`tokens.css` (they remap semantic tokens) and painted in `components.css`.
+## Page shell
+
+```tsx
+<div className="stage">
+	<StageBackdrop image={HERO.room} priority />
+	<div className="sheet">
+		<Header />
+		<main>{/* posters bands */}</main>
+		<Footer />
+	</div>
+</div>
+```
+
+- `.stage` — dark stage; `padding-block: var(--sheet-margin)` for the visible
+  margins; collapses at ≤720px.
+- `.sheet` — the warm paper poster: `width: min(100% - 2*--sheet-margin, 1560px)`,
+  hard shadow, `overflow: clip`, paper grain overlay; paper token scope.
+- `StageBackdrop` — fixed, decorative (`aria-hidden`) dark venue photo + scrim.
+- Locale layout must preload Oswald cyr+lat (see [typography.md](typography.md)).
+
+## Bands
+
+| Class                                                   | Surface                                                                     |
+| ------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `.band`                                                 | Print band base: `padding-block: var(--band-pad)`; add one surface modifier |
+| `.band--paper`                                          | Warm paper + ink tokens (sheet default)                                     |
+| `.band--ink`                                            | Ink + cream tokens                                                          |
+| `.band--red`                                            | Billiard red + cream tokens (AA 4.73:1; no small red/gold type)             |
+| `.band--red-loud`                                       | Bright red + ink tokens (AA 5.63:1)                                         |
+| `.band__inner`                                          | Max container + `--band-gutter` inline padding                              |
+| `.band--flush` / `--tight` / `--bleed` / `--border-top` | Zero/compact padding, no inner max, top hairline                            |
+
+Every band modifier re-maps the semantic tokens (text, muted, lines, accent-text,
+gold-text, focus, table rules), so `.label`, `.lead`, `.poster-table`, `.btn`,
+`Panel` etc. invert automatically. Do not colour-flip individual components.
 
 ## Tokens
 
-Read `src/styles/tokens.css` for the full list; these are the ones sections use
-most. Never copy a raw value out of the token file.
+Read `src/styles/tokens.css` for the full list. v2 additions most used:
 
-### Surfaces and text
+- **Paper/sheet**: `--raw-paper`, `--raw-paper-warm`, `--raw-paper-deep`,
+  `--paper-sheet`, `--paper-sheet-light`, `--paper-sheet-deep`, `--paper-ink`,
+  `--stage-bg`, `--stage-scrim`, `--sheet-max`, `--sheet-margin`, `--sheet-shadow`,
+  `--band-pad`, `--band-gutter`.
+- **Poster type**: `--font-poster`, `--fs-poster-xl|--poster|--sm|--xs|--2xs`,
+  `--lh-poster`, `--tracking-poster`, `--tracking-poster-wide`, `--weight-poster`,
+  `--fs-smallprint`, `--fs-tiny`.
+- **Print**: `--ghost-x/y`, `--ghost-red|--ghost-ink|--ghost-paper`,
+  `--shadow-hard`, `--shadow-hard-red`, `--sticker-border`, `--paper-grain-opacity`,
+  `--texture-paper-grain`, `--texture-hatch`, `--table-line`, `--table-line-strong`.
+- Plus all v1 tokens (ink/cream/red/gold, lines, glows, motion, effects).
 
-`--bg` · `--bg-deep` · `--bg-raised` · `--bg-soft` · `--bg-felt` ·
-`--fg` · `--fg-strong` · `--fg-dim` · `--muted` · `--muted-strong` ·
-`--paper` · `--paper-fg` · `--paper-fg-dim` · `--paper-muted`
+## Class vocabulary
 
-### Accents, lines, effects
+### Poster type
 
-`--accent` · `--accent-bright` · `--accent-deep` · `--accent-text` ·
-`--accent-contrast` · `--accent-ink` · `--accent-soft` ·
-`--gold` · `--gold-bright` · `--gold-text` · `--gold-deep` ·
-`--paper-accent-text` · `--paper-gold-text` ·
-`--line` · `--line-strong` · `--line-faint` · `--line-red` · `--line-gold` · `--line-felt` ·
-`--scrim` · `--scrim-strong` · `--glow-red` · `--glow-gold` · `--glow-red-soft` ·
-`--focus-color` · `--focus-width` · `--focus-offset` · `--selection-bg` · `--selection-fg`
+`.poster-title` (+ `--xl|--lg|--sm|--xs`, `--thin|--regular|--medium`,
+`--tight|--wide`, `--outline`, `--ghost-red|--ghost-ink|--ghost-paper`,
+`--highlight`), `.poster-lead`, `.poster-body`, `.poster-smallprint`,
+`.smallprint` (+ `--2|--4`), `.fact` (+ `--mono`), `.upsell`, `.highlight`
+(+ `--red|--ink|--paper`). Legacy `.display-title`, `.lead`, `.quote`,
+`.numeral` continue to work and now render in Oswald poster style.
 
-### Gradients and textures
+### Annotation kit
 
-`--grad-display` · `--grad-red-spot` · `--grad-gold-spot` · `--grad-felt` ·
-`--grad-ink-fade` · `--grad-ink-fade-up` · `--grad-paper-warm` ·
-`--texture-grain` · `--texture-halftone` · `--grain-opacity` · `--halftone-opacity`
+- `.label` — mono uppercase `: LABEL` (colon via `::before`); modifiers
+  `--asterisk`, `--plus`, `--dim`, `--red`, `--lg`.
+- `.annotation` — Caveat handwritten; `Note` component for drawn-arrow notes.
+- `.leader`, `.leader--dotted`, `.leader--soft` — leader rules.
+- `.rule--ink`, `.rule--dotted` — print rules (v1 `.rule` still there).
+- `.sticker` — paper chip + 1px ink border; tones `--cream` (default), `--ink`,
+  `--red`, `--gold`, `--outline`; sizes `--sm`, `--lg`; tilt `--flat`,
+  `--tilt-left`, `--tilt-right`.
+- `.tape` (+ `--red|--ink|--gold`, `--tilt-right|--tilt-none`) — paper tape.
+- `.num-chip` (+ `--paper|--red`, `--lg`) — black circle number.
+- `.step` / `.step__body` — numbered step rows (pair with `.num-chip`, dotted
+  rail in section CSS).
+- `.doodle` colour helpers: `.doodle-ink`, `.doodle-red`, `.doodle-paper`,
+  `.doodle-dim`, `.doodle-star`.
+- `.cta-bar` (+ `--paper|--red`, `--sm`, `--inline`) — black print CTA bar.
+- `.ticker`, `.ticker__track`, `.ticker__item`, `.ticker__star` (+ `--paper|--red`,
+  `--lg`, `data-speed`, `data-reverse`).
 
-### Type, layout, motion, effects
+### Tables, frames, textures, composition
 
-`--fs-*`, `--lh-*`, `--tracking-*`, `--weight-*`, `--measure*` (see
-[typography.md](typography.md)) ·
-`--container`, `--container-wide`, `--container-narrow`, `--gutter`, `--section-y`,
-`--header-h`, `--space-3xs`…`--space-2xl` ·
-`--ease-out`, `--ease-in-out`, `--ease-spring`, `--ease-collage`, `--dur-instant`,
-`--dur-fast`, `--dur`, `--dur-slow`, `--dur-marquee`, `--dur-float`, `--stagger`,
-`--reveal-shift` ·
-`--shadow-card`, `--shadow-photo`, `--shadow-sticker`, `--shadow-lift`,
-`--shadow-offset-red`, `--shadow-offset-gold`, `--shadow-offset-cream` ·
-`--radius-sm`, `--radius`, `--radius-pill` ·
-`--tilt-left`, `--tilt-right`, `--tilt-left-lg`, `--tilt-right-lg` ·
-`--text-stroke-width`
+- `.poster-table` (+ auto-inverting `th`), `.time-cell` (+ `--closed`),
+  `.cell--closed`.
+- `.paper-frame` (+ `--red`, `--flat`, `--small`, `--taped`),
+  `.paper-frame__caption`, `.img-print`; v1 `.photo-frame*` still works.
+- `.grain-paper`, `.hatch`, `.ink-block`, `.paper-block`, `.bordered`.
+- `.pull-up`/`.pull-up-lg`, `.pull-down`/`.pull-down-lg` (cross-band overlaps),
+  `.crop-box`, `.cols-2`, `.cols-3`.
+- `.blob-wordmark` (+ `--hero|--band|--accent`), `.blob-crop`,
+  `.blob-crop--bottom`, `.blob-crop--half`.
+- Legacy v1 shell: `.container*`, `.section*`, `.surface-*`, `.btn*` (re-skinned
+  square poster buttons, `--ink` added), `.kicker`, `.tag`, `.panel`, `.marquee`,
+  `.photo-*`, `[data-reveal]`, `.tilt-*`, `.float*`, `.live-dot`.
 
-## Global class vocabulary
+## Components
 
-### Layout and surfaces
+Props are final; treat them as the API.
 
-| Class                                                  | Purpose                                              |
-| ------------------------------------------------------ | ---------------------------------------------------- |
-| `.container`, `.container--wide`, `.container--narrow` | Centred page gutters (1440 / 1680 / 1040 max widths) |
-| `.section`, `.section--tight`                          | Vertical section rhythm                              |
-| `.full-bleed`                                          | Breaks a block to full viewport width                |
-| `.measure`, `.measure--narrow`                         | Reading measure (58ch / 46ch)                        |
-| `.surface-paper` / `.section--paper`                   | Cream paper surface + inverted semantic tokens       |
-| `.surface-felt` / `.section--felt`                     | Dark red felt wash + felt hairlines                  |
-| `.surface-raised` / `.section--raised`                 | Raised ink surface                                   |
-| `.surface-deep` / `.section--deep`                     | Deepest ink surface                                  |
-| `.sr-only`, `.skip-link`                               | Accessibility utilities (base layer)                 |
-
-Surface scopes paint in this order: raised/deep → felt → paper. Paper is the
-strongest intent, so `section section--raised surface-paper` resolves to cream.
-Inside `.surface-paper`, plain `.panel` is a light paper card (background tokens
-remap); use `.surface-deep` or `.panel--felt` for a dark block on paper.
-
-### Controls
-
-| Class                                                               | Purpose                                            |
-| ------------------------------------------------------------------- | -------------------------------------------------- |
-| `.btn`, `.btn--primary`, `.btn--gold`, `.btn--ghost`, `.btn--paper` | Button variants; one primary per view              |
-| `.btn--small`, `.btn--large`                                        | Button sizes                                       |
-| `.link-underline`                                                   | Mono uppercase link with a drawn underline         |
-| `.link-accent`                                                      | Inline red text link on ink (paper-safe via scope) |
-
-### Labels and chips
-
-| Class                                                                                                          | Purpose                                             |
-| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `.kicker`, `.kicker--plain`, `.kicker--red`                                                                    | Gold mono label with a leading rule                 |
-| `.mono`, `.muted`, `.hand`, `.hand--lg`                                                                        | Data label / muted text / Caveat annotation         |
-| `.tag`, `.tag--gold`, `.tag--red`, `.tag--solid`                                                               | Small pill tags                                     |
-| `.sticker`, `.sticker--red`, `.sticker--cream`, `.sticker--ink`, `.sticker--flat`, `.sticker--tilt-left/right` | Paper sticker chips                                 |
-| `.tape`, `.tape--gold`, `.tape--red`, `.tape--ink`, `.tape--tilt-right`, `.tape--tilt-none`                    | Torn tape strips (set `--tape-rotate` to fine-tune) |
-| `.note`, `.note--gold/red/cream/muted`, `.note--rotate-left/right`                                             | Caveat annotation + optional `.note__arrow`         |
-| `.live-dot`                                                                                                    | Small pulsing red "open now" signal                 |
-
-### Type treatments
-
-| Class                                                                             | Purpose                                                                                        |
-| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `.display-title`, `--xl`, `--lg`, `--sm`, `--tight`                               | Unbounded display heading sizes                                                                |
-| `.display-title--gradient`, `.gradient-text`                                      | Cream gradient clipped to text                                                                 |
-| `.display-title--outline`, `.outline-text`                                        | Stroked outline type (short Latin/digit lockups; see caveat in [typography.md](typography.md)) |
-| `.lead`, `.lead--narrow`, `.quote`, `.quote--hand`                                | Body lead and pull quotes                                                                      |
-| `.numeral`, `.numeral--outline`, `.numeral--red`, `.numeral--gold`                | Oversized `01`–`04` indices                                                                    |
-| `.wordmark`, `.wordmark--brand`, `--display`, `--hero`, `--outline`, `--gradient` | MELL wordmark sizes/treatments                                                                 |
-
-### Photography
-
-| Class                                              | Purpose                                                                |
-| -------------------------------------------------- | ---------------------------------------------------------------------- |
-| `.photo-frame`, `.photo-frame--red/--gold/--cream` | Framed figure: hairline border + photo shadow + offset coloured shadow |
-| `.photo-frame__media`, `.photo-frame__caption`     | Frame media wrapper / Caveat caption                                   |
-| `.photo-figure`                                    | Bare `<figure>` wrapper when only a caption is wanted                  |
-| `.photo-mono`, `.photo-warm`, `.photo-duotone`     | Photo tone treatments (`filter`)                                       |
-
-### Decoration and motion
-
-| Class                                                          | Purpose                                                                  |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `.grain`, `.halftone`                                          | Pseudo-element grain / dot-screen overlays on a positioned parent        |
-| `.tilt-left`, `.tilt-right`, `.tilt-left-lg`, `.tilt-right-lg` | Tokenized rotations                                                      |
-| `.float`, `.float--slow`, `.float--reverse`                    | Slow float animation (composes with tilt via individual transform props) |
-| `.marquee`, `.marquee__track`, `.marquee__item`                | Ticker strip (see `Marquee` below)                                       |
-| `.marquee--paper`, `.marquee--red`, `.marquee--big`            | Ticker colour/size variants                                              |
-| `[data-reveal]`, `[data-revealed]`                             | Scroll-reveal CSS contract (use `Reveal`)                                |
-
-The marquee loop relies on two identical halves and a `-50%` translation; spacing
-lives on `.marquee__item` (margin), not on the track gap, so the seam is
-invisible. Reuse `.marquee` markup only if you replicate that structure — or use
-the `Marquee` component.
-
-## React primitives
-
-All brand/UI primitives are server components unless marked client. Decorative
-SVGs are `aria-hidden` and `focusable="false"`; only pass meaningful alt text
-through `Photo`.
-
-### `MellMark` — ball + M lockup
+### `BlobWordmark` (brand)
 
 ```tsx
-import MellMark from '@/components/brand/MellMark';
-
-<MellMark size={38} />                        // header/footer emblem
-<MellMark size={44} tone="gold" />            // on cream paper / dark panels
-<MellMark size={40} decorative={false} />     // standalone, exposes aria-label="Mell"
+<BlobWordmark tone="ink" size="hero" />                 // hero on paper
+<BlobWordmark tone="cream" size="band" />               // ink band
+<BlobWordmark tone="outline" loops={false} labels={false} size="accent" />
+<div className="blob-crop blob-crop--bottom">
+  <BlobWordmark tone="cream" size="hero" />
+</div>
 ```
 
-Props: `size` (px, default 36), `className`, `decorative` (default true),
-`tone` (`red` default | `gold` | `cream`). The same ball path data is reused for
-`public/favicon.svg` and `public/brand/mell-mark.svg`; keep them in sync when
-changing the mark.
+Props: `tone` (`ink` | `cream` | `paper` | `red` | `outline`), `loops?`,
+`labels?`, `label?` (default `MELL`, accessible name), `decorative?`, `size`
+(`hero` | `band` | `accent`), `as` (`div` | `span`), `className`. Renders an
+aria-labelled wrapper + aria-hidden SVG, so it can sit inside an `h1`.
+Rule: `ink` on paper/red bands, `cream`/`red` on ink bands, `outline` on flat
+paper only (the cut-out assumes the band background).
 
-### `MellWordmark` — MELL wordmark
+### `Doodles` (brand)
 
 ```tsx
-<MellWordmark size="brand" />                          // header/footer
-<MellWordmark size="hero" variant="gradient" as="p" /> // home hero
-<MellWordmark size="display" variant="outline" />
+<DoodleArrow variant="loop" flip={false} size={120} />
+<Scribble variant="underline" size={220} />
+<Paperclip size={34} />
+<PrintStar size={14} />
 ```
 
-Props: `size` (`brand` | `display` | `hero`), `variant` (`solid` | `outline` |
-`gradient`), `as` (`span` | `div` | `p`), `className`. The text is the literal
-brand name `MELL` (brand exception to the no-hardcoded-copy rule).
+`DoodleArrow`: `variant` (`loop` | `curve` | `hook`), `flip`, `size`,
+`strokeWidth`, `className` (colour via `.doodle-*` or inline token colour).
+`Scribble`: `variant` (`underline` | `double` | `circle`), `size`, `strokeWidth`.
+`Paperclip`: `size`, `className`. `PrintStar`: `size`, `className`.
+All decorative and `aria-hidden`.
 
-### `Starburst`
+### `Starburst` (brand)
 
 ```tsx
-<Starburst size={92} variant="sparkle" />     // gold sparkle over a photo
-<Starburst size={40} variant="rays" />        // fine sunburst
-<Starburst size={64} />                       // default irregular burst, 12 spikes
+<Starburst variant="spiked" size={88} className="doodle-red" />
+<Starburst variant="spiked" outline size={66} />
+<Starburst variant="sparkle" size={40} />
 ```
 
-Props: `size`, `className`, `spikes` (burst/rays only), `variant` (`burst` |
-`sparkle` | `rays`). Colour comes from `currentColor`; set it with a token
-(`color: var(--gold)`) on the class. Jitter is deterministic so SSR and client
-match.
+Props: `size`, `spikes`, `variant` (`spiked` new poster default | `sparkle` |
+`burst` | `rays`), `outline`, `className`; colour via `currentColor`.
 
-### `Tape`, `Sticker`, `Note`
+### `Sticker` / `Tape` / `Note` (brand)
 
 ```tsx
-<Tape tone="gold" tilt="right">RED FELT</Tape>
-<Sticker tone="red">PS5</Sticker>
-<Sticker tone="cream" tilt="left">18+</Sticker>
-<Note tone="gold" rotate="left" arrow="right">стол у окна</Note>
-<Note tone="red" arrow="down-left">бронь</Note>
+<Sticker tone="ink" size="lg">ЗАБРОНИРОВАТЬ</Sticker>
+<Sticker tone="red" tilt="right" size="sm">PS5</Sticker>
+<Tape tone="cream" tilt="left">RED FELT · SINCE 2021</Tape>
+<Note tone="gold" rotate="left" arrow="right">играй до утра</Note>
 ```
 
-- `Tape` props: `children`, `tone` (`cream` | `gold` | `red` | `ink`), `tilt`
-  (`left` | `right` | `none`), `decorative` (default false — tape text is
-  readable by default), `className`.
-- `Sticker` props: `children`, `tone` (`gold` | `red` | `cream` | `ink`), `tilt`
-  (`left` | `right` | `none`), `className`.
-- `Note` props: `children`, `tone` (`gold` | `red` | `cream` | `muted`), `arrow`
-  (`left` | `right` | `down-left` | `down-right` | `none`), `rotate`
-  (`none` | `left` | `right`), `as` (`p` | `span` | `div`), `className`. Use it
-  for one short localized thought; never for body copy or required information.
+`Sticker`: `tone` (`cream` | `ink` | `red` | `gold` | `outline`), `tilt`, `size`
+(`sm` | `md` | `lg`). `Tape`: `tone` (`cream` | `gold` | `red` | `ink`), `tilt`,
+`decorative?`. `Note`: `tone` (`gold` | `red` | `cream` | `muted`), `arrow`
+(`left` | `right` | `down-left` | `down-right` | `none`), `rotate`, `as`.
 
-### `SectionHeading`
+### `SectionHeading` (ui)
 
 ```tsx
-import SectionHeading from '@/components/ui/SectionHeading';
-
 <SectionHeading
-	kicker={t('home.experiences.kicker')}
-	index="02"
-	title={t('home.experiences.title')}
-	lead={t('home.experiences.lead')}
-	aside={<Sticker tone="gold">{t('home.experiences.cta')}</Sticker>}
+	kicker="ЭТО МЕСТО"
+	index="01"
+	title="ГДЕ ИГРАЮТ БЕЗ НАПРЯЖЕНИЯ"
+	lead="…"
+	aside={<Sticker>…</Sticker>}
 	align="split"
-/>;
-```
-
-Props: `kicker?`, `index?`, `title` (ReactNode), `lead?`, `aside?`, `align`
-(`start` default | `split` | `center`), `id?`, `as` (`h2` default | `h3`),
-`className`, `titleClassName`. Renders a mono index (`--accent-text`) + kicker +
-display title, with lead/aside in the right column for `split` and centred for
-`center`. Server component.
-
-### `Reveal`
-
-```tsx
-import Reveal from '@/components/ui/Reveal';
-
-<Reveal variant="up" delay={80}>
-	<div className="panel">…</div>
-</Reveal>;
-```
-
-Props: `children`, `as` (`div` default | `section` | `article` | `figure` | `li` |
-`span`), `variant` (`up` default | `fade` | `rise` | `clip`), `delay` (ms,
-`--reveal-delay`), `threshold` (0.18 default), `once` (true default), `className`.
-
-Contract: `[data-reveal]` starts hidden (opacity/translate); the observer sets
-`data-revealed="true"`. Only the `clip` variant touches `clip-path`, so
-overflowing collage pieces (negative-top numerals, tape, rotated photo shadows)
-are never sliced by a reveal wrapper. `prefers-reduced-motion` and `noscript`
-force everything visible. Never put the only copy of a fact inside a reveal.
-
-### `Marquee`
-
-```tsx
-import Marquee from '@/components/ui/Marquee';
-
-const items = t.raw('home.hero.marquee') as string[];
-<Marquee items={items} speed="slow" variant="default" />;
-```
-
-Props: `items` (ReactNode[]), `speed` (`slow` | `normal` | `fast`), `variant`
-(`default` | `paper` | `red` | `big`), `reverse`, `ariaHidden` (true default),
-`className`. Renders items twice; the duplicate is `aria-hidden`. Pauses on
-hover/focus and stops under reduced motion. Use short localized words.
-
-### `Photo`
-
-```tsx
-import Photo from '@/components/ui/Photo';
-
-<Photo
-  image={HERO.room}
-  alt={t('home.hero.caption')}
-  sizes="(max-width: 900px) 70vw, 28vw"
-  priority
-/>
-<Photo
-  image={PAGE.playBilliard}
-  alt={t('play.hero.caption')}
-  tone="mono"
-  frame="red"
-  tilt="left"
-  caption={t('play.billiard.note')}
-  grain
+	ghost
 />
 ```
 
-Props: `image` (`ImageAsset` from `@/content/media`), `alt`, `sizes?`,
-`priority?`, `className?` (still applied to the `<img>`, so existing
-crop/aspect-ratio classes keep working), `tone` (`none` | `mono` | `warm` |
-`duotone`), `frame` (`none` default | `ink` | `red` | `gold` | `cream`), `tilt`
-(`none` | `left` | `right` | `left-lg` | `right-lg`), `caption?` (Caveat
-figcaption), `grain?` (frame overlay). Without `frame`/`caption` it renders a
-bare `next/image` exactly as before.
+Props: `kicker?`, `index?`, `title`, `lead?`, `aside?`, `align` (`start` |
+`split` | `center`), `ghost?` (misregistration shadow), `id?`, `as` (`h2` | `h3`),
+`className`, `titleClassName`. Renders `index` as a circle chip + `: LABEL`
+kicker + poster title.
 
-### `ArrowIcon`
+### `NumberChip` (ui)
 
 ```tsx
-<ArrowIcon size={12} />
+<NumberChip n="1" tone="ink" size="md" />
 ```
 
-Decorative 14px outbound arrow used inside buttons/links. Props: `size`,
-`className`. It nudges on button hover via `.btn svg`.
+Props: `n`, `tone` (`ink` | `paper` | `red`), `size` (`md` | `lg`),
+`decorative?`, `className`.
+
+### `CtaBar` (ui)
+
+```tsx
+<CtaBar href="tel:+375339924444">ЗАБРОНИРОВАТЬ СТОЛ</CtaBar>
+<CtaBar tone="paper" size="sm" arrows="out">ПОЗВОНИТЬ</CtaBar>
+<span className="cta-bar cta-bar--inline">…</span>
+```
+
+Props: `children`, `href?` (anchor when present; external gets
+`target=_blank rel=noreferrer`), `tone` (`ink` | `paper` | `red`), `size`
+(`bar` | `sm` | `inline`), `arrows` (`in` | `out` | `none`), `className`.
+Arrows are decorative; the label is real text.
+
+### `Ticker` (ui)
+
+```tsx
+<Ticker items={services} tone="ink" size="lg" speed="slow" />
+```
+
+Props: `items` (`ReactNode[]`), `speed` (`slow` | `normal` | `fast`), `tone`
+(`ink` | `paper` | `red`), `size` (`md` | `lg`), `reverse`, `ariaHidden`
+(default true), `className`. Stars are rendered between items; the second copy is
+aria-hidden; pauses on hover/focus; stops under reduced motion.
+
+### `StageBackdrop` (ui)
+
+```tsx
+<StageBackdrop image={HERO.room} priority />
+```
+
+Props: `image?`, `priority?`, `className`. Fixed `aria-hidden` backdrop: dark
+venue photo + scrim. Place once in the layout.
+
+### `Photo` (ui) — v1 compatible + v2 duotone
+
+```tsx
+<Photo image={GALLERY[0]} alt={…} duotone="red" print frame="none" />
+<figure className="paper-frame paper-frame--red tilt-left">
+  <Photo image={PLAY.billiard} alt={…} duotone="halftone" />
+  <figcaption className="paper-frame__caption">{caption}</figcaption>
+</figure>
+```
+
+Existing props (`image`, `alt`, `sizes`, `priority`, `className` on the `<img>`)
+are unchanged. New: `duotone` (`red` | `cream` | `halftone`) derives
+`/images/duotone/<name>-<variant>.webp` from the original asset name (same
+aspect ratio; `media.ts` untouched), and `print` applies `.img-print`
+(multiply). Combine with `.paper-frame` for the mounted print look.
+
+### Reveal / Marquee / MellMark / MellWordmark / ArrowIcon
+
+Unchanged APIs from v1. `Reveal` (`as`, `variant` up|fade|rise|clip, `delay`,
+`threshold`, `once`, `className`) is the only scroll-motion primitive; `Marquee`
+remains for legacy v1 tickers (v2 uses `Ticker`). `MellMark`/`MellWordmark` keep
+their props and Unbounded type for the small lockup.
 
 ## Composition recipes
 
-### 1. Hero collage
+### Hero (see `.cache/design-v2/hero-spec.md`)
 
-- One `h1` with `<MellWordmark size="hero" variant="gradient" />` (the wordmark
-  is the h1 text; add an `.sr-only` tagline inside the same heading if the visible
-  tagline is decorative).
-- Copy column: `.kicker` → display wordmark → Caveat tagline → `.lead` →
-  `.btn.btn--primary` + `.btn.btn--ghost`.
-- Photo column: a positioning wrapper with one `.photo-frame--red` main photo
-  (`tilt="right"`), one smaller `.photo-frame--gold` photo (`tilt="left"`), a
-  `Starburst` and one `Sticker`. Overlap the frames; never stack more than two
-  photos plus two scraps.
-- Under the hero: `.marquee` strip with localized service words.
+Paper band: header rail (`.label` nav + ink `Sticker` CTA) → spread `: LABEL`s →
+right-aligned Oswald headline with `.poster-title--outline` last line →
+full-width `BlobWordmark tone="ink" size="hero"` with a red sticker, a Caveat
+annotation and one gold `Starburst` on/near the blobs → 4-column `: LABEL` strip
+→ full-width `CtaBar` → `Ticker`.
 
-### 2. Editorial split heading
+### Ink collage band
 
-```tsx
-<SectionHeading align="split" kicker="…" title="…" lead="…" />
-```
+1.05/0.95 grid: left an overlapping stack of 3 `.paper-frame` prints (red/cream
+duotone, `--taped`, tilts, hard shadows), a spiked star and a tape label; right
+`: LABEL` + poster headline + light `.quote` + `.poster-body` + `.smallprint` +
+`CtaBar`. Keep the collage within 28–34rem height; captions in Caveat.
 
-Use for manifesto/experiences/menu intros. 7/5 split, title 16–20ch, lead at the
-bottom right. Add one scrap (starburst or sticker) in the `aside` if the section
-feels empty.
+### Dense paper band (facts, rules, hours)
 
-### 3. Numbered experience cards
+1.12/0.88 grid: left `: LABEL ЧАСЫ РАБОТЫ` + `.poster-table` (closed cells
+`.time-cell--closed`) + a 3-step `.step` chain on a dotted rail with `DoodleArrow`
+between steps; right border-left aside with `.fact` phone, `.poster-smallprint`,
+red `CtaBar size="sm"`, `18+` sticker and a Caveat note, a star in the corner.
 
-- Card: `.panel` or `.panel--felt`, optional `.grain`.
-- `.numeral` `01`–`04` positioned to break the top edge (`position: absolute;
-top: -1.3rem`), wrapped in an overflow-visible parent.
-- Photo at top of the card (`.photo-frame`, red or gold offset), title
-  `.display-title--sm`, copy, `.tag` row.
-- Hover: lift the photo frame 2–4px, no colour flash on the whole card.
+### Red CTA band
 
-### 4. Paper inversion
+Cream type on billiard red: `: LABEL` + large poster headline with outline third
+line, `.smallprint--2` of event formats, paper `CtaBar`, `18+`/city chip. One per
+page, never adjacent to the ink footer without a paper/or ticker separation.
 
-- One section per page gets `.surface-paper` (plus `.section`).
-- Inside: kicker, display title, lead, `.panel` cards (light on paper), one
-  `.btn--primary` and mono data.
-- Pair it with a full-colour or warm photo grid for contrast. Never nest paper in
-  paper; never use gold text directly on paper without the scope's
-  `--paper-gold-text`.
+### Footer
 
-### 5. Felt game section
+Ink band: 4 small-print columns (about/contact/sections/map) + giant
+`.blob-crop.blob-crop--bottom` cream `BlobWordmark` cut by the sheet edge. No
+bottom padding on the band.
 
-- `.surface-felt` + `.section`; hairlines use `--line-felt`.
-- Big photo of the felt/table, `.numeral` index, `.hand` annotation, `.tag` with
-  the game format.
-- Rotate one frame by `--tilt-left-lg`; keep body copy unrotated.
+### Inner pages
 
-### 6. Gallery strip
+Same sheet; each route opens with a paper or ink poster header band (label +
+Oswald headline + intro + 1–2 duotone prints or a fact strip) and continues with
+bands (e.g. /play: ink game band → paper rules band; /menu: paper categories →
+red hookah/CTA; /visit: paper facts + hours table + ink map/links band).
 
-- Three to six framed photos with alternating small rotations (`tilt-left`,
-  `tilt-right`, `-lg` on every other card), one `.photo-frame--red` plus one
-  `.photo-frame--gold` maximum, captions in Caveat.
-- `.link-underline` “вся галерея” at the end; optional `.numeral--outline`
-  watermark behind the first card.
+## Duotone photography pipeline
 
-### 7. Ticker band
+`scripts/generate-duotone.py` (PIL only, deterministic, no network):
 
-- `<Marquee variant="paper" speed="slow" items={...} />` between two sections
-  for a paper cut; `variant="red"` only for booking/phone strips.
-- Do not stack two marquees directly; keep one band per two screens.
-
-### 8. Booking / visit block
-
-- `.surface-raised` or `.surface-paper`, phone as `.display-title` or large mono,
-  `.btn--primary` tel link, Instagram `.link-underline`, hours from
-  `src/content/venue.ts`.
-- One `Note` pointing at the phone, one `Sticker` with “бронь”. No forms.
-
-## Extending the system
-
-1. **Token first.** New colour, size, spacing or motion value goes into
-   `tokens.css` with a role comment; components never introduce raw hex, px type
-   sizes or durations.
-2. **Class second.** Shared patterns go into `components.css` with a modifier
-   (`--gold`, `--paper`), documented here. Keep names additive; existing names
-   are a public API used by other teammates' modules.
-3. **Component third.** If a pattern needs markup/semantics, add a primitive in
-   `src/components/brand/` or `src/components/ui/`, server-first, with typed
-   props and `aria-hidden` decoration.
-4. **Surface-aware by default.** A primitive must work under `.surface-paper`
-   and `.surface-felt` without overrides; test both before adding.
-5. **Contrast check.** Any new foreground/background pair needs a measured ratio
-   ≥ 4.5:1 (small text) or ≥ 3:1 (large text/UI) on the surface it appears on.
-   Add the row to the contrast table in [visual-language.md](visual-language.md).
-6. **Document it here** in the same change: classes, props, one snippet.
-
-Do not add a new font, UI kit, animation library, Tailwind, CSS-in-JS or a
-third-party icon set. Do not edit `public/images` or `messages/` from a design
-change.
-
-## Accessibility contract for primitives
-
-- `Starburst`, `ArrowIcon`, `Note`'s arrow, `Photo` grain overlays are decorative
-  and `aria-hidden`.
-- `MellMark` is decorative by default; pass `decorative={false}` only when it is
-  the sole brand cue and add an adjacent label otherwise.
-- `Photo` requires `alt`; pass localized copy from the catalogues. Use `alt=""`
-  only for purely decorative crops that repeat adjacent text.
-- `Reveal` never hides content from assistive technology; it only animates
-  opacity/transform, and reduced motion/no-script force visibility.
-- `Marquee` is `aria-hidden` by default because it duplicates short words already
-  present in the page. If a ticker carries unique information, set
-  `ariaHidden={false}` and keep it short.
-- Buttons keep a visible focus ring from `:focus-visible` (`--focus-color`
-  remaps to ink on paper). Do not add `outline: none`.
-- One `h1` per page; `SectionHeading` defaults to `h2`, use `as="h3"` for nested
-  sections, never skip levels.
-- Rotated text: never rotate body copy, labels, buttons or links. Rotation is for
-  decorative frames and chips only.
+- Reads `public/images/<name>.webp` (originals untouched), limits to 1400px.
+- Writes `public/images/duotone/<name>-red.webp` (ink→billiard red duotone),
+  `<name>-cream.webp` (ink→warm cream), `<name>-halftone.webp` (coarse ink/red
+  dot print; capped at 1000px max side).
+- Normalises contrast (`autocontrast`), colourises via `ImageOps.colorize`,
+  halftone = cream dot screen blended with the red duotone; saves WebP with a
+  size budget loop (≤120 KB each, quality then dimension fallback).
+- Naming contract: **`/images/duotone/<base>-<variant>.webp`**,
+  `variant ∈ red | cream | halftone`; `<base>` is the original basename.
+  `Photo duotone=…` builds exactly this path.
+- 20 keys × 3 variants = 60 files: hero-room, hero-billiard, hero-controller,
+  hero-barista, play-billiard, play-ps5, menu-burger, menu-pasta and **all
+  twelve** gallery photos (gallery-01…gallery-12, so the gallery contact sheet
+  and overlapping collage bands always have a reprint available by index).
+- `python3 scripts/generate-duotone.py --check` validates the manifest: every
+  expected file exists, keeps the source aspect ratio and fits the 120 KiB
+  budget (exit code 1 on any problem).
+- Re-run after content re-curates photography; the script skips missing files.
 
 ## Brand and OG assets
 
-Generated by `scripts/generate-brand-assets.py`; `scripts/generate-og.py` is an
-alias for the OG-only pass.
+`scripts/generate-brand-assets.py` composes the brand surface from the site's own
+WOFF2 subsets and venue photography (local HTML in `.cache/brand-render/`,
+rasterised by headless Chrome; no network). `scripts/generate-og.py` is the
+OG-only alias; `--og-only` / `--icons-only` flags exist.
 
-| Output                       | Size     | Notes                                                                           |
-| ---------------------------- | -------- | ------------------------------------------------------------------------------- |
-| `public/favicon.svg`         | 64×64    | Ink rounded tile, red billiard ball, cream M; hand-maintained SVG in the script |
-| `public/icon.png`            | 512×512  | Same artwork, rasterised                                                        |
-| `public/apple-icon.png`      | 180×180  | Opaque tile (no transparency under the iOS mask)                                |
-| `public/brand/mell-mark.svg` | 48×48    | Transparent reusable ball mark                                                  |
-| `public/og/ru.png`           | 1200×630 | Russian Open Graph card                                                         |
-| `public/og/be.png`           | 1200×630 | Belarusian card                                                                 |
-| `public/og/en.png`           | 1200×630 | English card                                                                    |
+| Output                                 | Design                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------- |
+| `public/favicon.svg`                   | 64px warm-paper rounded tile with the red ball + cream M (MellMark) — legible at 16px |
+| `public/icon.png`                      | 512×512 opaque paper app tile, same ball+M mark                                       |
+| `public/apple-icon.png`                | 180×180 opaque paper tile, same mark                                                  |
+| `public/brand/mell-mark.svg`           | 48px transparent ball + M lockup mark                                                 |
+| `public/brand/blob-mark.svg`           | 400px transparent blobby M (v2 wordmark letterform, no scribble loop)                 |
+| `public/og/ru.png`, `be.png`, `en.png` | 1200×630 v2 poster-sheet cards (below)                                                |
 
-**Method.** The script composes standalone HTML in `.cache/brand-render/`, loads
-the site's own WOFF2 subsets from `public/fonts` and venue WebP from
-`public/images` over `file://`, and rasterises with headless Chrome
-(`/usr/bin/google-chrome --headless=new --no-sandbox … --screenshot`). Pillow
-then normalises/optimises the PNGs and the script asserts the exact dimensions.
-No network requests; Chrome is only a local renderer. `CHROME_BIN` overrides the
-binary path.
+**OG poster-sheet card.** Warm paper sheet with grain pinned over the dark
+duotone venue backdrop (visible margins), a 46px black **star masthead ticker**
+with the phone number, the `MELL / lounge bar` rail + red CTA sticker + locale
+code, `: LABEL` kickers built from `poster.shared.kickerLine1/2` + city, a
+three-line Oswald poster headline from `poster.shared.eyebrow` (last line
+outlined), the `meta.ogAlt` tagline, a black `→ CTA ←` bar, three taped
+`.paper-frame` duotone prints (red / cream / halftone) with hard offset shadows
+and tape, gold and red spiky stars, a red city sticker, and the blobby MELL
+wordmark cropped by the sheet's bottom edge. Hours appear as a Caveat annotation.
 
-**OG copy.** Read from `messages/{locale}.json` so the cards follow the
-catalogues: `home.hero.kicker`, `home.hero.tagline`, `home.hero.book`,
-`home.hero.marquee`, `common.openFrom`, `common.city`,
-`home.experiences.items[0].tag`. Photo/phone/Instagram come from
-`src/content/media.ts`-adjacent constants and `src/lib/site.ts` (read with a
-regex; no imports). Where a catalogue value is still identical to Russian, the
-per-locale fallback in the script is used, so an untranslated `/be` or `/en`
-card never ships Russian text. A guard also rejects stale "daily"/"ежедневно"
-opening claims: the confirmed schedule closes Tuesday–Wednesday, so the card
-annotates hours (e.g. `Пн, Чт–Вс с 14:00`) instead of claiming daily opening.
+**Copy sources and guards.** `poster.shared.*` (kicker lines, eyebrow words, CTA,
+ticker), `meta.ogAlt` (tagline), `common.city`, `common.openFrom` (hours); phone
+and Instagram come from `src/lib/site.ts`. Guards: any "daily/ежедневно" hours
+claim is replaced with the localized fallback (Tue–Wed closed is the venue fact);
+Be/En values identical to Russian fall back to localized copy, and the En card
+rejects Cyrillic values. Outputs are dimension-asserted (1200×630) and kept
+≤600 KiB with a palette-quantize fallback; icons are clean RGB PNGs (no grain) so
+they stay small and crisp.
 
-**Photo choice.** `MAIN_PHOTOS` / `SECOND_PHOTOS` are preference lists of venue
-photo basenames; the first existing file wins. Choose real photos with no
-baked-in promo text. Update the lists if the content owner renames the curation.
+Regenerate after a photo re-curation or copy change:
 
-**Verification.** Open the generated PNGs and inspect them (the design ticket
-requires visual confirmation of all three locales), check dimensions, and
-confirm the header wordmark, localized `lounge bar · city`, hours annotation and
-two real photos are all present.
+```bash
+python3 scripts/generate-brand-assets.py       # icons + OG cards
+python3 scripts/generate-og.py                 # OG cards only
+```
 
-## Do / Don't (system level)
+## Extending the system
 
-| Do                                                                   | Don't                                                       |
-| -------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Compose from `.btn`, `.panel`, `.photo-frame`, `SectionHeading` etc. | Re-implement buttons/headings/frames inside section modules |
-| Add tokens/classes/primitive in this system                          | Patch a one-off style in a section that others will copy    |
-| Use surface scopes to invert a whole section                         | Hand-flip individual colours per component                  |
-| Keep the `Photo` API backward compatible (`className` on img)        | Change an existing primitive prop signature without asking  |
-| Test paper + ink surfaces for every new primitive                    | Assume dark-only                                            |
-| One primary red action, one paper section, a few scraps              | Red buttons everywhere, paper everywhere, sticker overload  |
-| Regenerate brand/OG assets with the script                           | Edit generated PNGs by hand                                 |
+1. **Token first**: new colour/size/space/motion value in `tokens.css` with a
+   role comment; never raw hex or px type in modules.
+2. **Band-aware**: a primitive must work on paper, ink and red scopes without
+   per-component overrides; test all three.
+3. **Class second**: shared pattern → modifier in `components.css` documented
+   here; keep existing names (other owners already consume them).
+4. **Component third**: typed props, server-first, decorative SVG aria-hidden,
+   accessible name where the visual carries content.
+5. **Contrast check**: add measured ratios to [visual-language.md](visual-language.md).
+6. **Document in the same change.**
+
+Do not add fonts, UI kits, animation libraries, Tailwind/CSS-in-JS, third-party
+iconsets, runtime image processing, or edit `messages/`/`src/content/`.
+
+## Accessibility contract
+
+- Decorative: all doodles, stars, blob SVG, `PrintStar`, `ticker` second copy,
+  stage backdrop, paper grain/hatch overlays, `Photo` grain.
+- `BlobWordmark` exposes `role="img" aria-label={label}`; inside an `h1` that
+  gives the heading its text name; `decorative` hides it only when real MELL
+  text is adjacent.
+- `Sticker`/`Tape`/`.label`/`CtaBar` labels are real text; CTA bars are links
+  when they act (`tel:`, Instagram, routes) with visible focus.
+- `CtaBar` `href` external → `target=_blank rel=noreferrer`.
+- Ticker is `aria-hidden` by default (short repeated words exist elsewhere); set
+  `ariaHidden={false}` only if it carries unique info.
+- Tables are real `<table>` with `<th>`; closed cells are text ("ЗАКРЫТО"), not
+  colour-only.
+- Rotation is decorative only — never rotate body copy, labels, buttons, links.
+- `Reveal` never hides content from AT and is visible under reduced motion/no-JS;
+  focus states follow each band's `--focus-color`.
+
+## Do / Don't
+
+| Do                                                                            | Don't                                             |
+| ----------------------------------------------------------------------------- | ------------------------------------------------- |
+| Compose from `.band`, `.poster-title`, `.paper-frame`, `.cta-bar`, components | Re-implement poster pieces inside section modules |
+| Alternate paper/ink bands and pull elements across edges                      | Airy monotone sections                            |
+| Use duotone reprints in `.paper-frame`                                        | Full-colour stock photos in glassy cards          |
+| `: LABEL` mono annotations and smallprint columns                             | Paragraph walls without labels                    |
+| One red band + one primary CTA per view                                       | Red buttons and red bands everywhere              |
+| Keep chips/stars/notes to a few per viewport                                  | Sticker confetti                                  |
+| Test paper/ink/red scopes + `/be` + 390px                                     | Assume dark-only, RU-only, desktop-only           |

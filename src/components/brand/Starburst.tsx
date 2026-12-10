@@ -1,14 +1,17 @@
 type StarburstProps = {
 	size?: number;
 	className?: string;
-	/** Number of spikes on the `burst` variant. */
+	/** Number of spikes on the `burst`, `rays` and `spiked` variants. */
 	spikes?: number;
 	/**
-	 * `burst`      — irregular many-point explosion (default, collage staple);
-	 * `sparkle`    — four long points and four short ones, like a chalk sparkle;
-	 * `rays`       — fine sunburst, for photo corners and price arrows.
+	 * `burst`   — irregular many-point explosion (v1 default);
+	 * `sparkle` — four long points and four short ones;
+	 * `rays`    — fine sunburst;
+	 * `spiked`  — long thin alternating print star (v2 poster default).
 	 */
-	variant?: 'burst' | 'sparkle' | 'rays';
+	variant?: 'burst' | 'sparkle' | 'rays' | 'spiked';
+	/** Draw the silhouette as a hairline outline instead of a fill. */
+	outline?: boolean;
 };
 
 /** Deterministic hand-drawn jitter: no Math.random, so server and client agree. */
@@ -57,8 +60,24 @@ function rayPoints(spikes: number): string[] {
 	return points;
 }
 
+/** Long thin alternating spikes with a tiny core — the reference's light-blue star. */
+function spikedPoints(spikes: number): string[] {
+	const points: string[] = [];
+	for (let index = 0; index < spikes * 2; index += 1) {
+		const isOuter = index % 2 === 0;
+		const radius = isOuter
+			? 20 * jitter(index, 0.7, 0.12)
+			: 20 * 0.62 * jitter(index, 2.1, 0.1);
+		const angle = (Math.PI * index) / spikes - Math.PI / 2;
+		points.push(
+			`${(20 + radius * Math.cos(angle)).toFixed(2)} ${(20 + radius * Math.sin(angle)).toFixed(2)}`,
+		);
+	}
+	return points;
+}
+
 /**
- * Hand-drawn-feeling starburst from the collage language. Always decorative
+ * Hand-drawn starburst / sparkle from the collage kit. Always decorative
  * (aria-hidden) — pair it with real copy, never as the only content. Colour
  * comes from `currentColor`, so set it with a token on the wrapper/class.
  */
@@ -67,13 +86,16 @@ export default function Starburst({
 	className,
 	spikes = 12,
 	variant = 'burst',
+	outline = false,
 }: StarburstProps) {
 	const points =
 		variant === 'sparkle'
 			? sparklePoints()
 			: variant === 'rays'
 				? rayPoints(spikes)
-				: burstPoints(spikes);
+				: variant === 'spiked'
+					? spikedPoints(spikes)
+					: burstPoints(spikes);
 
 	return (
 		<svg
@@ -84,7 +106,13 @@ export default function Starburst({
 			aria-hidden="true"
 			focusable="false"
 		>
-			<polygon points={points.join(' ')} fill="currentColor" />
+			<polygon
+				points={points.join(' ')}
+				fill={outline ? 'none' : 'currentColor'}
+				stroke={outline ? 'currentColor' : 'none'}
+				strokeWidth={outline ? 1.4 : 0}
+				strokeLinejoin="round"
+			/>
 		</svg>
 	);
 }

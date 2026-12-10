@@ -1,56 +1,63 @@
 .heading {
 	display: grid;
-	gap: clamp(1.25rem, 2.5vw, 2rem);
+	gap: clamp(1rem, 2.5vw, 2rem);
 }
 
 .main {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(0.9rem, 1.8vw, 1.4rem);
+	gap: clamp(0.75rem, 1.6vw, 1.25rem);
 	min-width: 0;
 }
 
 .meta {
 	display: flex;
 	align-items: center;
-	gap: 0.75rem;
+	gap: 0.7rem;
 }
 
 .index {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 50%;
+	background: var(--fg);
+	color: var(--bg);
 	font-family: var(--font-mono);
-	font-size: var(--fs-mono);
+	font-size: var(--fs-tiny);
 	font-weight: 700;
-	letter-spacing: var(--tracking-label);
-	color: var(--accent-text);
+	letter-spacing: 0;
+	line-height: 1;
 }
 
 .title {
-	max-width: 20ch;
-	font-size: var(--fs-h2);
-	line-height: var(--lh-display);
+	/* Section titles sit a notch below the hero scale. */
+	font-size: var(--fs-poster-sm);
 	text-wrap: balance;
 }
 
 .aside {
 	display: flex;
 	flex-direction: column;
-	gap: 1.1rem;
 	align-items: flex-start;
+	gap: 1rem;
 }
 
 .lead {
 	max-width: var(--measure-narrow);
 }
 
-/* A lead pushed to the right of an oversized title. */
+/* Lead pushed to the right of an oversized title. */
 .split {
-	grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
 	align-items: end;
 	gap: clamp(1.5rem, 4vw, 4.5rem);
 }
 
 .split .title {
-	max-width: 16ch;
+	max-width: 14ch;
 }
 
 .split .aside {
@@ -89,6 +96,6 @@
 	}
 
 	.split .title {
-		max-width: 20ch;
+		max-width: 18ch;
 	}
 }

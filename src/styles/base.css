@@ -83,10 +83,10 @@ h3,
 h4,
 h5,
 h6 {
-	font-family: var(--font-display);
-	font-weight: var(--weight-bold);
-	line-height: var(--lh-display);
-	letter-spacing: var(--tracking-display);
+	font-family: var(--font-poster);
+	font-weight: var(--weight-poster);
+	line-height: var(--lh-poster);
+	letter-spacing: var(--tracking-poster);
 	text-wrap: balance;
 }
 
