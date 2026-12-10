@@ -1,0 +1,1888 @@
+#!/usr/bin/env node
+/**
+ * Headless-Chrome QA audit for the Mell site.
+ *
+ * Drives one Chrome instance over the DevTools protocol (no new npm
+ * dependencies — the global `WebSocket` in Node is enough) and measures, for
+ * every locale × route of a running production build:
+ *
+ * - HTTP status, `<html lang>`, single `<h1>`, `<title>`, meta description;
+ * - canonical URL, hreflang alternates, Open Graph and Twitter metadata;
+ * - JSON-LD structured data (BarOrPub, phone, geo, opening hours);
+ * - local-only network requests (no third-party hosts) and console errors;
+ * - images have alt text and actually decode (no broken files);
+ * - `tel:` links, Instagram links with `rel="noreferrer"`;
+ * - landmarks and the Chrome accessibility tree (empty link/button names);
+ * - horizontal overflow at 390 / 768 / 1024 / 1440 px;
+ * - WCAG colour-contrast spot checks on representative text elements;
+ * - keyboard behaviour of the mobile menu, gallery lightbox and reduced motion;
+ * - screenshots at 1440×900 and 390×844 into `.cache/qa/screens/`.
+ *
+ * Usage:
+ *   node scripts/qa/browser-audit.mjs --base http://127.0.0.1:3456
+ *   node scripts/qa/browser-audit.mjs --base https://mell-lounge.vercel.app \
+ *     --site https://mell-lounge.vercel.app --out .cache/qa/production
+ *
+ * The `--site` origin is the production URL that canonical/hreflang/OG metadata
+ * must use; it defaults to the canonical Mell domain. The script never writes
+ * outside the output directory and never touches the repository.
+ */
+
+import {spawn} from 'node:child_process';
+import net from 'node:net';
+import {mkdir, writeFile} from 'node:fs/promises';
+import {existsSync, readFileSync, rmSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+
+const ROOT = resolve(import.meta.dirname, '../..');
+const CHROME = process.env.QA_CHROME ?? '/usr/bin/google-chrome';
+/** Fresh profile per run: a SIGKILLed Chrome leaves a locked profile behind. */
+const CHROME_PROFILE = `/tmp/qa-chrome-audit-${process.pid}`;
+
+/** Catalogue namespaces that own each route's title/description. */
+const PAGE_NAMESPACES = {
+	home: 'meta',
+	play: 'play.meta',
+	menu: 'menuPage.meta',
+	events: 'eventsPage.meta',
+	gallery: 'galleryPage.meta',
+	visit: 'visitPage.meta',
+};
+
+/** The venue is closed on Tuesday and Wednesday, so JSON-LD exposes five days. */
+const EXPECTED_OPENING_HOURS = 5;
+
+function readCatalogue(locale) {
+	return JSON.parse(readFileSync(join(ROOT, 'messages', `${locale}.json`), 'utf8'));
+}
+
+function lookup(object, path) {
+	let current = object;
+	for (const segment of path.split('.')) {
+		if (current === null || typeof current !== 'object') return undefined;
+		current = current[segment];
+	}
+	return current;
+}
+
+const LOCALES = ['ru', 'be', 'en'];
+const ROUTES = [
+	{name: 'home', path: ''},
+	{name: 'play', path: '/play'},
+	{name: 'menu', path: '/menu'},
+	{name: 'events', path: '/events'},
+	{name: 'gallery', path: '/gallery'},
+	{name: 'visit', path: '/visit'},
+];
+const NOT_FOUND_PROBES = ['/ru/this-route-does-not-exist', '/de', '/'];
+
+const VIEWPORTS = [
+	{width: 1440, height: 900, label: '1440'},
+	{width: 1024, height: 768, label: '1024'},
+	{width: 768, height: 1024, label: '768'},
+	{width: 390, height: 844, label: '390'},
+];
+
+const REQUIRED_HEADERS = [
+	'x-content-type-options',
+	'x-frame-options',
+	'referrer-policy',
+	'permissions-policy',
+];
+
+const ALLOWED_EXTERNAL_HOSTS = new Set([
+	'www.instagram.com',
+	'instagram.com',
+	'schema.org',
+	'www.google.com',
+	'google.com',
+	'yandex.by',
+	'www.openstreetmap.org',
+	'www.w3.org',
+	'mell-lounge.vercel.app',
+	'digital-belarus.vercel.app',
+	'kuzminklk.vercel.app',
+]);
+
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+function parseArgs(argv) {
+	const options = {
+		base: process.env.QA_BASE_URL ?? 'http://127.0.0.1:3456',
+		site: process.env.QA_SITE_ORIGIN ?? 'https://mell-lounge.vercel.app',
+		out: process.env.QA_OUT_DIR ?? '.cache/qa',
+		locales: LOCALES,
+		routes: ROUTES.map((route) => route.name),
+		chromePort: Number(process.env.QA_CHROME_PORT ?? 9333),
+		prewarm: true,
+		fullPage: false,
+	};
+	for (let index = 0; index < argv.length; index += 1) {
+		const argument = argv[index];
+		const value = () => {
+			index += 1;
+			return argv[index];
+		};
+		if (argument === '--base') options.base = value();
+		else if (argument === '--site') options.site = value();
+		else if (argument === '--out') options.out = value();
+		else if (argument === '--port') options.chromePort = Number(value());
+		else if (argument === '--no-prewarm') options.prewarm = false;
+		else if (argument === '--fullpage') options.fullPage = true;
+		else if (argument === '--locales') options.locales = value().split(',');
+		else if (argument === '--routes') options.routes = value().split(',');
+		else if (argument === '--help') {
+			console.log('See the header of scripts/qa/browser-audit.mjs for usage.');
+			process.exit(0);
+		}
+	}
+	return options;
+}
+
+// ---------------------------------------------------------------------------
+// Minimal Chrome DevTools Protocol client
+// ---------------------------------------------------------------------------
+
+class CdpClient {
+	constructor(webSocketUrl) {
+		this.pending = new Map();
+		this.listeners = new Map();
+		this.nextId = 1;
+		this.socket = new WebSocket(webSocketUrl);
+		this.ready = new Promise((resolveReady, rejectReady) => {
+			this.socket.addEventListener('open', () => resolveReady());
+			this.socket.addEventListener('error', () =>
+				rejectReady(new Error('CDP websocket failed to open')),
+			);
+		});
+		this.socket.addEventListener('message', (event) => {
+			const message = JSON.parse(event.data);
+			if (message.id !== undefined) {
+				const entry = this.pending.get(message.id);
+				if (!entry) return;
+				this.pending.delete(message.id);
+				if (message.error)
+					entry.reject(new Error(`${message.error.message} (${message.method ?? ''})`));
+				else entry.resolve(message.result);
+				return;
+			}
+			for (const listener of this.listeners.get(message.method) ?? []) {
+				listener(message.params ?? {}, message.sessionId);
+			}
+		});
+	}
+
+	send(method, params = {}, sessionId) {
+		const id = this.nextId;
+		this.nextId += 1;
+		const payload = {id, method, params};
+		if (sessionId) payload.sessionId = sessionId;
+		return new Promise((resolveSend, rejectSend) => {
+			this.pending.set(id, {resolve: resolveSend, reject: rejectSend});
+			this.socket.send(JSON.stringify(payload));
+			setTimeout(() => {
+				if (this.pending.has(id)) {
+					this.pending.delete(id);
+					rejectSend(new Error(`CDP timeout: ${method}`));
+				}
+			}, 150_000);
+		});
+	}
+
+	on(method, listener) {
+		if (!this.listeners.has(method)) this.listeners.set(method, []);
+		this.listeners.get(method).push(listener);
+		return () => {
+			const list = this.listeners.get(method) ?? [];
+			const index = list.indexOf(listener);
+			if (index >= 0) list.splice(index, 1);
+		};
+	}
+
+	waitFor(method, {sessionId, timeout = 60_000} = {}) {
+		return new Promise((resolveWait, rejectWait) => {
+			const timer = setTimeout(() => {
+				off();
+				rejectWait(new Error(`timeout waiting for ${method}`));
+			}, timeout);
+			const off = this.on(method, (params, eventSessionId) => {
+				if (sessionId && eventSessionId !== sessionId) return;
+				clearTimeout(timer);
+				off();
+				resolveWait(params);
+			});
+		});
+	}
+
+	close() {
+		try {
+			this.socket.close();
+		} catch {
+			// already closed
+		}
+	}
+}
+
+/** First TCP port on 127.0.0.1 that nothing is listening on. */
+async function findFreePort(startPort) {
+	for (let port = startPort; port < startPort + 80; port += 1) {
+		const free = await new Promise((resolveFree) => {
+			const server = net.createServer();
+			server.once('error', () => resolveFree(false));
+			server.once('listening', () => server.close(() => resolveFree(true)));
+			server.listen(port, '127.0.0.1');
+		});
+		if (free) return port;
+	}
+	throw new Error(`no free DevTools port near ${startPort}`);
+}
+
+async function launchChrome(port) {
+	if (!existsSync(CHROME)) throw new Error(`Chrome not found at ${CHROME}`);
+	rmSync(CHROME_PROFILE, {recursive: true, force: true});
+	const child = spawn(
+		CHROME,
+		[
+			'--headless=new',
+			'--no-sandbox',
+			'--disable-gpu',
+			'--hide-scrollbars',
+			'--disable-dev-shm-usage',
+			'--no-first-run',
+			'--no-default-browser-check',
+			'--disable-background-networking',
+			'--disable-component-update',
+			'--disable-sync',
+			'--disable-extensions',
+			'--mute-audio',
+			`--remote-debugging-port=${port}`,
+			`--user-data-dir=${CHROME_PROFILE}`,
+			'about:blank',
+		],
+		{stdio: ['ignore', 'ignore', 'pipe']},
+	);
+	let stderr = '';
+	child.stderr?.on('data', (chunk) => {
+		stderr = `${stderr}${chunk}`.slice(-4000);
+	});
+	let exited = false;
+	child.once('exit', () => {
+		exited = true;
+	});
+	for (let attempt = 0; attempt < 100; attempt += 1) {
+		if (exited) break;
+		try {
+			const response = await fetch(`http://127.0.0.1:${port}/json/version`);
+			if (response.ok) {
+				const version = await response.json();
+				if (version.webSocketDebuggerUrl?.includes(`:${port}/`)) {
+					return {process: child, version};
+				}
+			}
+		} catch {
+			// not up yet
+		}
+		await sleep(150);
+	}
+	child.kill('SIGKILL');
+	rmSync(CHROME_PROFILE, {recursive: true, force: true});
+	throw new Error(
+		`Chrome did not expose the DevTools endpoint on port ${port}. stderr: ${stderr.slice(-800)}`,
+	);
+}
+
+async function openPageTarget(port) {
+	const response = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {
+		method: 'PUT',
+	});
+	if (!response.ok) throw new Error(`cannot create Chrome target: ${response.status}`);
+	return response.json();
+}
+
+// ---------------------------------------------------------------------------
+// In-page audit expressions
+// ---------------------------------------------------------------------------
+
+/**
+ * Collected inside the browser. Returns a plain JSON object describing the DOM
+ * state that the Node process asserts against.
+ */
+function domAuditFn() {
+	const text = (node) => (node?.textContent ?? '').replace(/\s+/g, ' ').trim();
+	const links = [...document.querySelectorAll('a[href]')].map((link) => ({
+		href: link.getAttribute('href'),
+		text: text(link).slice(0, 120),
+		target: link.getAttribute('target'),
+		rel: link.getAttribute('rel'),
+		ariaLabel: link.getAttribute('aria-label'),
+		lang: link.getAttribute('lang'),
+	}));
+	const imageElements = [...document.querySelectorAll('img')];
+	const images = imageElements.map((image) => ({
+		src: image.getAttribute('src'),
+		alt: image.getAttribute('alt'),
+		width: image.naturalWidth,
+		height: image.naturalHeight,
+		complete: image.complete,
+	}));
+	const metas = {};
+	for (const meta of document.querySelectorAll('meta[property], meta[name]')) {
+		const key = meta.getAttribute('property') ?? meta.getAttribute('name');
+		if (key && metas[key] === undefined) metas[key] = meta.getAttribute('content');
+	}
+	const linkTags = [...document.querySelectorAll('link[rel]')].map((link) => ({
+		rel: link.getAttribute('rel'),
+		href: link.getAttribute('href'),
+		hreflang: link.getAttribute('hreflang'),
+		as: link.getAttribute('as'),
+	}));
+	const headings = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((heading) => ({
+		level: Number(heading.tagName.slice(1)),
+		text: text(heading).slice(0, 120),
+	}));
+	const noAlt = images.filter((image) => image.alt === null).length;
+	const selectors = {
+		header: 'header',
+		main: 'main',
+		footer: 'footer',
+		nav: 'nav',
+		skipLink: 'a.skip-link',
+		menuToggle: 'button[aria-controls]',
+		jsonLd: 'script[type="application/ld+json"]',
+	};
+	const landmarks = {};
+	for (const [key, selector] of Object.entries(selectors)) {
+		landmarks[key] = document.querySelectorAll(selector).length;
+	}
+	const jsonLd = [];
+	for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
+		try {
+			jsonLd.push(JSON.parse(script.textContent ?? 'null'));
+		} catch (error) {
+			jsonLd.push({parseError: String(error)});
+		}
+	}
+	const bodyRect = document.body.getBoundingClientRect();
+	return {
+		lang: document.documentElement.getAttribute('lang'),
+		title: document.title,
+		description: metas.description ?? null,
+		canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null,
+		hreflang: linkTags
+			.filter((link) => link.rel === 'alternate' && link.hreflang)
+			.map((link) => ({lang: link.hreflang, href: link.href})),
+		og: {
+			title: metas['og:title'] ?? null,
+			description: metas['og:description'] ?? null,
+			url: metas['og:url'] ?? null,
+			image: metas['og:image'] ?? null,
+			imageWidth: metas['og:image:width'] ?? null,
+			imageHeight: metas['og:image:height'] ?? null,
+			type: metas['og:type'] ?? null,
+			siteName: metas['og:site_name'] ?? null,
+			locale: metas['og:locale'] ?? null,
+		},
+		twitter: {
+			card: metas['twitter:card'] ?? null,
+			title: metas['twitter:title'] ?? null,
+			image: metas['twitter:image'] ?? null,
+		},
+		viewport: metas.viewport ?? null,
+		themeColor: metas['theme-color'] ?? null,
+		scripts: [...document.querySelectorAll('script')].map((script) => ({
+			src: script.getAttribute('src'),
+			type: script.getAttribute('type'),
+		})),
+		stylesheets: linkTags.filter((link) => link.rel === 'stylesheet').map((link) => link.href),
+		preloads: linkTags.filter((link) => link.rel === 'preload'),
+		links: {
+			total: links.length,
+			tel: links.filter((link) => link.href?.startsWith('tel:')),
+			external: links.filter((link) => /^https?:\/\//.test(link.href ?? '')),
+			blankTargets: links.filter((link) => link.target === '_blank'),
+		},
+		images: {
+			total: images.length,
+			srcs: imageElements.map((image) => image.getAttribute('src')),
+			missingAlt: noAlt,
+			emptyAlt: images.filter((image) => image.alt === '').length,
+			broken: images.filter(
+				(image) => image.complete && (image.width === 0 || image.height === 0),
+			),
+			pending: images.filter((image) => !image.complete).length,
+			external: images.filter((image) => /^https?:\/\//.test(image.src ?? '')),
+		},
+		headings,
+		landmarks,
+		jsonLd,
+		mainText: text(document.querySelector('main')).slice(0, 400),
+		skipLinkText: text(document.querySelector('a.skip-link')),
+		skipLinkHref: document.querySelector('a.skip-link')?.getAttribute('href') ?? null,
+		docScrollWidth: document.documentElement.scrollWidth,
+		docClientWidth: document.documentElement.clientWidth,
+		bodyScrollWidth: bodyRect.width,
+		bodyOverflowX: getComputedStyle(document.body).overflowX,
+		htmlOverflowX: getComputedStyle(document.documentElement).overflowX,
+		activeElement: text(document.activeElement).slice(0, 80),
+		innerWidth: window.innerWidth,
+		innerHeight: window.innerHeight,
+		perf: (() => {
+			const navigation = performance.getEntriesByType('navigation')[0];
+			const resources = performance.getEntriesByType('resource');
+			const byType = {};
+			let transfer = 0;
+			for (const resource of resources) {
+				transfer += resource.transferSize ?? 0;
+				const type = resource.initiatorType || 'other';
+				byType[type] = (byType[type] ?? 0) + 1;
+			}
+			const paints = Object.fromEntries(
+				performance
+					.getEntriesByType('paint')
+					.map((entry) => [entry.name, Math.round(entry.startTime)]),
+			);
+			return {
+				ttfb: navigation ? Math.round(navigation.responseStart) : null,
+				domContentLoaded: navigation
+					? Math.round(navigation.domContentLoadedEventEnd)
+					: null,
+				load: navigation ? Math.round(navigation.loadEventEnd) : null,
+				fcp: paints['first-contentful-paint'] ?? null,
+				lcp: typeof window.__qa_lcp === 'number' ? window.__qa_lcp : null,
+				cls:
+					typeof window.__qa_cls === 'number'
+						? Math.round(window.__qa_cls * 1000) / 1000
+						: null,
+				requests: resources.length,
+				transferKb: Math.round(transfer / 1024),
+				byType,
+			};
+		})(),
+	};
+}
+
+const CONTRAST_FN = () => {
+	const samples = [
+		{label: 'body copy', selector: 'main p'},
+		{label: 'section heading', selector: 'main h2'},
+		{label: 'kicker label', selector: '.kicker'},
+		{label: 'primary button', selector: '.btn--primary'},
+		{label: 'header nav link', selector: 'header nav a'},
+		{label: 'footer link', selector: 'footer a'},
+		{label: 'mono label', selector: '.mono'},
+		{label: 'handwritten note', selector: '.hand'},
+		{label: 'muted text', selector: '.muted'},
+		{label: 'hero lead', selector: 'main .lead'},
+	];
+	const parse = (value) => {
+		const match = value.match(/rgba?\(([^)]+)\)/);
+		if (!match) return null;
+		const parts = match[1].split(',').map((part) => Number(part.trim()));
+		if (parts.length < 3 || parts.some((part) => Number.isNaN(part))) return null;
+		return {r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1};
+	};
+	const blend = (top, bottom) => {
+		if (!top) return bottom;
+		const alpha = top.a;
+		return {
+			r: Math.round(top.r * alpha + bottom.r * (1 - alpha)),
+			g: Math.round(top.g * alpha + bottom.g * (1 - alpha)),
+			b: Math.round(top.b * alpha + bottom.b * (1 - alpha)),
+			a: 1,
+		};
+	};
+	const backgroundOf = (element) => {
+		let node = element;
+		let background = {r: 10, g: 9, b: 11, a: 1};
+		let hasImage = false;
+		while (node) {
+			const style = getComputedStyle(node);
+			if (style.backgroundImage && style.backgroundImage !== 'none') hasImage = true;
+			const parsed = parse(style.backgroundColor);
+			if (parsed && parsed.a > 0) {
+				background = blend(parsed, background);
+				break;
+			}
+			node = node.parentElement;
+		}
+		return {background, hasImage};
+	};
+	return samples.flatMap(({label, selector}) => {
+		const element = document.querySelector(selector);
+		if (!element) return [];
+		const style = getComputedStyle(element);
+		const {background, hasImage} = backgroundOf(element);
+		return [
+			{
+				label,
+				selector,
+				text: (element.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60),
+				color: style.color,
+				foreground: parse(style.color),
+				background,
+				backgroundFromImage: hasImage,
+				fontSize: Number.parseFloat(style.fontSize),
+				fontWeight: Number(style.fontWeight) || 400,
+				opacity: Number(style.opacity),
+			},
+		];
+	});
+};
+
+/**
+ * Scrolls through the page so lazy `next/image` elements enter the viewport,
+ * then waits for every image to finish loading/decoding. Returns a short
+ * summary; broken images are counted afterwards from `naturalWidth`.
+ */
+const WARM_IMAGES_FN = async () => {
+	const step = Math.max(160, Math.round(window.innerHeight * 0.6));
+	const pause = (delay) =>
+		new Promise((done) => {
+			setTimeout(done, delay);
+		});
+	// Two passes: the first triggers lazy loading, the second lets the on-demand
+	// image optimizer finish before the page is captured.
+	for (let pass = 0; pass < 2; pass += 1) {
+		for (let y = 0; y < document.body.scrollHeight + step && y < step * 80; y += step) {
+			window.scrollTo(0, y);
+			await pause(pass === 0 ? 120 : 160);
+		}
+	}
+	// Ask the remaining lazy images to load now that they have been in view.
+	for (const image of document.images) {
+		if (image.loading === 'lazy') image.loading = 'eager';
+	}
+	window.scrollTo(0, 0);
+	await pause(300);
+	await Promise.all(
+		[...document.images].map((image) =>
+			Promise.race([
+				new Promise((done) => {
+					if (image.complete) return done(null);
+					image.addEventListener('load', () => done(null), {once: true});
+					image.addEventListener('error', () => done(null), {once: true});
+					return undefined;
+				}),
+				pause(20_000),
+			]),
+		),
+	);
+	return {
+		total: document.images.length,
+		loaded: [...document.images].filter((image) => image.complete && image.naturalWidth > 0)
+			.length,
+		broken: [...document.images].filter((image) => image.complete && image.naturalWidth === 0)
+			.length,
+	};
+};
+
+/** Opens the mobile menu, retrying until React has hydrated and the panel opens. */
+const OPEN_MENU_FN = async () => {
+	const toggle = document.querySelector('button[aria-controls]');
+	if (!toggle) return {error: 'menu toggle not found'};
+	for (let attempt = 0; attempt < 30; attempt += 1) {
+		toggle.click();
+		await new Promise((done) => setTimeout(done, 150));
+		if (toggle.getAttribute('aria-expanded') === 'true')
+			return {opened: true, attempts: attempt + 1};
+	}
+	return {opened: false, error: 'menu did not open after retries'};
+};
+
+/** Opens the gallery lightbox, retrying until React has hydrated. */
+const OPEN_LIGHTBOX_FN = async () => {
+	const trigger = document.querySelector('button[aria-haspopup="dialog"]');
+	if (!trigger) return {error: 'lightbox trigger not found'};
+	for (let attempt = 0; attempt < 30; attempt += 1) {
+		trigger.click();
+		await new Promise((done) => setTimeout(done, 150));
+		if (document.querySelector('[role="dialog"]')) return {opened: true, attempts: attempt + 1};
+	}
+	return {opened: false, error: 'lightbox did not open after retries'};
+};
+
+/** Installed before navigation so LCP/CLS are measured from the first paint. */
+const PERF_OBSERVER_SCRIPT = `
+window.__qa_lcp = null;
+window.__qa_cls = 0;
+try {
+	new PerformanceObserver((list) => {
+		const entries = list.getEntries();
+		const last = entries[entries.length - 1];
+		if (last) window.__qa_lcp = Math.round(last.startTime);
+	}).observe({type: 'largest-contentful-paint', buffered: true});
+} catch (error) {}
+try {
+	new PerformanceObserver((list) => {
+		for (const entry of list.getEntries()) {
+			if (!entry.hadRecentInput) window.__qa_cls += entry.value;
+		}
+	}).observe({type: 'layout-shift', buffered: true});
+} catch (error) {}
+`;
+
+const MOBILE_MENU_FN = async () => {
+	const toggle = document.querySelector('button[aria-controls]');
+	const panelId = toggle?.getAttribute('aria-controls');
+	const panel = panelId ? document.getElementById(panelId) : null;
+	if (!toggle || !panel) return {error: 'menu toggle or panel not found'};
+	const state = () => ({
+		inert: panel.inert,
+		ariaHidden: panel.getAttribute('aria-hidden'),
+		expanded: toggle.getAttribute('aria-expanded'),
+		bodyOverflow: document.body.style.overflow,
+		focusInsidePanel: panel.contains(document.activeElement),
+		focusOnToggle: document.activeElement === toggle,
+	});
+	const closedState = state();
+	let opened = false;
+	for (let attempt = 0; attempt < 30 && !opened; attempt += 1) {
+		toggle.click();
+		await new Promise((done) => setTimeout(done, 150));
+		opened = toggle.getAttribute('aria-expanded') === 'true';
+	}
+	if (!opened) return {error: 'menu did not open after retries', closedState};
+	await new Promise((done) => setTimeout(done, 250));
+	const openState = state();
+	document.dispatchEvent(
+		new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}),
+	);
+	await new Promise((done) => setTimeout(done, 350));
+	const afterEscape = state();
+	return {panelId, closedState, openState, afterEscape};
+};
+
+const LIGHTBOX_FN = async () => {
+	const trigger = document.querySelector('button[aria-haspopup="dialog"]');
+	if (!trigger) return {error: 'lightbox trigger not found'};
+	let dialog = null;
+	for (let attempt = 0; attempt < 30 && !dialog; attempt += 1) {
+		trigger.click();
+		await new Promise((done) => setTimeout(done, 150));
+		dialog = document.querySelector('[role="dialog"]');
+	}
+	if (!dialog) return {error: 'lightbox did not open after retries'};
+	await new Promise((done) => setTimeout(done, 250));
+	const labelledby = dialog.getAttribute('aria-labelledby');
+	const caption = labelledby ? document.getElementById(labelledby)?.textContent : null;
+	const counter = () =>
+		dialog?.querySelector('figcaption')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+	const openedState = {
+		exists: Boolean(dialog),
+		modal: dialog.getAttribute('aria-modal'),
+		labelledby,
+		captionText: caption?.replace(/\s+/g, ' ').trim() ?? null,
+		focusInside: dialog.contains(document.activeElement),
+		focusedLabel: document.activeElement?.getAttribute('aria-label') ?? null,
+		bodyOverflow: document.body.style.overflow,
+		counter: counter(),
+	};
+	document.dispatchEvent(
+		new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true, cancelable: true}),
+	);
+	await new Promise((done) => setTimeout(done, 300));
+	const afterArrow = {counter: counter()};
+	document.dispatchEvent(
+		new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true}),
+	);
+	await new Promise((done) => setTimeout(done, 350));
+	const closedState = {
+		exists: Boolean(document.querySelector('[role="dialog"]')),
+		focusReturned: document.activeElement === trigger,
+		bodyOverflow: document.body.style.overflow,
+	};
+	return {openedState, afterArrow, closedState};
+};
+
+const LOCALE_SWITCH_FN = async (targetLocale) => {
+	const link = [...document.querySelectorAll(`header a[lang="${targetLocale}"]`)].find((anchor) =>
+		anchor.getAttribute('href'),
+	);
+	if (!link) return {error: `no header language link for ${targetLocale}`};
+	const before = location.pathname;
+	link.click();
+	for (let attempt = 0; attempt < 60; attempt += 1) {
+		await new Promise((done) => setTimeout(done, 100));
+		if (location.pathname.startsWith(`/${targetLocale}`)) break;
+	}
+	return {before, after: location.pathname, title: document.title};
+};
+
+const REDUCED_MOTION_FN = () => {
+	const track = document.querySelector('.marquee__track');
+	const reveal = document.querySelector('[data-reveal]');
+	return {
+		trackAnimation: track ? getComputedStyle(track).animationName : null,
+		trackPlayState: track ? getComputedStyle(track).animationPlayState : null,
+		revealOpacity: reveal ? getComputedStyle(reveal).opacity : null,
+		revealVisibility: reveal ? getComputedStyle(reveal).visibility : null,
+		revealed: reveal?.getAttribute('data-revealed') ?? null,
+	};
+};
+
+// ---------------------------------------------------------------------------
+// Contrast maths
+// ---------------------------------------------------------------------------
+
+function luminance({r, g, b}) {
+	const channel = (value) => {
+		const normalized = value / 255;
+		return normalized <= 0.03928 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+
+function contrastRatio(foreground, background) {
+	if (!foreground || !background) return null;
+	const first = luminance(foreground);
+	const second = luminance(background);
+	const lighter = Math.max(first, second);
+	const darker = Math.min(first, second);
+	return (lighter + 0.05) / (darker + 0.05);
+}
+
+function requiredContrast(sample) {
+	const isLarge =
+		sample.fontSize >= 24 || (sample.fontSize >= 18.66 && Number(sample.fontWeight) >= 700);
+	return isLarge ? 3 : 4.5;
+}
+
+// ---------------------------------------------------------------------------
+// HTTP-level checks
+// ---------------------------------------------------------------------------
+
+async function httpChecks(options) {
+	const base = options.base.replace(/\/$/, '');
+	const checks = {};
+	const record = (key, value) => {
+		checks[key] = value;
+	};
+
+	for (const probe of NOT_FOUND_PROBES) {
+		try {
+			const response = await fetch(`${base}${probe}`, {redirect: 'manual'});
+			record(`probe ${probe}`, {
+				status: response.status,
+				location: response.headers.get('location'),
+			});
+		} catch (error) {
+			record(`probe ${probe}`, {error: String(error)});
+		}
+	}
+
+	const localePages = options.locales.flatMap((locale) =>
+		options.routes.map((routeName) => {
+			const route = ROUTES.find((item) => item.name === routeName);
+			return {locale, routeName, path: route.path};
+		}),
+	);
+
+	const statuses = [];
+	for (const {locale, routeName, path} of localePages) {
+		const url = `${base}/${locale}${path}`;
+		try {
+			const response = await fetch(url, {redirect: 'manual'});
+			const headers = {};
+			for (const header of REQUIRED_HEADERS) headers[header] = response.headers.get(header);
+			statuses.push({
+				locale,
+				route: routeName,
+				url,
+				status: response.status,
+				contentType: response.headers.get('content-type'),
+				securityHeaders: headers,
+			});
+		} catch (error) {
+			statuses.push({locale, route: routeName, url, error: String(error)});
+		}
+	}
+	record('pages', statuses);
+
+	const fetchText = async (path) => {
+		try {
+			const response = await fetch(`${base}${path}`, {redirect: 'manual'});
+			return {status: response.status, body: await response.text()};
+		} catch (error) {
+			return {status: 0, body: '', error: String(error)};
+		}
+	};
+
+	const sitemap = await fetchText('/sitemap.xml');
+	const locs = [...sitemap.body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+	record('sitemap', {
+		status: sitemap.status,
+		locCount: locs.length,
+		expectedLocCount: options.locales.length * options.routes.length,
+		locs,
+		hasLanguageAlternates: sitemap.body.includes('xhtml:link'),
+	});
+
+	const robots = await fetchText('/robots.txt');
+	record('robots', {status: robots.status, body: robots.body.slice(0, 500)});
+
+	const manifest = await fetchText('/manifest.webmanifest');
+	record('manifest', {status: manifest.status, body: manifest.body.slice(0, 800)});
+
+	const ogCards = [];
+	for (const locale of options.locales) {
+		const response = await fetch(`${base}/og/${locale}.png`, {redirect: 'manual'});
+		ogCards.push({
+			locale,
+			status: response.status,
+			contentType: response.headers.get('content-type'),
+			bytes: Number(response.headers.get('content-length') ?? 0),
+		});
+	}
+	record('ogCards', ogCards);
+
+	const favicon = await fetch(`${base}/favicon.svg`, {redirect: 'manual'});
+	record('favicon', {status: favicon.status});
+
+	// Every locale must serve a localized 404 for unknown routes.
+	const notFound = [];
+	for (const locale of options.locales) {
+		const catalogue = readCatalogue(locale);
+		const notFoundCopy = lookup(catalogue, 'notFound');
+		const response = await fetch(`${base}/${locale}/this-route-does-not-exist`, {
+			redirect: 'manual',
+		});
+		const body = await response.text();
+		notFound.push({
+			locale,
+			status: response.status,
+			htmlLang: body.match(/<html[^>]*\slang="([^"]*)"/)?.[1] ?? null,
+			title: body.match(/<title>([^<]*)<\/title>/)?.[1] ?? null,
+			hasLocalizedHeading: Boolean(notFoundCopy?.title && body.includes(notFoundCopy.title)),
+			hasLocalizedCta: Boolean(notFoundCopy?.cta && body.includes(notFoundCopy.cta)),
+			hasHeader: body.includes('site-menu'),
+			expectedHeading: notFoundCopy?.title ?? null,
+		});
+	}
+	record('notFound', notFound);
+
+	return checks;
+}
+
+/**
+ * Checks the local WebP files behind the rendered `next/image` URLs over HTTP.
+ * This verifies that every photograph the DOM references is actually served,
+ * independently of browser lazy-loading and the on-demand image optimizer.
+ */
+async function verifyImageAssets(options, images) {
+	const originals = new Set();
+	for (const image of images ?? []) {
+		const src = typeof image === 'string' ? image : (image.src ?? '');
+		if (src.startsWith('/images/')) {
+			originals.add(src);
+			continue;
+		}
+		if (!src.startsWith('/_next/image')) continue;
+		try {
+			const original = new URL(src, options.base).searchParams.get('url');
+			if (original) originals.add(original);
+		} catch {
+			// unparsable URL, reported through the DOM checks
+		}
+	}
+	const assets = [];
+	for (const original of originals) {
+		try {
+			const response = await fetch(`${options.base.replace(/\/$/, '')}${original}`);
+			const buffer = await response.arrayBuffer();
+			assets.push({
+				path: original,
+				status: response.status,
+				contentType: response.headers.get('content-type'),
+				bytes: buffer.byteLength,
+			});
+		} catch (error) {
+			assets.push({path: original, error: String(error)});
+		}
+	}
+	const missing = assets.filter((asset) => asset.status !== 200 || (asset.bytes ?? 0) < 1024);
+	return {checked: assets.length, missing, assets};
+}
+
+// ---------------------------------------------------------------------------
+// Browser audit
+// ---------------------------------------------------------------------------
+
+async function audit(options, client, session) {
+	const results = {pages: [], interactions: {}, reducedMotion: null, screenshots: []};
+	const outDir = resolve(ROOT, options.out);
+	const screensDir = join(outDir, 'screens');
+	const domDir = join(outDir, 'dom');
+	await mkdir(screensDir, {recursive: true});
+	await mkdir(domDir, {recursive: true});
+
+	await client.send('Page.enable', {}, session);
+	await client.send('Runtime.enable', {}, session);
+	await client.send('Network.enable', {}, session);
+	await client.send('Log.enable', {}, session);
+	await client.send('Accessibility.enable', {}, session);
+	await client.send(
+		'Page.addScriptToEvaluateOnNewDocument',
+		{source: PERF_OBSERVER_SCRIPT},
+		session,
+	);
+
+	let consoleMessages = [];
+	let pageErrors = [];
+	let requests = [];
+	let requestListener = null;
+	const resetCollectors = () => {
+		consoleMessages = [];
+		pageErrors = [];
+		requests = [];
+		if (requestListener) requestListener();
+		requestListener = client.on('Network.requestWillBeSent', (params, eventSession) => {
+			if (eventSession !== session) return;
+			requests.push(params.request?.url ?? '');
+		});
+	};
+
+	client.on('Runtime.consoleAPICalled', (params, eventSession) => {
+		if (eventSession !== session) return;
+		if (params.type !== 'error' && params.type !== 'assert') return;
+		consoleMessages.push(
+			(params.args ?? [])
+				.map((argument) => argument.value ?? argument.description ?? argument.type)
+				.join(' ')
+				.slice(0, 500),
+		);
+	});
+	client.on('Runtime.exceptionThrown', (params, eventSession) => {
+		if (eventSession !== session) return;
+		pageErrors.push(
+			params.exceptionDetails?.exception?.description ??
+				params.exceptionDetails?.text ??
+				'unknown exception',
+		);
+	});
+	const logErrors = [];
+	client.on('Log.entryAdded', (params, eventSession) => {
+		if (eventSession !== session) return;
+		if (params.entry?.level === 'error') logErrors.push(params.entry.text ?? '');
+	});
+
+	const evaluate = async (expression, {awaitPromise = false} = {}) => {
+		const result = await client.send(
+			'Runtime.evaluate',
+			{expression, awaitPromise, returnByValue: true, userGesture: true},
+			session,
+		);
+		if (result.exceptionDetails) {
+			throw new Error(
+				result.exceptionDetails.exception?.description ??
+					result.exceptionDetails.text ??
+					'evaluation failed',
+			);
+		}
+		return result.result?.value;
+	};
+
+	const setViewport = async (viewport) => {
+		await client.send(
+			'Emulation.setDeviceMetricsOverride',
+			{
+				width: viewport.width,
+				height: viewport.height,
+				deviceScaleFactor: 1,
+				mobile: viewport.width <= 390,
+			},
+			session,
+		);
+	};
+
+	let lastUrl = null;
+	const navigate = async (url) => {
+		resetCollectors();
+		const loaded = client.waitFor('Page.loadEventFired', {sessionId: session, timeout: 60_000});
+		await client.send('Page.navigate', {url}, session);
+		await loaded;
+		await sleep(400);
+		lastUrl = url;
+	};
+
+	/** Waits until React has hydrated the element matching the selector. */
+	const waitForHydration = async (selector) => {
+		for (let attempt = 0; attempt < 100; attempt += 1) {
+			try {
+				const hydrated = await evaluate(
+					`(() => {
+						const element = document.querySelector(${JSON.stringify(selector)});
+						if (!element) return false;
+						return Object.keys(element).some(
+							(key) => key.startsWith('__reactProps$') || key.startsWith('__reactFiber$'),
+						);
+					})()`,
+				);
+				if (hydrated) return true;
+			} catch {
+				// navigation in progress
+			}
+			await sleep(150);
+		}
+		return false;
+	};
+
+	const measureOverflow = async () =>
+		evaluate(`(() => {
+			const elements = [...document.querySelectorAll('body *')]
+				.filter((element) => {
+					const style = getComputedStyle(element);
+					if (style.position === 'fixed' || style.position === 'absolute') return false;
+					const rect = element.getBoundingClientRect();
+					return rect.width > 0 && (rect.right > window.innerWidth + 1 || rect.left < -1);
+				})
+				.slice(0, 12)
+				.map((element) => ({
+					tag: element.tagName.toLowerCase(),
+					className: (element.getAttribute('class') ?? '').slice(0, 80),
+					rect: Math.round(element.getBoundingClientRect().right),
+				}));
+			return {
+				viewport: window.innerWidth,
+				docScrollWidth: document.documentElement.scrollWidth,
+				docClientWidth: document.documentElement.clientWidth,
+				overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+				overflowingElements: elements,
+			};
+		})()`);
+
+	const captureScreenshot = async (path, {fullPage = false} = {}) => {
+		const {data} = await client.send(
+			'Page.captureScreenshot',
+			{format: 'png', captureBeyondViewport: fullPage},
+			session,
+		);
+		await writeFile(path, Buffer.from(data, 'base64'));
+		return path;
+	};
+
+	const allPages = options.locales.flatMap((locale) =>
+		options.routes.map((routeName) => {
+			const route = ROUTES.find((item) => item.name === routeName);
+			return {locale, routeName, path: route.path};
+		}),
+	);
+
+	// Warm the on-demand image optimizer before the measured pass: the first
+	// request for each responsive variant compresses a WebP, and a cold cache on
+	// 18 pages can starve the renderer. Results are discarded.
+	const baseUrl = options.base.replace(/\/$/, '');
+	if (options.prewarm) {
+		const variants = new Set();
+		for (const routeName of options.routes) {
+			const route = ROUTES.find((item) => item.name === routeName);
+			try {
+				await navigate(`${baseUrl}/ru${route.path}`);
+				await sleep(300);
+				const pageVariants = await evaluate(
+					`[...document.images].flatMap((image) => [
+						image.getAttribute('src'),
+						...(image.getAttribute('srcset') ?? '')
+							.split(',')
+							.map((part) => part.trim().split(/\\s+/)[0]),
+					]).filter((url) => typeof url === 'string' && url.length > 0)`,
+				);
+				for (const variant of pageVariants) variants.add(variant);
+			} catch (error) {
+				console.log(`  prewarm ${routeName} failed: ${error}`);
+			}
+		}
+		const list = [...variants].filter(
+			(variant) => variant.startsWith('/_next/image') || variant.startsWith('/images/'),
+		);
+		console.log(`  pre-warming ${list.length} image variants`);
+		for (let index = 0; index < list.length; index += 4) {
+			await Promise.all(
+				list.slice(index, index + 4).map(async (variant) => {
+					try {
+						await (await fetch(`${baseUrl}${variant}`)).arrayBuffer();
+					} catch {
+						// warm-up is best effort
+					}
+				}),
+			);
+		}
+	}
+
+	await setViewport(VIEWPORTS[0]);
+	for (const {locale, routeName, path} of allPages) {
+		const url = `${options.base.replace(/\/$/, '')}/${locale}${path}`;
+		const page = {locale, route: routeName, url};
+		try {
+			await navigate(url);
+			await waitForHydration('main');
+			try {
+				page.imageWarmUp = await evaluate(`(${WARM_IMAGES_FN.toString()})()`, {
+					awaitPromise: true,
+				});
+			} catch (error) {
+				page.imageWarmUp = {error: String(error)};
+			}
+			page.dom = await evaluate(`(${domAuditFn.toString()})()`);
+			page.imageAssets = await verifyImageAssets(options, page.dom.images?.srcs ?? []);
+			page.consoleErrors = [...consoleMessages];
+			page.pageErrors = [...pageErrors];
+			page.logErrors = [...logErrors];
+			page.requests = {
+				total: requests.length,
+				external: [
+					...new Set(
+						requests
+							.filter((request) => /^https?:\/\//.test(request))
+							.filter((request) => {
+								try {
+									return new URL(request).origin !== new URL(options.base).origin;
+								} catch {
+									return false;
+								}
+							}),
+					),
+				],
+			};
+			page.contrast = await evaluate(`(${CONTRAST_FN.toString()})()`);
+			page.overflow = {};
+			for (const viewport of VIEWPORTS) {
+				await setViewport(viewport);
+				await sleep(150);
+				page.overflow[viewport.label] = await measureOverflow();
+			}
+			await setViewport(VIEWPORTS[0]);
+			await sleep(100);
+			const desktopShot = join(screensDir, `${locale}-${routeName}-1440x900.png`);
+			await captureScreenshot(desktopShot);
+			await setViewport(VIEWPORTS[3]);
+			await sleep(150);
+			const mobileShot = join(screensDir, `${locale}-${routeName}-390x844.png`);
+			await captureScreenshot(mobileShot);
+			page.screenshots = [desktopShot, mobileShot];
+
+			if (options.fullPage) {
+				await setViewport(VIEWPORTS[0]);
+				await sleep(200);
+				const fullShot = join(screensDir, `${locale}-${routeName}-full.png`);
+				await captureScreenshot(fullShot, {fullPage: true});
+				page.screenshots.push(fullShot);
+			}
+
+			// 200% text enlargement (root font-size double) must not introduce
+			// horizontal scrolling at the 390px viewport.
+			try {
+				await evaluate(`document.documentElement.style.fontSize = '200%'; true`);
+				await sleep(250);
+				page.textZoom200 = await measureOverflow();
+				await evaluate(`document.documentElement.style.fontSize = ''; true`);
+				await sleep(100);
+			} catch (error) {
+				page.textZoom200 = {error: String(error)};
+			}
+			results.screenshots.push(...page.screenshots);
+			await setViewport(VIEWPORTS[0]);
+
+			// Save the rendered DOM for offline inspection.
+			const dom = await evaluate('document.documentElement.outerHTML');
+			await writeFile(join(domDir, `${locale}-${routeName}.html`), dom, 'utf8');
+
+			const ax = await client.send('Accessibility.getFullAXTree', {}, session);
+			const nodes = (ax.nodes ?? []).filter((node) => !node.ignored);
+			const roles = {};
+			const unnamedInteractive = [];
+			for (const node of nodes) {
+				const role = node.role?.value ?? '';
+				roles[role] = (roles[role] ?? 0) + 1;
+				if (['link', 'button', 'dialog'].includes(role)) {
+					const name = (node.name?.value ?? '').trim();
+					if (!name) unnamedInteractive.push(role);
+				}
+			}
+			page.accessibilityTree = {
+				nodeCount: nodes.length,
+				roles,
+				unnamedInteractive,
+			};
+			results.pages.push(page);
+			console.log(
+				`  audited ${locale}${path || '/'} — title=${JSON.stringify(page.dom.title)} headings=${page.dom.headings.length} overflow390=${page.overflow['390'].overflow}`,
+			);
+		} catch (error) {
+			page.error = String(error);
+			results.pages.push(page);
+			console.error(`  FAILED ${locale}${path || '/'}: ${error}`);
+		}
+	}
+
+	// Interaction checks (once per behaviour, on a fresh navigation).
+	const interaction = async (key, setup) => {
+		try {
+			results.interactions[key] = await setup();
+			console.log(`  interaction ${key}: recorded`);
+		} catch (error) {
+			results.interactions[key] = {error: String(error)};
+			console.error(`  interaction ${key}: ${error}`);
+		}
+	};
+
+	const base = options.base.replace(/\/$/, '');
+	await interaction('mobileMenu', async () => {
+		await setViewport(VIEWPORTS[3]);
+		await navigate(`${base}/ru`);
+		await waitForHydration('button[aria-controls]');
+		const result = await evaluate(`(${MOBILE_MENU_FN.toString()})()`, {awaitPromise: true});
+		const reopened = await evaluate(`(${OPEN_MENU_FN.toString()})()`, {awaitPromise: true});
+		await sleep(250);
+		await captureScreenshot(join(screensDir, 'ru-home-menu-open-390x844.png'));
+		await evaluate(
+			`document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})); true`,
+		);
+		await setViewport(VIEWPORTS[0]);
+		return {...result, reopened};
+	});
+
+	await interaction('galleryLightbox', async () => {
+		await setViewport(VIEWPORTS[0]);
+		await navigate(`${base}/ru/gallery`);
+		await waitForHydration('button[aria-haspopup="dialog"]');
+		const result = await evaluate(`(${LIGHTBOX_FN.toString()})()`, {awaitPromise: true});
+		const reopened = await evaluate(`(${OPEN_LIGHTBOX_FN.toString()})()`, {awaitPromise: true});
+		await sleep(250);
+		await captureScreenshot(join(screensDir, 'ru-gallery-lightbox-1440x900.png'));
+		await evaluate(
+			`document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true, cancelable: true})); true`,
+		);
+		return {...result, reopened};
+	});
+
+	await interaction('languageSwitch', async () => {
+		await setViewport(VIEWPORTS[0]);
+		await navigate(`${base}/ru/gallery`);
+		await waitForHydration('header a[lang="en"]');
+		const result = await evaluate(`(${LOCALE_SWITCH_FN.toString()})('en')`, {
+			awaitPromise: true,
+		});
+		return result;
+	});
+
+	await interaction('reducedMotion', async () => {
+		await client.send(
+			'Emulation.setEmulatedMedia',
+			{features: [{name: 'prefers-reduced-motion', value: 'reduce'}]},
+			session,
+		);
+		await navigate(`${base}/ru`);
+		await waitForHydration('main');
+		const result = await evaluate(`(${REDUCED_MOTION_FN.toString()})()`);
+		await client.send('Emulation.setEmulatedMedia', {features: []}, session);
+		return result;
+	});
+
+	results.consoleErrors = consoleMessages;
+	results.pageErrors = pageErrors;
+	results.logErrors = logErrors;
+	results.finalUrl = lastUrl;
+	return results;
+}
+
+// ---------------------------------------------------------------------------
+// Assertions and summary
+// ---------------------------------------------------------------------------
+
+function computeContrast(contrastSamples) {
+	return (contrastSamples ?? []).map((sample) => {
+		const ratio = contrastRatio(sample.foreground, sample.background);
+		const required = requiredContrast(sample);
+		return {
+			...sample,
+			ratio: ratio === null ? null : Math.round(ratio * 100) / 100,
+			required,
+			pass: sample.backgroundFromImage ? null : ratio !== null && ratio >= required,
+		};
+	});
+}
+
+function analyse(options, http, browser) {
+	const site = options.site.replace(/\/$/, '');
+	const findings = [];
+	const add = (severity, area, detail, evidence) =>
+		findings.push({severity, area, detail, evidence});
+
+	if (http.sitemap?.locCount !== http.sitemap?.expectedLocCount) {
+		add(
+			'major',
+			'seo',
+			`sitemap lists ${http.sitemap?.locCount} URLs, expected ${http.sitemap?.expectedLocCount}`,
+			'sitemap',
+		);
+	}
+	if (http.sitemap?.hasLanguageAlternates !== true) {
+		add('minor', 'seo', 'sitemap has no hreflang alternates', 'sitemap');
+	}
+	for (const entry of http.notFound ?? []) {
+		if (entry.status !== 404) {
+			add(
+				'major',
+				'routing',
+				`/${entry.locale}/unknown returns HTTP ${entry.status}`,
+				'http',
+			);
+			continue;
+		}
+		if (entry.htmlLang !== entry.locale) {
+			add(
+				'major',
+				'i18n',
+				`/${entry.locale}/unknown 404 page has no localized <html lang> (${entry.htmlLang})`,
+				'http',
+			);
+		}
+		if (!entry.hasLocalizedHeading || !entry.hasLocalizedCta) {
+			add(
+				'major',
+				'i18n',
+				`/${entry.locale}/unknown serves the default English 404 instead of the localized not-found page (title: ${JSON.stringify(entry.title)})`,
+				'http',
+			);
+		}
+	}
+	for (const card of http.ogCards ?? []) {
+		if (card.status !== 200)
+			add('major', 'seo', `og/${card.locale}.png returns ${card.status}`, 'http');
+	}
+	const rootProbe = http['probe /'];
+	if (
+		!rootProbe ||
+		![307, 308].includes(rootProbe.status) ||
+		!String(rootProbe.location ?? '').endsWith('/ru')
+	) {
+		add(
+			'major',
+			'routing',
+			`/ should redirect to /ru, got ${JSON.stringify(rootProbe)}`,
+			'http',
+		);
+	}
+	if (http.robots?.status !== 200 || !http.robots.body.includes('Sitemap:')) {
+		add('major', 'seo', `robots.txt is missing or does not reference the sitemap`, 'http');
+	}
+	if (http.robots?.body.includes('Disallow: /')) {
+		add('major', 'seo', 'robots.txt disallows crawling', 'http');
+	}
+	if (http.manifest?.status !== 200) {
+		add('minor', 'seo', `manifest.webmanifest returns ${http.manifest?.status}`, 'http');
+	} else {
+		try {
+			const manifest = JSON.parse(http.manifest.body);
+			if (manifest.start_url !== '/ru') {
+				add(
+					'minor',
+					'seo',
+					`manifest start_url is ${manifest.start_url}, expected /ru`,
+					'http',
+				);
+			}
+		} catch {
+			add('minor', 'seo', 'manifest.webmanifest is not valid JSON', 'http');
+		}
+	}
+	if (http.favicon?.status !== 200)
+		add('minor', 'assets', `favicon.svg returns ${http.favicon?.status}`, 'http');
+	for (const page of http.pages ?? []) {
+		if (page.status !== 200) {
+			add('blocker', 'routing', `${page.url} returns HTTP ${page.status}`, page.url);
+			continue;
+		}
+		for (const [header, value] of Object.entries(page.securityHeaders ?? {})) {
+			if (!value) add('minor', 'security', `${page.url} is missing ${header}`, page.url);
+		}
+	}
+
+	const pages = browser.pages ?? [];
+	for (const page of pages) {
+		const label = `${page.locale}${page.route === 'home' ? '' : `/${page.route}`}`;
+		const routePath = ROUTES.find((route) => route.name === page.route).path;
+		const catalogue = readCatalogue(page.locale);
+		const namespace = PAGE_NAMESPACES[page.route];
+		const expectedTitle = lookup(catalogue, `${namespace}.title`);
+		const expectedDescription = lookup(catalogue, `${namespace}.description`);
+		const siteName = lookup(catalogue, 'meta.siteName');
+		if (page.error) {
+			add('blocker', 'browser', `${label} failed to load: ${page.error}`, label);
+			continue;
+		}
+		const {dom} = page;
+		if (dom.lang !== page.locale)
+			add('blocker', 'i18n', `${label}: <html lang> is ${dom.lang}`, label);
+		const h1s = dom.headings.filter((heading) => heading.level === 1);
+		if (h1s.length !== 1) {
+			add('major', 'a11y', `${label}: ${h1s.length} <h1> elements`, label);
+		} else if (!h1s[0].text) {
+			add('major', 'a11y', `${label}: empty <h1>`, label);
+		}
+		if (!dom.title || dom.title.trim().length === 0) {
+			add('blocker', 'seo', `${label}: empty <title>`, label);
+		} else {
+			const acceptedTitles = [expectedTitle, `${expectedTitle} — ${siteName}`];
+			if (!acceptedTitles.includes(dom.title)) {
+				add(
+					'major',
+					'seo',
+					`${label}: <title> ${JSON.stringify(dom.title)} does not match the catalogue title ${JSON.stringify(expectedTitle)}`,
+					label,
+				);
+			}
+		}
+		if (dom.description !== expectedDescription) {
+			add(
+				'major',
+				'seo',
+				`${label}: meta description ${JSON.stringify(dom.description)} does not match the catalogue`,
+				label,
+			);
+		}
+		const expectedCanonical = `${site}/${page.locale}${routePath}`;
+		if (dom.canonical !== expectedCanonical) {
+			add(
+				'major',
+				'seo',
+				`${label}: canonical ${JSON.stringify(dom.canonical)} != ${expectedCanonical}`,
+				label,
+			);
+		}
+		const hreflang = Object.fromEntries(dom.hreflang.map((item) => [item.lang, item.href]));
+		for (const locale of options.locales) {
+			const expected = `${site}/${locale}${routePath}`;
+			if (hreflang[locale] !== expected) {
+				add(
+					'major',
+					'seo',
+					`${label}: hreflang ${locale} ${JSON.stringify(hreflang[locale])} != ${expected}`,
+					label,
+				);
+			}
+		}
+		const expectedOgImage = `${site}/og/${page.locale}.png`;
+		if (dom.og.image !== expectedOgImage) {
+			add(
+				'major',
+				'seo',
+				`${label}: og:image ${JSON.stringify(dom.og.image)} != ${expectedOgImage}`,
+				label,
+			);
+		}
+		if (dom.og.url !== expectedCanonical) {
+			add(
+				'major',
+				'seo',
+				`${label}: og:url ${JSON.stringify(dom.og.url)} != ${expectedCanonical}`,
+				label,
+			);
+		}
+		if (dom.og.title !== expectedTitle) {
+			add(
+				'major',
+				'seo',
+				`${label}: og:title ${JSON.stringify(dom.og.title)} != ${JSON.stringify(expectedTitle)}`,
+				label,
+			);
+		}
+		if (dom.twitter.card !== 'summary_large_image') {
+			add('minor', 'seo', `${label}: twitter:card is ${dom.twitter.card}`, label);
+		}
+		if (dom.images.missingAlt > 0) {
+			add(
+				'major',
+				'a11y',
+				`${label}: ${dom.images.missingAlt} images without alt attribute`,
+				label,
+			);
+		}
+		if (dom.images.broken.length > 0) {
+			add(
+				'blocker',
+				'assets',
+				`${label}: ${dom.images.broken.length} broken images (${dom.images.broken
+					.map((image) => image.src)
+					.slice(0, 3)
+					.join(', ')})`,
+				label,
+			);
+		}
+		if (dom.images.external.length > 0) {
+			add(
+				'major',
+				'privacy',
+				`${label}: external images ${dom.images.external.length}`,
+				label,
+			);
+		}
+		if (page.imageAssets?.missing?.length > 0) {
+			add(
+				'blocker',
+				'assets',
+				`${label}: ${page.imageAssets.missing.length} referenced image files are not served (${page.imageAssets.missing
+					.map((asset) => asset.path ?? asset.error)
+					.slice(0, 3)
+					.join(', ')})`,
+				label,
+			);
+		} else if (page.imageAssets && page.imageAssets.checked === 0 && dom.images.total > 0) {
+			add('major', 'assets', `${label}: could not verify any referenced image file`, label);
+		}
+		if (dom.links.tel.length === 0) add('major', 'booking', `${label}: no tel: links`, label);
+		for (const link of dom.links.blankTargets) {
+			if (!(link.rel ?? '').includes('noreferrer')) {
+				add(
+					'major',
+					'security',
+					`${label}: target=_blank without rel=noreferrer: ${link.href}`,
+					label,
+				);
+			}
+		}
+		for (const link of dom.links.external) {
+			try {
+				if (!ALLOWED_EXTERNAL_HOSTS.has(new URL(link.href).host)) {
+					add(
+						'major',
+						'privacy',
+						`${label}: unexpected external link ${link.href}`,
+						label,
+					);
+				}
+			} catch {
+				add('minor', 'privacy', `${label}: unparsable link ${link.href}`, label);
+			}
+		}
+		const axRoles = page.accessibilityTree?.roles ?? {};
+		if ((axRoles.main ?? 0) !== 1) {
+			add('major', 'a11y', `${label}: ${axRoles.main ?? 0} main landmarks`, label);
+		}
+		if ((axRoles.banner ?? 0) !== 1) {
+			add('major', 'a11y', `${label}: ${axRoles.banner ?? 0} banner landmarks`, label);
+		}
+		if ((axRoles.contentinfo ?? 0) !== 1) {
+			add(
+				'major',
+				'a11y',
+				`${label}: ${axRoles.contentinfo ?? 0} contentinfo landmarks`,
+				label,
+			);
+		}
+		if ((axRoles.navigation ?? 0) < 2) {
+			add(
+				'major',
+				'a11y',
+				`${label}: only ${axRoles.navigation ?? 0} navigation landmarks`,
+				label,
+			);
+		}
+		if (!dom.skipLinkHref || dom.skipLinkHref !== '#main') {
+			add(
+				'major',
+				'a11y',
+				`${label}: skip link missing or targets ${dom.skipLinkHref}`,
+				label,
+			);
+		}
+		const headingLevels = dom.headings.map((heading) => heading.level);
+		for (let index = 1; index < headingLevels.length; index += 1) {
+			if (headingLevels[index] - headingLevels[index - 1] > 1) {
+				add(
+					'minor',
+					'a11y',
+					`${label}: heading jumps from h${headingLevels[index - 1]} to h${headingLevels[index]}`,
+					label,
+				);
+				break;
+			}
+		}
+		const jsonLd = dom.jsonLd?.[0];
+		if (!jsonLd || jsonLd['@type'] !== 'BarOrPub') {
+			add('major', 'seo', `${label}: JSON-LD BarOrPub missing or unparsable`, label);
+		} else {
+			if (
+				!String(jsonLd.telephone ?? '')
+					.replace(/\D/g, '')
+					.endsWith('375339924444')
+			) {
+				add('major', 'seo', `${label}: JSON-LD telephone is ${jsonLd.telephone}`, label);
+			}
+			if (!jsonLd.geo || typeof jsonLd.geo.latitude !== 'number') {
+				add('major', 'seo', `${label}: JSON-LD geo coordinates missing`, label);
+			}
+			const openingHours = jsonLd.openingHoursSpecification ?? [];
+			if (openingHours.length !== EXPECTED_OPENING_HOURS) {
+				add(
+					'major',
+					'seo',
+					`${label}: JSON-LD openingHoursSpecification has ${openingHours.length} entries, expected ${EXPECTED_OPENING_HOURS} open days`,
+					label,
+				);
+			}
+			for (const entry of openingHours) {
+				if (
+					!/^\d{2}:\d{2}$/.test(entry.opens ?? '') ||
+					!/^\d{2}:\d{2}$/.test(entry.closes ?? '')
+				) {
+					add(
+						'minor',
+						'seo',
+						`${label}: JSON-LD openingHours has malformed times`,
+						label,
+					);
+				}
+			}
+		}
+		for (const error of page.pageErrors) {
+			add(
+				'blocker',
+				'runtime',
+				`${label}: uncaught page error: ${String(error).slice(0, 200)}`,
+				label,
+			);
+		}
+		for (const error of page.consoleErrors) {
+			add(
+				'major',
+				'runtime',
+				`${label}: console error: ${String(error).slice(0, 200)}`,
+				label,
+			);
+		}
+		if (page.textZoom200?.overflow > 1) {
+			add(
+				'minor',
+				'a11y',
+				`${label}: horizontal overflow ${page.textZoom200.overflow}px at 200% text zoom (390px viewport)`,
+				label,
+			);
+		}
+		if (page.dom.perf?.cls > 0.1) {
+			add('minor', 'performance', `${label}: CLS ${page.dom.perf.cls} > 0.1`, label);
+		}
+		if (page.requests.external.length > 0) {
+			add(
+				'major',
+				'privacy',
+				`${label}: external network requests: ${page.requests.external.join(', ')}`,
+				label,
+			);
+		}
+		for (const viewport of Object.values(page.overflow ?? {})) {
+			if (viewport.overflow > 1) {
+				add(
+					'major',
+					'layout',
+					`${label}: horizontal overflow ${viewport.overflow}px at ${viewport.viewport}px`,
+					label,
+				);
+			}
+		}
+		for (const sample of computeContrast(page.contrast)) {
+			if (sample.pass === false) {
+				add(
+					'minor',
+					'a11y',
+					`${label}: ${sample.label} contrast ${sample.ratio}:1 < ${sample.required}:1`,
+					label,
+				);
+			}
+		}
+		for (const unnamed of page.accessibilityTree?.unnamedInteractive ?? []) {
+			add('major', 'a11y', `${label}: ${unnamed} without an accessible name`, label);
+		}
+	}
+	const interactions = browser.interactions ?? {};
+	if (interactions.mobileMenu?.error) {
+		add(
+			'major',
+			'a11y',
+			`mobile menu audit failed: ${interactions.mobileMenu.error}`,
+			'interaction',
+		);
+	} else if (interactions.mobileMenu) {
+		const menu = interactions.mobileMenu;
+		if (!menu.closedState?.inert)
+			add('major', 'a11y', 'mobile menu panel is not inert when closed', 'interaction');
+		if (menu.closedState?.ariaHidden !== 'true')
+			add('major', 'a11y', 'mobile menu panel is not aria-hidden when closed', 'interaction');
+		if (!menu.openState?.focusInsidePanel)
+			add('major', 'a11y', 'mobile menu does not move focus into the panel', 'interaction');
+		if (menu.openState?.bodyOverflow !== 'hidden')
+			add('minor', 'a11y', 'mobile menu does not lock body scroll', 'interaction');
+		if (!menu.afterEscape?.focusOnToggle)
+			add('major', 'a11y', 'Escape does not return focus to the menu toggle', 'interaction');
+	}
+	if (interactions.galleryLightbox?.error) {
+		add(
+			'major',
+			'a11y',
+			`gallery lightbox audit failed: ${interactions.galleryLightbox.error}`,
+			'interaction',
+		);
+	} else if (interactions.galleryLightbox) {
+		const lightbox = interactions.galleryLightbox;
+		if (!lightbox.openedState?.exists)
+			add('blocker', 'a11y', 'gallery lightbox does not open', 'interaction');
+		if (lightbox.openedState?.modal !== 'true')
+			add('major', 'a11y', 'lightbox lacks aria-modal', 'interaction');
+		if (!lightbox.openedState?.captionText)
+			add('major', 'a11y', 'lightbox has no accessible caption', 'interaction');
+		if (!lightbox.openedState?.focusInside)
+			add('major', 'a11y', 'lightbox does not move focus inside the dialog', 'interaction');
+		if (lightbox.afterArrow?.counter === lightbox.openedState?.counter)
+			add('major', 'a11y', 'lightbox ArrowRight does not advance the photo', 'interaction');
+		if (lightbox.closedState?.exists)
+			add('major', 'a11y', 'lightbox does not close on Escape', 'interaction');
+		if (!lightbox.closedState?.focusReturned)
+			add('major', 'a11y', 'lightbox does not return focus to the trigger', 'interaction');
+	}
+	if (interactions.languageSwitch?.error) {
+		add(
+			'major',
+			'i18n',
+			`language switch failed: ${interactions.languageSwitch.error}`,
+			'interaction',
+		);
+	} else if (interactions.languageSwitch) {
+		const {before, after} = interactions.languageSwitch;
+		const expected = before.replace(/^\/ru/, '/en');
+		if (after !== expected) {
+			add(
+				'major',
+				'i18n',
+				`language switch ${before} → ${after}, expected ${expected}`,
+				'interaction',
+			);
+		}
+	}
+	const reduced = interactions.reducedMotion;
+	if (reduced && reduced.trackAnimation && reduced.trackAnimation !== 'none') {
+		add(
+			'minor',
+			'a11y',
+			`marquee still animates under prefers-reduced-motion: ${reduced.trackAnimation}`,
+			'interaction',
+		);
+	}
+	return {findings, interactions};
+}
+
+function printSummary(result) {
+	console.log('\n=== QA summary ===');
+	const pages = result.browser.pages ?? [];
+	console.log(`pages audited: ${pages.length}`);
+	const failed = pages.filter((page) => page.error);
+	console.log(`pages failed to load: ${failed.length}`);
+	const contrast = pages.flatMap((page) =>
+		(page.contrast ?? []).map((sample) => ({...sample, page: `${page.locale}/${page.route}`})),
+	);
+	const measured = contrast
+		.map((sample) => {
+			const ratio = contrastRatio(sample.foreground, sample.background);
+			return {...sample, ratio, required: requiredContrast(sample)};
+		})
+		.filter((sample) => sample.ratio !== null);
+	const failing = measured.filter(
+		(sample) => !sample.backgroundFromImage && sample.ratio < sample.required,
+	);
+	console.log(`contrast samples: ${measured.length}, below threshold: ${failing.length}`);
+	for (const sample of failing) {
+		console.log(
+			`  contrast ${sample.page} ${sample.label}: ${sample.ratio.toFixed(2)} < ${sample.required}`,
+		);
+	}
+	const severityOrder = {blocker: 0, major: 1, minor: 2, nit: 3};
+	const findings = [...(result.findings ?? [])].sort(
+		(first, second) => severityOrder[first.severity] - severityOrder[second.severity],
+	);
+	console.log(`findings: ${findings.length}`);
+	for (const finding of findings) {
+		console.log(`  [${finding.severity}] ${finding.area}: ${finding.detail}`);
+	}
+	const perf = pages.filter((page) => page.dom?.perf).map((page) => page.dom.perf);
+	if (perf.length > 0) {
+		const average = (values) =>
+			Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 10) / 10;
+		console.log(
+			`performance (local prod build): FCP ${average(perf.map((item) => item.fcp ?? 0))}ms, LCP ${average(perf.map((item) => item.lcp ?? 0))}ms, CLS ${average(perf.map((item) => item.cls ?? 0))}, transfer ${average(perf.map((item) => item.transferKb ?? 0))}KiB, requests ${average(perf.map((item) => item.requests ?? 0))}`,
+		);
+		const zoomFailures = pages.filter((page) => page.textZoom200?.overflow > 1);
+		console.log(`text zoom 200% overflow failures: ${zoomFailures.length}/${pages.length}`);
+	}
+	const verdict = findings.some((finding) => finding.severity === 'blocker')
+		? 'NOT READY (blockers)'
+		: findings.some((finding) => finding.severity === 'major')
+			? 'NOT READY (majors)'
+			: 'READY';
+	console.log(`verdict (automated): ${verdict}`);
+}
+
+// ---------------------------------------------------------------------------
+// Entry point
+// ---------------------------------------------------------------------------
+
+async function main() {
+	const options = parseArgs(process.argv.slice(2));
+	console.log(`QA audit: base=${options.base} site=${options.site} out=${options.out}`);
+	const outDir = resolve(ROOT, options.out);
+	await mkdir(outDir, {recursive: true});
+
+	let http;
+	try {
+		const probe = await fetch(`${options.base.replace(/\/$/, '')}/ru`, {redirect: 'manual'});
+		if (probe.status !== 200) throw new Error(`HTTP ${probe.status}`);
+		http = await httpChecks(options);
+		console.log('HTTP checks done');
+	} catch (error) {
+		console.error(`cannot reach ${options.base}: ${error}`);
+		console.error('Start the production server first: pnpm start -p 3456');
+		process.exit(1);
+	}
+
+	const chromePort = await findFreePort(options.chromePort);
+	const chrome = await launchChrome(chromePort);
+	console.log(`Chrome ${chrome.version.Browser} started on port ${chromePort}`);
+	let result;
+	try {
+		const target = await openPageTarget(chromePort);
+		const client = new CdpClient(target.webSocketDebuggerUrl);
+		await client.ready;
+		const {sessionId} = await client.send('Target.attachToTarget', {
+			targetId: target.id,
+			flatten: true,
+		});
+		const browserResult = await audit(options, client, sessionId);
+		const {findings, interactions} = analyse(options, http, browserResult);
+		result = {
+			meta: {
+				base: options.base,
+				site: options.site,
+				generatedAt: new Date().toISOString(),
+				chrome: chrome.version.Browser,
+				node: process.version,
+				clock: 'Europe/Minsk',
+			},
+			http,
+			browser: browserResult,
+			interactions,
+			findings,
+		};
+		printSummary(result);
+		client.close();
+	} finally {
+		chrome.process.kill('SIGKILL');
+		await sleep(300);
+		rmSync(CHROME_PROFILE, {recursive: true, force: true});
+	}
+
+	await writeFile(join(outDir, 'browser-audit.json'), JSON.stringify(result, null, 1), 'utf8');
+	console.log(`\nreport written to ${join(options.out, 'browser-audit.json')}`);
+}
+
+main().catch((error) => {
+	console.error(error);
+	process.exit(1);
+});
