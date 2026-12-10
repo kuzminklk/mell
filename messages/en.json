@@ -1,548 +1,523 @@
 {
 	"meta": {
 		"siteName": "Mell",
-		"title": "Mell — лаунж-бар, бильярд и PlayStation 5 в Волковыске",
-		"description": "Mell — лаунж-бар в Волковыске: русский и американский бильярд на красном сукне, PlayStation 5, настольный футбол, кальян, кухня и бар. Бронь стола: +375 33 992 44 44.",
-		"keywords": "Mell, Мелл, лаунж-бар Волковыск, бильярд Волковыск, PlayStation 5 Волковыск, настольный футбол, кальян, кафе Мелл",
-		"ogAlt": "Mell — лаунж-бар, бильярд и PlayStation 5 в Волковыске"
+		"title": "Mell — lounge bar, billiards and PlayStation 5 in Volkovysk",
+		"description": "Mell is a lounge bar in Volkovysk: Russian billiards and American pool on red and green cloth, PlayStation 5, table football, hookah, kitchen and bar. Table bookings: +375 33 992 44 44.",
+		"keywords": "Mell, lounge bar Volkovysk, billiards Volkovysk, Russian billiards, American pool, PlayStation 5 Volkovysk, table football, hookah, cafe Mell",
+		"ogAlt": "Mell — lounge bar, billiards and PlayStation 5 in Volkovysk"
 	},
 	"a11y": {
-		"skipToContent": "Перейти к содержимому",
-		"mainNav": "Основная навигация",
-		"footerNav": "Навигация в подвале",
-		"openMenu": "Открыть меню",
-		"closeMenu": "Закрыть меню",
-		"language": "Язык сайта",
-		"gallery": "Фотогалерея",
-		"galleryOpen": "Открыть фотографию",
-		"galleryClose": "Закрыть просмотр",
-		"galleryPrev": "Предыдущее фото",
-		"galleryNext": "Следующее фото",
-		"external": "Откроется в новой вкладке",
-		"decorative": "Декоративный элемент"
+		"skipToContent": "Skip to content",
+		"mainNav": "Main navigation",
+		"footerNav": "Footer navigation",
+		"openMenu": "Open menu",
+		"closeMenu": "Close menu",
+		"language": "Site language",
+		"gallery": "Photo gallery",
+		"galleryOpen": "Open photo",
+		"galleryClose": "Close viewer",
+		"galleryPrev": "Previous photo",
+		"galleryNext": "Next photo",
+		"external": "Opens in a new tab",
+		"decorative": "Decorative element"
 	},
 	"nav": {
-		"home": "Главная",
-		"play": "Играть",
-		"menuPage": "Меню",
-		"events": "Афиша",
-		"gallery": "Галерея",
-		"visit": "Контакты",
-		"book": "Забронировать",
-		"label": "Разделы сайта"
+		"home": "Home",
+		"play": "Play",
+		"menuPage": "Menu",
+		"events": "Events",
+		"gallery": "Gallery",
+		"visit": "Visit",
+		"book": "Book",
+		"label": "Site sections"
 	},
 	"common": {
-		"book": "Забронировать стол",
-		"bookShort": "Бронь",
-		"call": "Позвонить",
-		"callToBook": "Позвонить и забронировать",
-		"phoneLabel": "Телефон для брони",
-		"addressLabel": "Адрес",
-		"hoursLabel": "Часы работы",
+		"book": "Book a table",
+		"bookShort": "Booking",
+		"call": "Call",
+		"callToBook": "Call to book",
+		"phoneLabel": "Bookings phone",
+		"addressLabel": "Address",
+		"hoursLabel": "Opening hours",
 		"instagramLabel": "Instagram",
-		"instagramCta": "Написать в Instagram",
-		"city": "Волковыск",
-		"openFrom": "Ежедневно с 14:00",
-		"hoursNote": "График может меняться — уточняйте по телефону.",
-		"viewAll": "Смотреть все",
-		"toMenu": "Смотреть меню",
-		"mapCta": "Открыть на карте",
-		"routeCta": "Построить маршрут",
-		"bookHint": "Позвоните или напишите в Instagram — забронируем стол на вашу компанию.",
-		"priceNote": "Полное меню и цены — в зале и по телефону.",
-		"backHome": "На главную"
+		"instagramCta": "Message us on Instagram",
+		"city": "Volkovysk",
+		"closed": "Closed",
+		"openFrom": "Mon, Thu–Sun from 14:00",
+		"hoursNote": "Tue and Wed are closed. Hours can change — call ahead.",
+		"viewAll": "View all",
+		"toMenu": "View the menu",
+		"mapCta": "Open in maps",
+		"routeCta": "Get directions",
+		"bookHint": "Call or message us on Instagram — we will book a table for your group.",
+		"priceNote": "The full menu and prices are in the venue and over the phone.",
+		"backHome": "Back home"
 	},
-	"weekdays": [
-		"Пн",
-		"Вт",
-		"Ср",
-		"Чт",
-		"Пт",
-		"Сб",
-		"Вс"
-	],
+	"weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
 	"home": {
 		"hero": {
-			"kicker": "Лаунж-бар · Волковыск",
+			"kicker": "Lounge bar · Volkovysk",
 			"wordmark": "MELL",
-			"tagline": "Твоё любимое заведение в городе",
-			"lead": "Красное сукно, PlayStation 5, настольный футбол, кальян и кухня до поздней ночи. Бильярд — это шахматы в движении, а вечер — повод собраться.",
-			"book": "Забронировать стол",
-			"explore": "Что внутри",
-			"scroll": "Листайте вниз",
-			"caption": "Красный бильярдный стол — как в кино, только по-настоящему",
+			"tagline": "Your favourite place in town",
+			"lead": "Red and green cloth, PlayStation 5, table football, hookah and a kitchen that runs late. Billiards is chess in motion — and an evening is a reason to get together.",
+			"book": "Book a table",
+			"explore": "What's inside",
+			"scroll": "Scroll down",
+			"caption": "Red cloth, a kicker table and talk until closing",
 			"marquee": [
-				"Бильярд",
+				"Billiards",
 				"PS5",
-				"Настольный футбол",
-				"Кальян",
-				"Кухня",
-				"Бар",
-				"Музыка",
-				"До поздней ночи"
+				"Table football",
+				"Hookah",
+				"Kitchen",
+				"Bar",
+				"Music",
+				"Open late"
 			]
 		},
 		"manifesto": {
-			"kicker": "О месте",
-			"title": "У нас не нужен разряд, чтобы хорошо провести вечер",
-			"lead": "Mell — это социальный бильярд: сюда приходят не на турнир, а друг к другу. Красное сукно, приглушённый свет, приятная музыка и чёткий стук шаров.",
-			"quote": "Бильярд — это шахматы в движении. Здесь важна концентрация, расчёт и идеальный удар.",
-			"quoteSource": "Из нашего Instagram",
-			"note": "Русский и американский бильярд · PS5 · настольный футбол"
+			"kicker": "About the place",
+			"title": "You don't need a handicap to have a good evening",
+			"lead": "Mell is social billiards: people come here not for a tournament but for each other. Red and green cloth, low light, good music and the crisp click of the balls.",
+			"quote": "Billiards is chess in motion. It takes focus, calculation and the perfect shot.",
+			"quoteSource": "From our Instagram",
+			"note": "Russian billiards · American pool · PS5 · table football"
 		},
 		"experiences": {
-			"kicker": "Что внутри",
-			"title": "Четыре причины не уходить домой",
-			"lead": "Всё в одном месте: играете, ужинаете и остаётесь до закрытия.",
-			"cta": "Подробнее об играх",
+			"kicker": "What's inside",
+			"title": "Four reasons not to go home",
+			"lead": "Everything in one place: you play, you have dinner and you stay until closing.",
+			"cta": "More about the games",
 			"items": [
 				{
 					"num": "01",
-					"title": "Бильярд",
-					"text": "Русский и американский пул на красном сукне. Стол на час — и разговоры до утра.",
-					"tag": "Русский · американский"
+					"title": "Billiards",
+					"text": "Russian billiards and American pool on red and green cloth. An hour at the table — and conversation until morning.",
+					"tag": "Russian · American"
 				},
 				{
 					"num": "02",
 					"title": "PlayStation 5",
-					"text": "FC, UFC, GTA и другие любимые игры на большом экране. Бронь консоли — по телефону.",
-					"tag": "PS5 · большой экран"
+					"text": "GTA VI, FC 27 and UFC 6 on the big screen. Book the console by phone.",
+					"tag": "PS5 · big screen"
 				},
 				{
 					"num": "03",
-					"title": "Настольный футбол",
-					"text": "Быстрый матч, громкие голы и спор о правилах — за кистевым столом.",
-					"tag": "2–4 игрока"
+					"title": "Table football",
+					"text": "The red kicker table, loud goals and an argument about the rules. A quick match that settles everything.",
+					"tag": "2–4 players"
 				},
 				{
 					"num": "04",
-					"title": "Кальян и бар",
-					"text": "Кальян, коктейли, пиво, лимонады и кофе. Бармен знает, что вам нужно.",
-					"tag": "Кальян · коктейли"
+					"title": "Hookah and bar",
+					"text": "Hookah, cocktails, beer, soft drinks and coffee. The bartender knows what you need.",
+					"tag": "Hookah · cocktails"
 				}
 			]
 		},
 		"menuTeaser": {
-			"kicker": "Кухня и бар",
-			"title": "Драники, бургеры и коктейли",
-			"lead": "Кухня работает весь вечер: драники, бургеры, пицца, паста и мясо. В баре — коктейли, пиво, лимонады, кофе и молочные коктейли.",
-			"tags": [
-				"Драники",
-				"Бургеры",
-				"Пицца",
-				"Паста",
-				"Кальян",
-				"Коктейли",
-				"Кофе"
-			],
-			"cta": "Смотреть меню",
-			"caption": "Так выглядит вечер в Mell"
+			"kicker": "Kitchen and bar",
+			"title": "Draniki, burgers and cocktails",
+			"lead": "The kitchen runs all evening: draniki, burgers, pizza, pasta and meat. At the bar — cocktails, beer, lemonades, coffee and milkshakes.",
+			"tags": ["Draniki", "Burgers", "Pizza", "Pasta", "Hookah", "Cocktails", "Coffee"],
+			"cta": "View the menu",
+			"caption": "This is what an evening at Mell looks like"
 		},
 		"gallery": {
-			"kicker": "Атмосфера",
-			"title": "Так это выглядит",
-			"lead": "Красный свет, бильярд, PS5 и люди, которым хорошо вместе.",
-			"cta": "Вся галерея"
+			"kicker": "Atmosphere",
+			"title": "This is how it looks",
+			"lead": "Red light, billiards, PS5 and people who enjoy each other's company.",
+			"cta": "Full gallery"
 		},
 		"eventsTeaser": {
-			"kicker": "Поводы",
-			"title": "День рождения, корпоратив или просто вторник",
-			"lead": "Собирайте компанию — поможем с бронью, столом и настроением.",
-			"items": [
-				"Дни рождения",
-				"Корпоративы",
-				"Турниры по бильярду",
-				"Игровые вечера"
-			],
-			"cta": "Форматы и бронь"
+			"kicker": "Occasions",
+			"title": "A birthday, a corporate party or just a Thursday",
+			"lead": "Gather your group — we will help with the booking, the table and the mood.",
+			"items": ["Birthdays", "Corporate parties", "Billiards tournaments", "Game nights"],
+			"cta": "Formats and booking"
 		},
 		"visit": {
-			"kicker": "Как нас найти",
-			"title": "Волковыск, улица Зенитчиков, 19Б",
-			"lead": "В центре города, с отдельным входом. Бронь стола — по телефону или в Instagram.",
-			"addressLabel": "Адрес",
-			"hoursLabel": "Часы работы",
-			"bookingLabel": "Бронь стола",
+			"kicker": "How to find us",
+			"title": "Volkovysk, Zenitchikov Street, 19B",
+			"lead": "Book by phone or on Instagram. Come over — the table and the mood are waiting.",
+			"addressLabel": "Address",
+			"hoursLabel": "Opening hours",
+			"bookingLabel": "Table booking",
 			"instagramLabel": "Instagram",
-			"mapCta": "Открыть в Google Maps",
-			"routeCta": "Построить маршрут",
-			"bookCta": "Позвонить и забронировать"
+			"mapCta": "Open in Google Maps",
+			"routeCta": "Get directions",
+			"bookCta": "Call to book"
 		}
 	},
 	"play": {
 		"meta": {
-			"title": "Играть — бильярд, PS5 и настольный футбол в Mell",
-			"description": "Русский и американский бильярд на красном сукне, PlayStation 5 и настольный футбол в лаунж-баре Mell в Волковыске. Бронь стола: +375 33 992 44 44."
+			"title": "Play — billiards, PS5 and table football at Mell",
+			"description": "Russian billiards and American pool on red and green cloth, PlayStation 5 and table football at the Mell lounge bar in Volkovysk. Table bookings: +375 33 992 44 44."
 		},
 		"hero": {
-			"kicker": "Играть",
-			"title": "Во что играем",
-			"lead": "Бильярд, PS5 и настольный футбол — выбирайте настроение вечера. Кий, джойстик и мяч уже ждут.",
-			"caption": "Красный бильярд в Mell"
+			"kicker": "Play",
+			"title": "What we play",
+			"lead": "Billiards, PS5 and table football — pick the mood for your evening. The cue, the controller and the ball are waiting.",
+			"caption": "Balls on the cloth and one precise shot"
 		},
 		"billiards": {
 			"num": "01",
-			"kicker": "Бильярд",
-			"title": "Русский и американский пул",
-			"lead": "Красное сукно, ровный свет и стол, который ждёт вас с кием. Играйте на час или до победного — мы не торопим.",
+			"kicker": "Billiards",
+			"title": "Russian billiards and American pool",
+			"lead": "Red and green cloth, even light and tables waiting for you with a cue. Play for an hour or until you win — we won't rush you.",
 			"facts": [
 				{
-					"label": "Столы",
-					"value": "Русский и американский"
+					"label": "Tables",
+					"value": "Russian and American"
 				},
 				{
-					"label": "Сукно",
-					"value": "Красное"
+					"label": "Cloth",
+					"value": "Red and green"
 				},
 				{
-					"label": "Игра",
-					"value": "На час и дольше"
+					"label": "Play",
+					"value": "An hour or longer"
 				}
 			],
-			"note": "Кий, мел и правила — у нас. Опыт не обязателен: подскажем удар."
+			"note": "The cue, the chalk and the rules are on us. No experience needed — we will help with your shot."
 		},
 		"ps5": {
 			"num": "02",
 			"kicker": "PlayStation 5",
-			"title": "Большой экран, два джойстика",
-			"lead": "FC, UFC, GTA и другие игры — на большом экране, с удобными диванами и тишиной, когда нужен гол.",
+			"title": "A big screen and controllers",
+			"lead": "GTA VI, FC 27 and UFC 6 on the big screen — with comfy sofas and quiet when you need a goal.",
 			"facts": [
 				{
-					"label": "Консоль",
+					"label": "Console",
 					"value": "PlayStation 5"
 				},
 				{
-					"label": "Компания",
-					"value": "До 4 игроков"
+					"label": "Group",
+					"value": "Duels and groups"
 				},
 				{
-					"label": "Бронь",
-					"value": "По телефону"
+					"label": "Booking",
+					"value": "By phone"
 				}
 			],
-			"gamesLabel": "Во что играем чаще всего",
-			"games": [
-				"FC 27",
-				"UFC 6",
-				"GTA V",
-				"Настольные компании"
-			],
-			"note": "Хотите свою игру — скажите заранее, подготовим."
+			"gamesLabel": "What we play most",
+			"games": ["GTA VI", "EA Sports FC 27", "EA Sports UFC 6", "Board games"],
+			"note": "Want your own game? Tell us in advance and we will set it up."
 		},
 		"football": {
 			"num": "03",
-			"kicker": "Настольный футбол",
-			"title": "Матч на четыре руки",
-			"lead": "Кистевой стол — самый быстрый способ выяснить, кто в компании лучший. Голы громкие, споры короткие.",
+			"kicker": "Table football",
+			"title": "A match for four hands",
+			"lead": "The red kicker table is the fastest way to find out who is best in your group. Loud goals, short arguments.",
 			"facts": [
 				{
-					"label": "Игроки",
+					"label": "Players",
 					"value": "2–4"
 				},
 				{
-					"label": "Формат",
-					"value": "До 5 голов"
+					"label": "Format",
+					"value": "Casual match"
 				},
 				{
-					"label": "Стоимость",
-					"value": "Уточняйте у бара"
+					"label": "Cost",
+					"value": "Ask at the bar"
 				}
 			],
-			"note": "Мяч и правила — у нас."
+			"note": "The ball and the rules are on us."
 		},
 		"booking": {
-			"kicker": "Бронь",
-			"title": "Как забронировать",
-			"lead": "Стол, консоль или целую зону под компанию — бронируйте заранее, особенно в пятницу и субботу.",
+			"kicker": "Booking",
+			"title": "How to book",
+			"lead": "A table, a console or a whole area for your group — book ahead, especially on Friday and Saturday.",
 			"steps": [
 				{
 					"num": "01",
-					"title": "Позвоните",
-					"text": "Скажите, что хотите: бильярд, PS5 или настольный футбол."
+					"title": "Call us",
+					"text": "Tell us what you want: billiards, PS5 or table football."
 				},
 				{
 					"num": "02",
-					"title": "Выберите время",
-					"text": "Подберём стол и подскажем, когда свободнее."
+					"title": "Pick a time",
+					"text": "We will find you a table and tell you when it is quieter."
 				},
 				{
 					"num": "03",
-					"title": "Приходите",
-					"text": "Стол будет ждать. Остальное — на месте."
+					"title": "Come over",
+					"text": "The table will be waiting. Everything else is on the spot."
 				}
 			],
-			"cta": "Позвонить и забронировать"
+			"cta": "Call to book"
 		}
 	},
 	"menuPage": {
 		"meta": {
-			"title": "Меню — кухня, бар и кальян в Mell",
-			"description": "Кухня и бар лаунж-бара Mell в Волковыске: драники, бургеры, пицца, паста, мясо, коктейли, пиво, лимонады, кофе и кальян."
+			"title": "Menu — kitchen, bar and hookah at Mell",
+			"description": "Kitchen and bar of the Mell lounge bar in Volkovysk: draniki, burgers, pizza, pasta, meat, cocktails, beer, lemonades, coffee and hookah."
 		},
 		"hero": {
-			"kicker": "Меню",
-			"title": "Кухня и бар",
-			"lead": "Кухня работает весь вечер, бар — до закрытия. Драники, бургеры и паста соседствуют с коктейлями и кальяном.",
-			"caption": "Бургер и коктейли в Mell"
+			"kicker": "Menu",
+			"title": "Kitchen and bar",
+			"lead": "The kitchen runs all evening, the bar until closing. Draniki, burgers and pasta sit next to cocktails and hookah.",
+			"caption": "A burger from the Mell kitchen"
 		},
 		"categories": [
 			{
 				"id": "kitchen",
 				"num": "01",
-				"title": "Кухня",
-				"note": "Горячее, сытное и понятное — то, что хорошо идёт под разговоры.",
+				"title": "Kitchen",
+				"note": "Hot, filling and straightforward — the food that goes well with conversation.",
 				"items": [
 					{
-						"name": "Драники",
-						"text": "Белорусская классика — со сметаной и хрустящей корочкой."
+						"name": "Draniki",
+						"text": "A Belarusian classic — with sour cream and a crisp crust."
 					},
 					{
-						"name": "Бургеры",
-						"text": "Котлета, соус и булочка, которая не разваливается."
+						"name": "Burgers",
+						"text": "A patty, a sauce and a bun that does not fall apart."
 					},
 					{
-						"name": "Пицца",
-						"text": "Тонкое тесто, много сыра, на компанию."
+						"name": "Pizza",
+						"text": "Thin dough, plenty of cheese, made for sharing."
 					},
 					{
-						"name": "Паста",
-						"text": "Горячая паста, которую приносят прямо к столу."
+						"name": "Pasta",
+						"text": "Hot pasta brought straight to your table."
 					},
 					{
-						"name": "Мясо и колбаски",
-						"text": "Для тех, кто пришёл ужинать, а не перекусывать."
+						"name": "Meat and sausages",
+						"text": "For those who came for dinner, not a snack."
 					},
 					{
-						"name": "Грибы",
-						"text": "Тёплая закуска к пиву и разговору."
+						"name": "Mushrooms",
+						"text": "A warm starter for beer and conversation."
 					}
 				]
 			},
 			{
 				"id": "bar",
 				"num": "02",
-				"title": "Бар",
-				"note": "Коктейли, пиво и кофе — бармен подскажет, что подойдёт к вашему вечеру.",
+				"title": "Bar",
+				"note": "Cocktails, beer and coffee — the bartender will find what fits your evening.",
 				"items": [
 					{
-						"name": "Коктейли",
-						"text": "Классика и авторские миксы — спросите бармена."
+						"name": "Cocktails",
+						"text": "Classics and house mixes — ask the bartender."
 					},
 					{
-						"name": "Пиво",
-						"text": "Разливное и бутылочное, к грибам и футболу."
+						"name": "Beer",
+						"text": "Draught and bottled, with mushrooms and football."
 					},
 					{
-						"name": "Лимонады",
-						"text": "Прохладные и не очень сладкие."
+						"name": "Lemonades",
+						"text": "Cold and not too sweet."
 					},
 					{
-						"name": "Кофе",
-						"text": "Латте и капучино — для тех, кто за рулём."
+						"name": "Coffee",
+						"text": "Latte and cappuccino — for the designated driver."
 					},
 					{
-						"name": "Молочные коктейли",
-						"text": "Для тех, кто не за рулём."
+						"name": "Milkshakes",
+						"text": "For the one who is not driving."
 					},
 					{
-						"name": "Чай",
-						"text": "Когда вечер длинный, а разговор важный."
+						"name": "Tea",
+						"text": "When the evening is long and the conversation matters."
 					}
 				]
 			},
 			{
 				"id": "hookah",
 				"num": "03",
-				"title": "Кальян",
-				"note": "Спросите у бара актуальные вкусы — и займите место поудобнее.",
+				"title": "Hookah",
+				"note": "Ask the bar for the current flavours — and settle in.",
 				"items": [
 					{
-						"name": "Кальян",
-						"text": "Готовим на месте, пока вы играете."
+						"name": "Hookah",
+						"text": "We prepare it on site while you play."
 					},
 					{
-						"name": "На компанию",
-						"text": "Один кальян на стол или несколько — как решите."
+						"name": "For a group",
+						"text": "One hookah per table or several — up to you."
 					}
 				]
 			}
 		],
-		"note": "Меню обновляется: что-то появляется сезонно, что-то заканчивается. Спросите у нас актуальную карту.",
-		"cta": "Забронировать стол",
+		"note": "The menu changes: some dishes are seasonal, some sell out. Ask us for the current menu.",
+		"cta": "Book a table",
 		"aside": {
-			"title": "Полное меню — в зале",
-			"text": "Цены и актуальные позиции — на месте и по телефону. Скажите, что любите, — подскажем."
+			"title": "The full menu is in the venue",
+			"text": "Prices and current dishes are on site and over the phone. Tell us what you like — we will point you."
 		}
 	},
 	"eventsPage": {
 		"meta": {
-			"title": "Афиша — дни рождения, корпоративы и турниры в Mell",
-			"description": "События в лаунж-баре Mell в Волковыске: дни рождения, корпоративы, турниры по бильярду и игровые вечера на PS5."
+			"title": "Events — birthdays, corporate parties and tournaments at Mell",
+			"description": "Events at the Mell lounge bar in Volkovysk: birthdays, corporate parties, billiards tournaments and PS5 game nights."
 		},
 		"hero": {
-			"kicker": "Афиша",
-			"title": "Поводы собраться",
-			"lead": "День рождения, корпоратив или вечер, который не хочется заканчивать, — Mell подходит для любого из них.",
-			"caption": "Вечер в Mell"
+			"kicker": "Events",
+			"title": "Reasons to gather",
+			"lead": "A birthday, a corporate party or an evening you do not want to end — Mell works for any of them.",
+			"caption": "The Mell hall: billiards and room for your group"
 		},
 		"formats": {
-			"kicker": "Форматы",
-			"title": "Что можно у нас отметить",
+			"kicker": "Formats",
+			"title": "What you can celebrate with us",
 			"items": [
 				{
 					"num": "01",
-					"title": "Дни рождения",
-					"text": "Стол на компанию, торт, любимая музыка и никакой суеты."
+					"title": "Birthdays",
+					"text": "A table for your group, a cake, your favourite music and no fuss."
 				},
 				{
 					"num": "02",
-					"title": "Корпоративы",
-					"text": "Соберите коллег на бильярд и ужин — без официальной части."
+					"title": "Corporate parties",
+					"text": "Gather your colleagues for billiards and dinner — no official part."
 				},
 				{
 					"num": "03",
-					"title": "Турниры по бильярду",
-					"text": "Своя сетка, свои правила и звание лучшего в компании."
+					"title": "Billiards tournaments",
+					"text": "Your own bracket, your own rules and the title of the best in the group."
 				},
 				{
 					"num": "04",
-					"title": "Игровые вечера",
-					"text": "PS5, настольный футбол и большой экран — приносите друзей."
+					"title": "Game nights",
+					"text": "PS5, table football and the big screen — bring your friends."
 				}
 			]
 		},
 		"how": {
-			"kicker": "Как это работает",
-			"title": "Три шага до вашего вечера",
+			"kicker": "How it works",
+			"title": "Three steps to your evening",
 			"steps": [
 				{
 					"num": "01",
-					"title": "Свяжитесь",
-					"text": "Позвоните или напишите в Instagram — расскажите про повод."
+					"title": "Get in touch",
+					"text": "Call or message us on Instagram — tell us the occasion."
 				},
 				{
 					"num": "02",
-					"title": "Выберите формат",
-					"text": "Стол, консоль, зона под компанию — подберём под вашу идею."
+					"title": "Choose a format",
+					"text": "A table, a console or an area for your group — we will fit your idea."
 				},
 				{
 					"num": "03",
-					"title": "Забронируйте",
-					"text": "Зафиксируем дату и время. Остальное — на нас."
+					"title": "Book it",
+					"text": "We will lock in the date and time. The rest is on us."
 				}
 			],
-			"cta": "Обсудить вечер"
+			"cta": "Plan an evening"
 		}
 	},
 	"galleryPage": {
 		"meta": {
-			"title": "Галерея — как выглядит Mell в Волковыске",
-			"description": "Фотографии лаунж-бара Mell: красный бильярд, PlayStation 5, бар, кухня и атмосфера вечера в Волковыске."
+			"title": "Gallery — what Mell in Volkovysk looks like",
+			"description": "Photographs of the Mell lounge bar: red and green cloth, PlayStation 5, the bar, the kitchen and the atmosphere of an evening in Volkovysk."
 		},
 		"hero": {
-			"kicker": "Галерея",
-			"title": "Атмосфера Mell",
-			"lead": "Красный свет, зелёное сукно, горячие блюда и люди, которым хорошо вместе. Фото — из нашего Instagram."
+			"kicker": "Gallery",
+			"title": "The Mell atmosphere",
+			"lead": "Red light, red and green cloth, hot food and people who enjoy each other's company. Photos from our Instagram."
 		},
-		"note": "Больше фотографий — в Instagram @cafe_mell_loungebar.",
-		"cta": "Больше в Instagram",
+		"note": "More photos on Instagram @cafe_mell_loungebar.",
+		"cta": "More on Instagram",
 		"items": [
 			{
-				"alt": "Красный бильярдный стол в тёмном зале Mell",
-				"caption": "Красное сукно и один шар до победы"
+				"alt": "A guest playing on the red-cloth billiards table in the Mell hall",
+				"caption": "Red cloth and one precise shot"
 			},
 			{
-				"alt": "Зал Mell с бильярдными столами и красным светом",
-				"caption": "Зал, где проходит вечер"
+				"alt": "UNO cards and board games on a Mell table",
+				"caption": "A game for the group"
 			},
 			{
-				"alt": "Портрет бармена в свете лампы",
-				"caption": "Бармен знает, что вам нужно"
+				"alt": "A waiter carrying a plate of appetisers",
+				"caption": "Dinner is already in the room"
 			},
 			{
-				"alt": "Гости за барной стойкой",
-				"caption": "Компания у бара"
+				"alt": "The Mell hall with billiards tables and guests",
+				"caption": "The room where a group meets"
 			},
 			{
-				"alt": "Паста на тарелке",
-				"caption": "Горячая паста"
+				"alt": "A club sandwich with chicken and bacon",
+				"caption": "A sandwich from the Mell kitchen"
 			},
 			{
-				"alt": "Бургер с картошкой",
-				"caption": "Бургер, который не разваливается"
+				"alt": "A beef burger with cheese and potatoes",
+				"caption": "The burger that does not fall apart"
 			},
 			{
-				"alt": "Десерт в бокале",
-				"caption": "Десерт к кофе"
+				"alt": "A berry and ice-cream dessert in a coupe glass",
+				"caption": "Dessert with coffee"
 			},
 			{
-				"alt": "Холодный напиток на столе",
-				"caption": "Что-то холодное"
+				"alt": "A chocolate milkshake in a tall glass",
+				"caption": "Something cold"
 			},
 			{
-				"alt": "Контроллер PlayStation 5 в тёплом свете",
-				"caption": "Джойстик ждёт"
+				"alt": "A DualSense controller in warm light",
+				"caption": "The controller is waiting"
 			},
 			{
-				"alt": "Игровая зона PS5 с большим экраном",
-				"caption": "Игровой вечер"
+				"alt": "A bartender holding a knife over an open flame",
+				"caption": "Bar craft"
 			},
 			{
-				"alt": "Барная стойка с неоновой вывеской",
-				"caption": "Красный свет и неон"
+				"alt": "Hands preparing a hookah in warm light",
+				"caption": "We prepare the hookah on site"
 			},
 			{
-				"alt": "Настольные игры на столе",
-				"caption": "Настольные игры для компании"
+				"alt": "Guests around the red table-football table at Mell",
+				"caption": "The kicker table and a reason to gather"
 			}
 		]
 	},
 	"visitPage": {
 		"meta": {
-			"title": "Контакты и адрес — Mell, Волковыск, ул. Зенитчиков, 19Б",
-			"description": "Как найти лаунж-бар Mell в Волковыске: адрес ул. Зенитчиков, 19Б, часы работы, бронь стола +375 33 992 44 44, Instagram."
+			"title": "Contacts and address — Mell, Volkovysk, 19B Zenitchikov Street",
+			"description": "How to find the Mell lounge bar in Volkovysk: 19B Zenitchikov Street, opening hours (Mon, Thu–Sun from 14:00, Tue–Wed closed), table bookings +375 33 992 44 44, Instagram."
 		},
 		"hero": {
-			"kicker": "Контакты",
-			"title": "Заходите на красный свет",
-			"lead": "Мы в центре Волковыска, на улице Зенитчиков. Забронируйте стол — и приходите."
+			"kicker": "Contacts",
+			"title": "Come towards the red light",
+			"lead": "We are in the centre of Volkovysk, on Zenitchikov Street. Book a table — and come over."
 		},
 		"address": {
-			"title": "Адрес",
-			"text": "Волковыск, ул. Зенитчиков, 19Б, 230415",
-			"note": "Отдельный вход, вывеска Mell."
+			"title": "Address",
+			"text": "Volkovysk, 19B Zenitchikov Street",
+			"note": "The red Mell hall: 19B Zenitchikov Street."
 		},
 		"hours": {
-			"title": "Часы работы",
-			"note": "График может меняться — уточняйте по телефону."
+			"title": "Opening hours",
+			"note": "Tue and Wed are closed. Hours can change — call ahead."
 		},
 		"contacts": {
-			"title": "Связаться",
-			"phoneLabel": "Бронь стола",
+			"title": "Get in touch",
+			"phoneLabel": "Table booking",
 			"instagramLabel": "Instagram",
-			"phoneNote": "Звонок или сообщение — забронируем стол на вашу компанию."
+			"phoneNote": "A call or a message on Instagram — we will book a table for your group."
 		},
 		"map": {
-			"title": "На карте",
+			"title": "On the map",
 			"google": "Google Maps",
-			"yandex": "Яндекс Карты",
+			"yandex": "Yandex Maps",
 			"osm": "OpenStreetMap",
-			"note": "Координаты: 53.153548, 24.458292"
+			"note": "Coordinates: 53.153548, 24.458292"
 		},
-		"cta": "Забронировать стол"
+		"cta": "Book a table"
 	},
 	"footer": {
-		"tagline": "Лаунж-бар в Волковыске: бильярд на красном сукне, PlayStation 5, настольный футбол, кальян, кухня и бар.",
-		"navTitle": "Разделы",
-		"contactTitle": "Связаться",
-		"hoursTitle": "Работаем",
-		"photoCredits": "Фото — @cafe_mell_loungebar",
-		"studioCredit": "Дизайн и разработка — Digital Belarus",
-		"rights": "© 2026 Mell. Волковыск."
+		"tagline": "A lounge bar in Volkovysk: Russian billiards and American pool on red and green cloth, PlayStation 5, table football, hookah, kitchen and bar.",
+		"navTitle": "Sections",
+		"contactTitle": "Get in touch",
+		"hoursTitle": "Open",
+		"photoCredits": "Photos — @cafe_mell_loungebar",
+		"studioCredit": "Design and development — Digital Belarus",
+		"rights": "© 2026 Mell. Volkovysk."
 	},
 	"notFound": {
-		"title": "Страница ушла в лузу",
-		"text": "Кажется, этот шар не попал в цель. Вернитесь на главную — там всё на месте.",
-		"cta": "На главную"
+		"title": "This page has gone into the pocket",
+		"text": "Looks like that ball missed. Head back home — everything is where it should be.",
+		"cta": "Back home"
 	}
 }

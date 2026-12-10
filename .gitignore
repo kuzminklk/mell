@@ -24,9 +24,12 @@ test-results/
 .vercel
 content-draft/
 
-# local asset-generation caches
+# local asset-generation and visual-review caches
 .cache/
 
-# local media cache
-.cache/
+# local media and visual-review caches
 .drafts/
+
+# python caches
+__pycache__/
+*.pyc
