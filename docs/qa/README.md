@@ -6,11 +6,12 @@ Visual, functional, accessibility and SEO verification of the Mell lounge-bar si
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [2026-12-10-launch.md](2026-12-10-launch.md) | v2 poster-sheet re-release (current) plus the v1 launch appendix: all locales/routes, responsive layouts, contrast/accessibility, SEO, production verification |
 
-Release screenshots live in [`docs/qa/screenshots/`](screenshots) and are captured from the production URL
-`https://mell-lounge.vercel.app` — the desktop landing-page hero at
-[`desktop-hero.png`](screenshots/desktop-hero.png) is referenced from the project README, and
-`mobile-home.png`, `desktop-gallery.png`, `desktop-visit.png`, `desktop-play.png` document the other key
-views at 390×844 / 1440×900.
+Release screenshots live in [`docs/qa/screenshots/`](screenshots) and are captured from the verified v2
+production build (same application code as the live deployment at `https://mell-lounge.vercel.app`); the
+desktop landing-page hero at [`desktop-hero.png`](screenshots/desktop-hero.png) is referenced from the
+project README, and `mobile-home.png`, `desktop-gallery.png`, `desktop-visit.png`, `desktop-play.png`
+document the other key views at 390×844 / 1440×900. The production verification pass captured its own
+50-image set under `.cache/qa/production-v2/` (git-ignored).
 
 ## Automated evidence
 
