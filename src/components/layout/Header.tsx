@@ -6,11 +6,13 @@ import {Link, usePathname} from '@/i18n/navigation';
 import {localeNames, routing, type Locale} from '@/i18n/routing';
 import {mainNav, site} from '@/lib/site';
 import MellMark from '@/components/brand/MellMark';
+import MellWordmark from '@/components/brand/MellWordmark';
 import ArrowIcon from '@/components/ui/ArrowIcon';
 import styles from './Header.module.css';
 
 const MENU_ID = 'site-menu';
 
+/** Sticky header with desktop navigation, locale switch and an accessible mobile panel. */
 export default function Header() {
 	const t = useTranslations();
 	const locale = useLocale() as Locale;
@@ -18,6 +20,7 @@ export default function Header() {
 	const [open, setOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const toggleRef = useRef<HTMLButtonElement>(null);
+	const panelRef = useRef<HTMLDivElement>(null);
 
 	const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -28,21 +31,97 @@ export default function Header() {
 		return () => window.removeEventListener('scroll', onScroll);
 	}, []);
 
+	// Browser history navigation closes the panel; link clicks close it directly.
+	useEffect(() => {
+		const closeOnHistoryChange = () => setOpen(false);
+		window.addEventListener('popstate', closeOnHistoryChange);
+		return () => window.removeEventListener('popstate', closeOnHistoryChange);
+	}, []);
+
+	// Close the panel when the viewport grows into the desktop layout.
+	useEffect(() => {
+		const query = window.matchMedia('(min-width: 1080px)');
+		const onChange = () => {
+			if (query.matches) setOpen(false);
+		};
+		query.addEventListener('change', onChange);
+		return () => query.removeEventListener('change', onChange);
+	}, []);
+
+	// Mobile panel: lock the page, move focus in, trap Tab, Escape returns focus.
 	useEffect(() => {
 		if (!open) return;
+
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = 'hidden';
+
+		const getFocusable = () => {
+			const panel = panelRef.current;
+			if (!panel) return [] as HTMLElement[];
+			return Array.from(
+				panel.querySelectorAll<HTMLElement>(
+					'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+				),
+			);
+		};
+
+		const frame = window.requestAnimationFrame(() => {
+			getFocusable()[0]?.focus();
+		});
+
 		const onKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
+				event.preventDefault();
 				setOpen(false);
 				toggleRef.current?.focus();
+				return;
+			}
+			if (event.key !== 'Tab') return;
+
+			const focusable = getFocusable();
+			if (focusable.length === 0) return;
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			const active = document.activeElement;
+
+			if (!panelRef.current?.contains(active)) {
+				event.preventDefault();
+				first.focus();
+				return;
+			}
+			if (event.shiftKey && active === first) {
+				event.preventDefault();
+				last.focus();
+			} else if (!event.shiftKey && active === last) {
+				event.preventDefault();
+				first.focus();
 			}
 		};
-		document.body.style.overflow = 'hidden';
-		window.addEventListener('keydown', onKeyDown);
+
+		document.addEventListener('keydown', onKeyDown);
 		return () => {
-			document.body.style.overflow = '';
-			window.removeEventListener('keydown', onKeyDown);
+			document.body.style.overflow = previousOverflow;
+			document.removeEventListener('keydown', onKeyDown);
+			window.cancelAnimationFrame(frame);
 		};
 	}, [open]);
+
+	const localeLinks = (closeOnClick: boolean) =>
+		routing.locales.map((item) => (
+			<Link
+				key={item}
+				href={pathname || '/'}
+				locale={item}
+				lang={item}
+				className={styles.locale}
+				data-active={item === locale ? 'true' : 'false'}
+				aria-label={localeNames[item].native}
+				aria-current={item === locale ? 'page' : undefined}
+				onClick={closeOnClick ? () => setOpen(false) : undefined}
+			>
+				{localeNames[item].short}
+			</Link>
+		));
 
 	return (
 		<header
@@ -52,10 +131,10 @@ export default function Header() {
 			data-open={open ? 'true' : 'false'}
 		>
 			<div className={`container ${styles.inner}`}>
-				<Link href="/" className={styles.brand}>
+				<Link href="/" className={styles.brand} aria-label={t('meta.siteName')}>
 					<MellMark size={38} />
 					<span className={styles.brandText}>
-						<span className={styles.wordmark}>MELL</span>
+						<MellWordmark size="brand" className={styles.wordmark} />
 						<span className={styles.brandSub}>lounge bar</span>
 					</span>
 				</Link>
@@ -76,19 +155,7 @@ export default function Header() {
 
 				<div className={styles.actions}>
 					<nav className={styles.locales} aria-label={t('a11y.language')}>
-						{routing.locales.map((item) => (
-							<Link
-								key={item}
-								href={pathname || '/'}
-								locale={item}
-								className={styles.locale}
-								data-active={item === locale ? 'true' : 'false'}
-								aria-current={item === locale ? 'page' : undefined}
-								title={localeNames[item].native}
-							>
-								{localeNames[item].short}
-							</Link>
-						))}
+						{localeLinks(false)}
 					</nav>
 
 					<a
@@ -99,7 +166,10 @@ export default function Header() {
 						{site.phone}
 					</a>
 
-					<a href={site.phoneHref} className={`${styles.cta} btn btn--primary btn--small`}>
+					<a
+						href={site.phoneHref}
+						className={`${styles.cta} btn btn--primary btn--small`}
+					>
 						{t('nav.book')}
 						<ArrowIcon size={12} />
 					</a>
@@ -113,13 +183,19 @@ export default function Header() {
 						aria-label={open ? t('a11y.closeMenu') : t('a11y.openMenu')}
 						onClick={() => setOpen((value) => !value)}
 					>
-						<span />
-						<span />
+						<span aria-hidden="true" />
+						<span aria-hidden="true" />
 					</button>
 				</div>
 			</div>
 
-			<div id={MENU_ID} className={styles.panel} aria-hidden={!open} inert={!open}>
+			<div
+				ref={panelRef}
+				id={MENU_ID}
+				className={styles.panel}
+				aria-hidden={!open}
+				inert={!open}
+			>
 				<div className={styles.panelInner}>
 					<nav className={styles.mobileNav} aria-label={t('a11y.mainNav')}>
 						{mainNav.map((item, index) => (
@@ -127,9 +203,11 @@ export default function Header() {
 								key={item.key}
 								href={item.href}
 								className={styles.mobileLink}
+								data-active={isActive(item.href) ? 'true' : 'false'}
+								aria-current={isActive(item.href) ? 'page' : undefined}
 								onClick={() => setOpen(false)}
 							>
-								<span className={styles.mobileIndex}>
+								<span className={styles.mobileIndex} aria-hidden="true">
 									{String(index + 1).padStart(2, '0')}
 								</span>
 								{t(`nav.${item.key}`)}
@@ -138,7 +216,7 @@ export default function Header() {
 					</nav>
 
 					<div className={styles.panelFoot}>
-						<a href={site.phoneHref} className="btn btn--primary" onClick={() => setOpen(false)}>
+						<a href={site.phoneHref} className="btn btn--primary">
 							{site.phone}
 							<ArrowIcon />
 						</a>
@@ -146,24 +224,15 @@ export default function Header() {
 							href={site.instagram}
 							target="_blank"
 							rel="noreferrer"
-							className="link-underline"
+							className={styles.panelInstagram}
 							onClick={() => setOpen(false)}
 						>
 							{site.instagramHandle}
+							<ArrowIcon size={12} />
+							<span className="sr-only">{t('a11y.external')}</span>
 						</a>
 						<nav className={styles.panelLocales} aria-label={t('a11y.language')}>
-							{routing.locales.map((item) => (
-								<Link
-									key={item}
-									href={pathname || '/'}
-									locale={item}
-									className={styles.locale}
-									data-active={item === locale ? 'true' : 'false'}
-									onClick={() => setOpen(false)}
-								>
-									{localeNames[item].native}
-								</Link>
-							))}
+							{localeLinks(true)}
 						</nav>
 					</div>
 				</div>

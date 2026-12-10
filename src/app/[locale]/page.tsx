@@ -3,6 +3,12 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import {pageMetadata} from '@/lib/seo';
 import Hero from '@/components/sections/home/Hero';
+import Manifesto from '@/components/sections/home/Manifesto';
+import Experiences from '@/components/sections/home/Experiences';
+import MenuTeaser from '@/components/sections/home/MenuTeaser';
+import GalleryStrip from '@/components/sections/home/GalleryStrip';
+import EventsTeaser from '@/components/sections/home/EventsTeaser';
+import VisitBlock from '@/components/sections/home/VisitBlock';
 
 type HomePageProps = {
 	params: Promise<{locale: string}>;
@@ -23,5 +29,15 @@ export default async function HomePage({params}: HomePageProps) {
 	const {locale} = await params;
 	setRequestLocale(locale);
 
-	return <Hero />;
+	return (
+		<>
+			<Hero />
+			<Manifesto />
+			<Experiences />
+			<MenuTeaser />
+			<GalleryStrip />
+			<EventsTeaser />
+			<VisitBlock />
+		</>
+	);
 }

@@ -1,0 +1,172 @@
+/* Manifesto — ink room with one inverted cream-paper quote panel. */
+
+.section {
+	position: relative;
+	padding-block: var(--section-y);
+	border-block: 1px solid var(--line-faint);
+	overflow: hidden;
+}
+
+.section::before {
+	position: absolute;
+	top: -7rem;
+	left: -5rem;
+	width: 22rem;
+	height: 22rem;
+	border: 1px solid var(--line-faint);
+	content: '';
+	transform: rotate(-9deg);
+	pointer-events: none;
+}
+
+.grid {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+	gap: clamp(2.5rem, 7vw, 7rem);
+	align-items: center;
+}
+
+.copy {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+	max-width: 38rem;
+}
+
+.heading {
+	gap: var(--space-md);
+}
+
+.title {
+	max-width: 22ch;
+	font-size: var(--fs-h2);
+}
+
+.note {
+	padding-top: var(--space-sm);
+	font-size: 0.68rem;
+	line-height: 1.7;
+	letter-spacing: 0.14em;
+	color: var(--gold-text);
+	border-top: 1px solid var(--line);
+}
+
+/* Paper panel -------------------------------------------------------------- */
+
+.paperWrap {
+	position: relative;
+}
+
+.paper {
+	position: relative;
+	margin: 0;
+	padding: clamp(2rem, 4vw, 3.4rem) clamp(1.75rem, 4vw, 3.4rem) clamp(2.5rem, 5vw, 4rem);
+	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
+	transform: rotate(1.2deg);
+}
+
+.paper::after {
+	position: absolute;
+	inset: 0.5rem;
+	border: 1px solid var(--line-red);
+	content: '';
+	pointer-events: none;
+}
+
+.quote {
+	position: relative;
+	max-width: 24ch;
+	font-weight: var(--weight-medium);
+	line-height: 1.08;
+}
+
+.quote::before {
+	display: block;
+	margin-bottom: 0.2em;
+	font-family: var(--font-display);
+	font-size: 2.4em;
+	line-height: 0.6;
+	color: var(--accent-text);
+	content: '«';
+}
+
+.source {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2xs);
+	margin-top: var(--space-md);
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+	font-style: normal;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--accent-text);
+}
+
+.source::before {
+	width: 1.6rem;
+	height: 1px;
+	background: currentColor;
+	content: '';
+}
+
+.tapeLeft {
+	position: absolute;
+	top: -0.9rem;
+	left: 10%;
+	z-index: 4;
+}
+
+.tapeRight {
+	position: absolute;
+	top: -0.9rem;
+	right: 10%;
+	z-index: 4;
+}
+
+.star {
+	position: absolute;
+	top: -1.8rem;
+	right: -1.6rem;
+	z-index: 5;
+	color: var(--accent);
+	transform: rotate(16deg);
+	filter: drop-shadow(0 0 18px var(--accent-soft));
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+	.grid {
+		grid-template-columns: 1fr;
+		gap: clamp(2rem, 6vw, 3.5rem);
+	}
+
+	.copy {
+		max-width: 44rem;
+	}
+
+	.title {
+		max-width: 22ch;
+	}
+
+	.paper {
+		max-width: 40rem;
+	}
+}
+
+@media (max-width: 600px) {
+	.paper {
+		transform: rotate(0.6deg);
+	}
+
+	.quote {
+		max-width: none;
+	}
+
+	.star {
+		top: -1.4rem;
+		right: -0.5rem;
+	}
+}

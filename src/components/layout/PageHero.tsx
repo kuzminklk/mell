@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import type {ImageAsset} from '@/content/media';
 import Photo from '@/components/ui/Photo';
+import Starburst from '@/components/brand/Starburst';
 import styles from './PageHero.module.css';
 
 type PageHeroProps = {
@@ -15,7 +16,11 @@ type PageHeroProps = {
 	priority?: boolean;
 };
 
-/** Shared editorial page header for inner routes: kicker, display title, photo. */
+/**
+ * Shared editorial page header for inner routes: kicker, display title, lead,
+ * and one tilted photograph with a handwritten caption. The public prop API is
+ * stable — every inner route composes it.
+ */
 export default function PageHero({
 	kicker,
 	title,
@@ -31,22 +36,26 @@ export default function PageHero({
 			<div className={`container ${styles.grid}`}>
 				<div className={styles.copy}>
 					<p className="kicker">{kicker}</p>
-					<h1 className={styles.title}>{title}</h1>
-					{lead ? <p className={styles.lead}>{lead}</p> : null}
+					<h1 className={`display-title display-title--lg ${styles.title}`}>{title}</h1>
+					{lead ? <p className={`lead ${styles.lead}`}>{lead}</p> : null}
 					{aside ? <div className={styles.aside}>{aside}</div> : null}
 				</div>
+
 				{image ? (
 					<figure className={styles.figure}>
-						<div className={styles.frame}>
-							<Photo
-								image={image}
-								alt={imageAlt || caption || title}
-								sizes="(max-width: 900px) 100vw, 46vw"
-								priority={priority}
-								className={styles.image}
-							/>
-						</div>
-						{caption ? <figcaption className="hand">{caption}</figcaption> : null}
+						<span className={styles.tape} aria-hidden="true" />
+						<Photo
+							image={image}
+							alt={imageAlt || caption || title}
+							sizes="(max-width: 900px) 100vw, 44vw"
+							priority={priority}
+							tone="warm"
+							className={styles.image}
+						/>
+						<Starburst className={styles.star} size={64} variant="rays" />
+						{caption ? (
+							<figcaption className={`hand ${styles.caption}`}>{caption}</figcaption>
+						) : null}
 					</figure>
 				) : null}
 			</div>

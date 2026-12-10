@@ -1,3 +1,5 @@
+/* Site header — sticky collage bar with a lean control strip. */
+
 .header {
 	position: fixed;
 	top: 0;
@@ -11,7 +13,7 @@
 }
 
 .header[data-scrolled='true'] {
-	background: rgb(10 9 11 / 88%);
+	background: var(--scrim);
 	border-bottom-color: var(--line);
 	backdrop-filter: blur(14px);
 }
@@ -19,9 +21,11 @@
 .inner {
 	display: flex;
 	align-items: center;
-	gap: 1.5rem;
+	gap: var(--space-md);
 	height: var(--header-h);
 }
+
+/* Brand lockup ------------------------------------------------------------- */
 
 .brand {
 	display: inline-flex;
@@ -37,20 +41,19 @@
 }
 
 .wordmark {
-	font-family: var(--font-display);
-	font-size: 1.16rem;
-	font-weight: 800;
-	letter-spacing: 0.06em;
+	line-height: 1;
 }
 
 .brandSub {
-	margin-top: 0.22rem;
+	margin-top: 0.24rem;
 	font-family: var(--font-mono);
-	font-size: 0.52rem;
+	font-size: 0.5rem;
 	letter-spacing: 0.28em;
 	text-transform: uppercase;
 	color: var(--gold-text);
 }
+
+/* Desktop navigation ------------------------------------------------------- */
 
 .nav {
 	display: flex;
@@ -63,8 +66,8 @@
 	position: relative;
 	padding-block: 0.4rem;
 	font-family: var(--font-mono);
-	font-size: 0.72rem;
-	font-weight: 500;
+	font-size: var(--fs-mono);
+	font-weight: var(--weight-medium);
 	letter-spacing: 0.13em;
 	text-transform: uppercase;
 	color: var(--fg-dim);
@@ -94,10 +97,12 @@
 	transform-origin: left;
 }
 
+/* Actions ------------------------------------------------------------------ */
+
 .actions {
 	display: flex;
 	align-items: center;
-	gap: 1rem;
+	gap: var(--space-sm);
 	margin-left: auto;
 }
 
@@ -111,7 +116,7 @@
 	padding: 0.35rem 0.45rem;
 	font-family: var(--font-mono);
 	font-size: 0.68rem;
-	letter-spacing: 0.1em;
+	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
 	color: var(--muted);
 	transition: color var(--dur) var(--ease-out);
@@ -123,6 +128,7 @@
 
 .locale[data-active='true'] {
 	color: var(--accent-text);
+	font-weight: var(--weight-bold);
 }
 
 .phone {
@@ -139,6 +145,8 @@
 .cta {
 	display: none;
 }
+
+/* Burger toggle ------------------------------------------------------------ */
 
 .toggle {
 	position: relative;
@@ -186,7 +194,8 @@
 	left: 0;
 	height: calc(100dvh - var(--header-h));
 	overflow-y: auto;
-	background: var(--bg-deep);
+	overscroll-behavior: contain;
+	background: var(--grad-red-spot), var(--bg-deep);
 	visibility: hidden;
 	opacity: 0;
 	transform: translateY(-0.75rem);
@@ -209,47 +218,73 @@
 .panelInner {
 	display: flex;
 	flex-direction: column;
-	gap: 2.5rem;
-	padding: 2rem var(--gutter) 3rem;
+	gap: var(--space-lg);
+	padding: var(--space-lg) var(--gutter) var(--space-xl);
 }
 
 .mobileNav {
 	display: flex;
 	flex-direction: column;
+	border-top: 1px solid var(--line);
 }
 
 .mobileLink {
 	display: flex;
 	align-items: baseline;
-	gap: 1rem;
-	padding-block: 1rem;
+	gap: var(--space-sm);
+	padding-block: var(--space-sm);
 	border-bottom: 1px solid var(--line);
 	font-family: var(--font-display);
 	font-size: clamp(1.6rem, 7vw, 2.4rem);
-	font-weight: 700;
-	letter-spacing: -0.01em;
+	font-weight: var(--weight-bold);
+	letter-spacing: var(--tracking-tight);
 	text-transform: uppercase;
+	transition: color var(--dur) var(--ease-out);
+}
+
+.mobileLink:hover,
+.mobileLink[data-active='true'] {
+	color: var(--gold-text);
 }
 
 .mobileIndex {
 	font-family: var(--font-mono);
 	font-size: 0.7rem;
+	font-weight: var(--weight-medium);
 	color: var(--gold-text);
 }
 
 .panelFoot {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
+	align-items: flex-start;
+	gap: var(--space-md);
+}
+
+.panelInstagram {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+	letter-spacing: var(--tracking-mono);
+	text-transform: uppercase;
+	color: var(--fg-dim);
+	border-bottom: 1px solid var(--line);
+	padding-bottom: 0.2rem;
+}
+
+.panelInstagram:hover {
+	color: var(--gold-text);
 }
 
 .panelLocales {
 	display: flex;
-	gap: 0.5rem;
+	gap: var(--space-2xs);
 }
 
 .panelLocales .locale {
-	padding: 0.4rem 0.6rem;
+	padding: 0.4rem 0.65rem;
 	border: 1px solid var(--line);
 	font-size: 0.72rem;
 }
@@ -257,6 +292,8 @@
 .panelLocales .locale[data-active='true'] {
 	border-color: var(--accent);
 }
+
+/* Breakpoints -------------------------------------------------------------- */
 
 @media (min-width: 1080px) {
 	.toggle {
@@ -291,11 +328,11 @@
 }
 
 @media (max-width: 560px) {
-	.cta {
+	.actions .cta {
 		display: none;
 	}
 
-	.locales {
+	.actions .locales {
 		display: none;
 	}
 }

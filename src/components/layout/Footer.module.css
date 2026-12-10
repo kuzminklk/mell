@@ -1,36 +1,34 @@
-.footer {
-	border-top: 1px solid var(--line);
-	background: var(--bg-deep);
-}
+/* Site footer — inner-page directory, opening signal and studio colophon. */
 
-.container {
-	padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
+.footer {
+	position: relative;
+	background: var(--bg-deep);
+	border-top: 1px solid var(--line);
+	overflow: hidden;
 }
 
 .top {
 	display: grid;
 	grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
 	gap: clamp(2rem, 4vw, 3.5rem);
+	padding-block: clamp(3rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
 }
 
 .brandBlock {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: var(--space-sm);
 	max-width: 34ch;
 }
 
 .brand {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: 0.55rem;
 }
 
 .wordmark {
-	font-family: var(--font-display);
-	font-size: 1.5rem;
-	font-weight: 800;
-	letter-spacing: 0.05em;
+	font-size: 1.55rem;
 }
 
 .tagline {
@@ -42,7 +40,7 @@
 .status {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: var(--space-2xs);
 	font-family: var(--font-mono);
 	font-size: var(--fs-mono);
 	letter-spacing: 0.08em;
@@ -50,18 +48,10 @@
 	color: var(--gold-text);
 }
 
-.dot {
-	width: 0.42rem;
-	height: 0.42rem;
-	border-radius: 50%;
-	background: var(--accent);
-	box-shadow: 0 0 10px var(--accent);
-}
-
 .column {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: var(--space-sm);
 }
 
 .columnTitle {
@@ -80,7 +70,8 @@
 	transition: color var(--dur) var(--ease-out);
 }
 
-.column a:hover {
+.column a:hover,
+.column a:focus-visible {
 	color: var(--fg);
 }
 
@@ -90,40 +81,90 @@
 
 .locales {
 	display: flex;
-	gap: 0.75rem;
-	margin-top: 0.5rem;
+	gap: var(--space-xs);
+	margin-top: var(--space-2xs);
 	font-family: var(--font-mono);
 	font-size: 0.7rem;
-	letter-spacing: 0.1em;
+	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.locales a {
 	color: var(--muted);
 }
 
 .locales a[data-active='true'] {
 	color: var(--accent-text);
+	font-weight: var(--weight-bold);
+}
+
+.hoursLink {
+	color: var(--fg);
+}
+
+/* Colophon ----------------------------------------------------------------- */
+
+.colophon {
+	border-top: 1px solid var(--line-faint);
+	background: var(--bg);
+}
+
+.colophonInner {
+	position: relative;
+	padding-block: clamp(1.5rem, 3vw, 2.5rem) var(--space-lg);
+}
+
+.bigWordmark {
+	margin-inline: -0.06em;
+	line-height: 0.7;
+	text-align: center;
+	pointer-events: none;
+	user-select: none;
+}
+
+.bigWordmarkText {
+	font-size: clamp(5rem, 19vw, 17rem);
+	line-height: 0.7;
+	letter-spacing: -0.05em;
+	-webkit-text-stroke-width: 1.5px;
+	opacity: 0.5;
 }
 
 .bottom {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: baseline;
 	justify-content: space-between;
-	gap: 1rem;
-	margin-top: clamp(3rem, 6vw, 4.5rem);
-	padding-top: 1.25rem;
+	gap: var(--space-sm);
+	margin-top: clamp(1rem, 2.5vw, 2rem);
+	padding-top: var(--space-sm);
 	border-top: 1px solid var(--line-faint);
 }
 
 .credits {
 	font-family: var(--font-mono);
 	font-size: 0.66rem;
-	letter-spacing: 0.08em;
+	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
 	color: var(--muted);
 }
 
-.credits a:hover {
+.credits a {
+	transition: color var(--dur) var(--ease-out);
+}
+
+.credits a:hover,
+.credits a:focus-visible {
 	color: var(--gold-text);
 }
+
+.creditDivider {
+	margin-inline: 0.35rem;
+	color: var(--muted);
+}
+
+/* Responsive --------------------------------------------------------------- */
 
 @media (max-width: 900px) {
 	.top {
@@ -139,5 +180,11 @@
 @media (max-width: 520px) {
 	.top {
 		grid-template-columns: 1fr;
+	}
+
+	.bottom {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-xs);
 	}
 }

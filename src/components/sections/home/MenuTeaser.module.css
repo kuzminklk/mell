@@ -1,0 +1,237 @@
+/* Menu teaser — a pinned collage of dishes beside the invitation to browse. */
+
+.section {
+	position: relative;
+	padding-block: var(--section-y);
+	background: var(--bg);
+	border-block: 1px solid var(--line-faint);
+	overflow: hidden;
+}
+
+.section::before {
+	position: absolute;
+	right: -6rem;
+	top: 12%;
+	width: 18rem;
+	height: 18rem;
+	border: 1px solid var(--line-faint);
+	content: '';
+	transform: rotate(-14deg);
+	pointer-events: none;
+}
+
+.grid {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: clamp(2.5rem, 6vw, 6rem);
+	align-items: center;
+}
+
+/* Collage ------------------------------------------------------------------ */
+
+.collage {
+	position: relative;
+	min-height: clamp(25rem, 34vw, 32rem);
+}
+
+.shot {
+	position: absolute;
+	margin: 0;
+	border: 1px solid var(--line-strong);
+	background: var(--bg-soft);
+}
+
+.shotBurger {
+	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
+}
+
+.shotPasta {
+	box-shadow: var(--shadow-photo), var(--shadow-offset-cream);
+}
+
+.shotDrink {
+	box-shadow: var(--shadow-photo), var(--shadow-offset-gold);
+}
+
+.shotDessert {
+	box-shadow: var(--shadow-photo);
+}
+
+.image {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.shotBurger {
+	top: 0;
+	right: 3%;
+	z-index: 3;
+	width: min(45%, 17.5rem);
+	padding: 0.4rem;
+	transform: rotate(var(--tilt-right));
+}
+
+.shotBurger .image {
+	aspect-ratio: 3 / 4;
+}
+
+.shotPasta {
+	top: 11%;
+	left: 2%;
+	z-index: 2;
+	width: min(38%, 14.5rem);
+	padding: 0.35rem;
+	transform: rotate(var(--tilt-left-lg));
+}
+
+.shotPasta .image {
+	aspect-ratio: 3 / 4;
+}
+
+.shotDrink {
+	right: 24%;
+	bottom: 0;
+	z-index: 4;
+	width: min(30%, 11rem);
+	padding: 0.35rem;
+	transform: rotate(calc(var(--tilt-left-lg) * 1.15));
+}
+
+.shotDrink .image {
+	aspect-ratio: 3 / 4;
+}
+
+.shotDessert {
+	left: 26%;
+	bottom: 7%;
+	z-index: 1;
+	width: min(27%, 10rem);
+	padding: 0.35rem;
+	transform: rotate(var(--tilt-right-lg));
+}
+
+.shotDessert .image {
+	aspect-ratio: 3 / 4;
+}
+
+.tape {
+	position: absolute;
+	top: -0.7rem;
+	left: 50%;
+	z-index: 5;
+	width: 4.8rem;
+	height: 1.25rem;
+	background: var(--gold-soft);
+	border-inline: 1px dashed var(--line);
+	transform: translateX(-50%) rotate(-4deg);
+}
+
+.star {
+	position: absolute;
+	top: 4%;
+	left: 44%;
+	z-index: 5;
+	color: var(--gold);
+	filter: drop-shadow(0 0 16px var(--gold-soft));
+	transform: rotate(14deg);
+}
+
+.caption {
+	position: absolute;
+	right: 0;
+	bottom: -2.2rem;
+	z-index: 5;
+	max-width: 18ch;
+	font-size: clamp(1rem, 1.4vw, 1.25rem);
+	line-height: 1.05;
+	color: var(--fg-dim);
+	transform: rotate(-2deg);
+}
+
+.caption span {
+	display: block;
+}
+
+/* Copy --------------------------------------------------------------------- */
+
+.copy {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(0.9rem, 1.8vw, 1.4rem);
+	max-width: 35rem;
+}
+
+.title {
+	font-size: var(--fs-h2);
+}
+
+.lead {
+	max-width: 42ch;
+}
+
+.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.45rem;
+	margin-top: 0.35rem;
+}
+
+.cta {
+	align-self: flex-start;
+	margin-top: 0.5rem;
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+	.grid {
+		grid-template-columns: 1fr;
+		gap: clamp(2.5rem, 7vw, 3.5rem);
+	}
+
+	.copy {
+		order: -1;
+		max-width: 44rem;
+	}
+
+	.collage {
+		min-height: clamp(24rem, 68vw, 30rem);
+		max-width: 40rem;
+		margin-inline: auto;
+		width: 100%;
+	}
+}
+
+@media (max-width: 600px) {
+	.collage {
+		min-height: 24rem;
+	}
+
+	.shotPasta {
+		width: 42%;
+	}
+
+	.shotBurger {
+		width: 50%;
+	}
+
+	.shotDrink {
+		right: 6%;
+		width: 36%;
+	}
+
+	.shotDessert {
+		display: none;
+	}
+
+	.star {
+		display: none;
+	}
+
+	.caption {
+		bottom: -1.8rem;
+		max-width: 15ch;
+	}
+}

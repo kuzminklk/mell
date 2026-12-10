@@ -4,6 +4,7 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
 import {routing, type Locale} from '@/i18n/routing';
 import {site} from '@/lib/site';
+import {hours} from '@/content/venue';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import '../globals.css';
@@ -30,6 +31,19 @@ const FONT_PRELOADS = [
 	'/fonts/golos-text-normal-cyrillic-400-900.woff2',
 	'/fonts/golos-text-normal-latin-400-900.woff2',
 ];
+
+/** Opening hours may gain a `closed` flag from the content catalogue. */
+type OpeningDay = {open: string; close: string; closed?: boolean};
+
+const SCHEMA_DAYS = [
+	'Monday',
+	'Tuesday',
+	'Wednesday',
+	'Thursday',
+	'Friday',
+	'Saturday',
+	'Sunday',
+] as const;
 
 export async function generateMetadata({
 	params,
@@ -86,6 +100,42 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 
 	setRequestLocale(locale);
 	const t = await getTranslations('a11y');
+	const meta = await getTranslations({locale, namespace: 'meta'});
+
+	// Local business structured data — venue facts only, no customer data.
+	const jsonLd = {
+		'@context': 'https://schema.org',
+		'@type': 'BarOrPub',
+		name: site.name,
+		description: meta('description'),
+		url: `${site.url}/${locale}`,
+		telephone: site.phoneHref.replace(/^tel:/, ''),
+		image: `${site.url}/og/${locale}.png`,
+		address: {
+			'@type': 'PostalAddress',
+			streetAddress: site.street,
+			addressLocality: site.cityRu,
+			addressCountry: 'BY',
+		},
+		geo: {
+			'@type': 'GeoCoordinates',
+			latitude: site.geo.lat,
+			longitude: site.geo.lon,
+		},
+		sameAs: [site.instagram],
+		openingHoursSpecification: (hours as readonly OpeningDay[]).flatMap((day, index) =>
+			day.closed
+				? []
+				: [
+						{
+							'@type': 'OpeningHoursSpecification',
+							dayOfWeek: `https://schema.org/${SCHEMA_DAYS[index]}`,
+							opens: day.open,
+							closes: day.close === '00:00' ? '23:59' : day.close,
+						},
+					],
+		),
+	};
 
 	return (
 		<html lang={locale}>
@@ -109,6 +159,12 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 					<Header />
 					<main id="main">{children}</main>
 					<Footer />
+					<script
+						type="application/ld+json"
+						dangerouslySetInnerHTML={{
+							__html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
+						}}
+					/>
 				</NextIntlClientProvider>
 			</body>
 		</html>

@@ -3,27 +3,55 @@ import {site} from '@/lib/site';
 import {HERO} from '@/content/media';
 import Photo from '@/components/ui/Photo';
 import ArrowIcon from '@/components/ui/ArrowIcon';
+import Marquee from '@/components/ui/Marquee';
 import Starburst from '@/components/brand/Starburst';
+import MellWordmark from '@/components/brand/MellWordmark';
+import Sticker from '@/components/brand/Sticker';
+import Note from '@/components/brand/Note';
 import styles from './Hero.module.css';
 
-/** Home hero: oversized MELL wordmark, booking CTA and a collage of venue photography. */
+/**
+ * Home hero — the loudest statement of the site: an oversized, misregistered
+ * MELL wordmark, handwritten tagline, booking action and a collage of real
+ * venue photography pinned with tape, stickers and starbursts.
+ */
 export default async function Hero() {
 	const t = await getTranslations('home.hero');
+	const common = await getTranslations('common');
+	const gallery = await getTranslations('galleryPage');
 	const marquee = t.raw('marquee') as string[];
 
 	return (
-		<section className={styles.hero}>
+		<section className={styles.hero} aria-labelledby="hero-title">
+			<div className={`container ${styles.top}`}>
+				<p className="kicker">{t('kicker')}</p>
+				<p className={`mono ${styles.status}`}>
+					<span className="live-dot" aria-hidden="true" />
+					{common('city')} · {common('openFrom')}
+				</p>
+			</div>
+
+			<div className={`container ${styles.wordmarkRow}`}>
+				<h1 id="hero-title" className={styles.title}>
+					<span className={styles.stack} data-text={t('wordmark')}>
+						<MellWordmark size="hero" className={styles.wordmark} />
+					</span>{' '}
+					<span className="sr-only">— {t('tagline')}</span>
+				</h1>
+				<Starburst className={styles.star} size={112} variant="sparkle" />
+				<Sticker tone="red" tilt="left" className={styles.scrollSticker}>
+					{t('scroll')}
+				</Sticker>
+			</div>
+
 			<div className={`container ${styles.grid}`}>
 				<div className={styles.copy}>
-					<p className="kicker">{t('kicker')}</p>
-					<h1 className={styles.title}>
-						<span className={styles.wordmark}>{t('wordmark')}</span>
-						<span className="sr-only">— {t('tagline')}</span>
-					</h1>
-					<p className={styles.tagline}>{t('tagline')}</p>
+					<Note tone="gold" rotate="left" className={styles.tagline}>
+						{t('tagline')}
+					</Note>
 					<p className={styles.lead}>{t('lead')}</p>
 					<div className={styles.actions}>
-						<a href={site.phoneHref} className="btn btn--primary">
+						<a href={site.phoneHref} className="btn btn--primary btn--large">
 							{t('book')}
 							<ArrowIcon />
 						</a>
@@ -35,34 +63,48 @@ export default async function Hero() {
 
 				<div className={styles.collage}>
 					<figure className={styles.shotMain}>
+						<span className={styles.tape} aria-hidden="true" />
+						<span className={styles.mainMedia}>
+							<Photo
+								image={HERO.billiard}
+								alt={gallery('items.0.alt')}
+								sizes="(max-width: 900px) 62vw, 24vw"
+								priority
+								tone="warm"
+								className={styles.image}
+							/>
+						</span>
+					</figure>
+
+					<figure className={styles.shotBarista}>
+						<span className={styles.tapeSmall} aria-hidden="true" />
 						<Photo
-							image={HERO.room}
-							alt={t('caption')}
-							sizes="(max-width: 900px) 70vw, 28vw"
-							priority
+							image={HERO.barista}
+							alt={gallery('items.2.alt')}
+							sizes="(max-width: 900px) 34vw, 14vw"
+							tone="mono"
+							className={styles.image}
 						/>
 					</figure>
-					<figure className={styles.shotSmall}>
+
+					<figure className={styles.shotController}>
 						<Photo
-							image={HERO.billiard}
-							alt={t('caption')}
-							sizes="(max-width: 900px) 40vw, 16vw"
+							image={HERO.controller}
+							alt={gallery('items.8.alt')}
+							sizes="(max-width: 900px) 40vw, 17vw"
+							tone="warm"
+							className={styles.image}
 						/>
 					</figure>
-					<Starburst className={styles.star} size={92} />
-					<span className={`sticker ${styles.sticker}`}>{t('scroll')}</span>
+
+					<Starburst className={styles.starSmall} size={54} />
+					<Note tone="muted" rotate="left" className={styles.caption}>
+						{t('caption')}
+					</Note>
 				</div>
 			</div>
 
-			<div className={`marquee ${styles.marquee}`} aria-hidden="true">
-				<div className="marquee__track">
-					{[...marquee, ...marquee].map((item, index) => (
-						<span className="marquee__item" key={`${item}-${index}`}>
-							{item}
-						</span>
-					))}
-				</div>
-			</div>
+			<Marquee items={marquee} className={styles.marquee} />
 		</section>
 	);
 }

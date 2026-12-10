@@ -1,0 +1,201 @@
+/* Gallery strip — six framed prints pinned along a running line. */
+
+.section {
+	position: relative;
+	padding-block: var(--section-y);
+	border-block: 1px solid var(--line-faint);
+	overflow: hidden;
+}
+
+.head {
+	position: relative;
+	margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.title {
+	font-size: var(--fs-h2);
+}
+
+.cta {
+	color: var(--fg);
+}
+
+.star {
+	position: absolute;
+	top: -3.5rem;
+	right: 0;
+	z-index: 2;
+	color: var(--gold);
+	transform: rotate(18deg);
+}
+
+/* Strip -------------------------------------------------------------------- */
+
+.strip {
+	position: relative;
+}
+
+.strip::before {
+	position: absolute;
+	top: 3.5rem;
+	right: 0;
+	left: 0;
+	height: 1px;
+	background: var(--line);
+	content: '';
+}
+
+.grid {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: clamp(0.75rem, 1.6vw, 1.5rem);
+	align-items: start;
+}
+
+.item {
+	display: flex;
+}
+
+.item:nth-child(1) {
+	grid-column: span 3;
+	margin-top: 1.75rem;
+}
+
+.item:nth-child(2) {
+	grid-column: span 1;
+	margin-top: 0;
+}
+
+.item:nth-child(3) {
+	grid-column: span 2;
+	margin-top: 3.25rem;
+}
+
+.item:nth-child(4) {
+	grid-column: span 2;
+	margin-top: 0.5rem;
+}
+
+.item:nth-child(5) {
+	grid-column: span 2;
+	margin-top: 2.25rem;
+}
+
+.item:nth-child(6) {
+	grid-column: span 2;
+	margin-top: 0;
+}
+
+.figure {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	width: 100%;
+	border: 1px solid var(--line-strong);
+	background: var(--bg-soft);
+	box-shadow: var(--shadow-photo), var(--shadow-offset-cream);
+	transition: transform var(--dur) var(--ease-out);
+}
+
+.item:nth-child(odd) .figure {
+	transform: rotate(var(--tilt-left));
+}
+
+.item:nth-child(even) .figure {
+	transform: rotate(var(--tilt-right));
+}
+
+.item:nth-child(n) .figure:hover {
+	transform: rotate(0deg);
+}
+
+.image {
+	width: 100%;
+	height: clamp(13rem, 20vw, 18.5rem);
+	object-fit: cover;
+}
+
+.caption {
+	display: flex;
+	align-items: baseline;
+	gap: 0.5rem;
+	padding: 0.7rem 0.75rem 0.8rem;
+	border-top: 1px solid var(--line);
+	font-family: var(--font-hand);
+	font-size: clamp(1rem, 1.25vw, 1.15rem);
+	font-weight: var(--weight-medium);
+	line-height: 1.1;
+	color: var(--fg-dim);
+}
+
+.index {
+	flex: none;
+	font-size: 0.6rem;
+	letter-spacing: 0.1em;
+	color: var(--gold-text);
+}
+
+.captionText {
+	min-width: 0;
+}
+
+/* Responsive --------------------------------------------------------------- */
+
+@media (max-width: 1000px) {
+	.head {
+		grid-template-columns: 1fr;
+		align-items: start;
+	}
+
+	.grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.item:nth-child(n) {
+		grid-column: span 1;
+		margin-top: 0;
+	}
+
+	.item:nth-child(2),
+	.item:nth-child(5) {
+		margin-top: 2rem;
+	}
+
+	.item:nth-child(3),
+	.item:nth-child(6) {
+		margin-top: 1rem;
+	}
+
+	.strip::before {
+		display: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.1rem 0.8rem;
+	}
+
+	.item:nth-child(n) {
+		margin-top: 0;
+	}
+
+	.item:nth-child(even) {
+		margin-top: 1.5rem;
+	}
+
+	.image {
+		height: clamp(11rem, 34vw, 15rem);
+	}
+
+	.caption {
+		padding: 0.55rem 0.6rem 0.6rem;
+	}
+
+	.star {
+		display: none;
+	}
+}
