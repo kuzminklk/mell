@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Mell ball mark">
+<circle cx="24" cy="24" r="22" fill="#d8232f"/>
+<circle cx="24" cy="24" r="17.4" stroke="#fff8ec" stroke-opacity="0.3" stroke-width="0.8" fill="none"/>
+<path d="M12.5 17.5a14.5 14.5 0 0 1 18-5.4" stroke="#fff8ec" stroke-opacity="0.22" stroke-linecap="round" stroke-width="1.4" fill="none"/>
+<path d="M14 31V17.5l10 10 10-10V31" stroke="#fff8ec" stroke-linejoin="miter" stroke-linecap="square" stroke-width="3.2" fill="none"/>
+</svg>

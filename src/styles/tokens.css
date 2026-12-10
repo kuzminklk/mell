@@ -1,9 +1,22 @@
-/* Design tokens — Mell, "after dark" collage identity.
+/* Design tokens — Mell, "late-night collage" identity.
    Near-black billiard room, red felt/neon, tungsten gold, cream paper type.
-   One red accent, one warm gold signal; everything else is ink and cream. */
+   One red accent, one warm gold signal; everything else is ink and cream.
+
+   The system is layered:
+   1. raw palette      — the only place raw colour literals live;
+   2. semantic tokens  — what components consume (`--bg`, `--fg`, `--accent`, …);
+   3. system tokens    — type scale, layout, motion, textures and effects.
+
+   Component CSS Modules must consume semantic/system tokens only. Surface
+   scopes (`.surface-paper`, `.surface-felt`, … in components.css) re-map the
+   semantic tokens so primitives invert automatically on cream paper.
+   Every foreground pair below is documented with its measured WCAG contrast
+   ratio in docs/design/visual-language.md. */
 
 :root {
-	/* Raw palette */
+	/* Raw palette --------------------------------------------------------- */
+
+	/* Billiard-room ink, near-black with a warm plum cast. */
 	--raw-ink-1000: #050405;
 	--raw-ink-950: #0a090b;
 	--raw-ink-900: #110f12;
@@ -11,21 +24,41 @@
 	--raw-ink-800: #1c181d;
 	--raw-ink-700: #272128;
 	--raw-ink-600: #342c34;
+
+	/* Cream paper, from blown-out highlight to aged stock. */
 	--raw-cream: #f4ebdd;
 	--raw-cream-bright: #fff8ec;
 	--raw-cream-dim: #cdbfad;
-	--raw-red: #d8232f;
-	--raw-red-bright: #ff3b3f;
-	--raw-red-deep: #8f0f1a;
-	--raw-gold: #e9a13b;
 
-	/* Semantic surfaces */
+	/* Warm greys for type on cream paper (ink mixed with cream). */
+	--raw-paper-ink: #3d363a;
+	--raw-paper-ink-soft: #4b4348;
+	--raw-paper-ink-muted: #6b5f55;
+
+	/* Billiard red — the felt, never a background for small type. */
+	--raw-red-bright: #ff3b3f;
+	--raw-red: #d8232f;
+	--raw-red-deep: #8f0f1a;
+
+	/* Tungsten gold — labels, marks and the logo needle. */
+	--raw-gold-bright: #f6c46a;
+	--raw-gold: #e9a13b;
+	--raw-gold-deep: #7a4c0e;
+
+	/* Dark red-felt surfaces for immersive game sections. */
+	--raw-felt-deep: #120608;
+	--raw-felt: #1d0d10;
+
+	/* Semantic surfaces --------------------------------------------------- */
+
 	--bg: var(--raw-ink-950);
 	--bg-deep: var(--raw-ink-1000);
 	--bg-raised: var(--raw-ink-900);
 	--bg-soft: var(--raw-ink-850);
 	--bg-card: var(--raw-ink-900);
 	--bg-invert: var(--raw-cream);
+	--bg-felt: var(--raw-felt);
+	--bg-felt-deep: var(--raw-felt-deep);
 	--fg: var(--raw-cream);
 	--fg-strong: var(--raw-cream-bright);
 	--fg-dim: var(--raw-cream-dim);
@@ -33,67 +66,241 @@
 	--muted-strong: #b3a695;
 	--ink: var(--raw-ink-950);
 
-	/* Accents */
+	/* Cream paper scope (used by `.surface-paper` and `.panel--paper`). */
+	--paper: var(--raw-cream);
+	--paper-fg: var(--raw-ink-950);
+	--paper-fg-dim: var(--raw-paper-ink-soft);
+	--paper-muted: var(--raw-paper-ink-muted);
+	--paper-line: rgb(10 9 11 / 14%);
+	--paper-line-strong: rgb(10 9 11 / 28%);
+
+	/* Accents ------------------------------------------------------------- */
+
 	--accent: var(--raw-red);
 	--accent-bright: var(--raw-red-bright);
 	--accent-deep: var(--raw-red-deep);
 	--accent-text: #ff6b6f;
 	--accent-soft: rgb(216 35 47 / 14%);
+	--accent-contrast: var(--raw-cream-bright);
+	--accent-ink: var(--raw-ink-950);
 	--gold: var(--raw-gold);
+	--gold-bright: var(--raw-gold-bright);
 	--gold-text: #f2b75c;
+	--gold-deep: var(--raw-gold-deep);
 	--gold-soft: rgb(233 161 59 / 14%);
+	--gold-contrast: var(--raw-ink-950);
 
-	/* Hairlines and overlays */
+	/* Paper-safe accent text (cream paper inverts the contrast maths). */
+	--paper-accent-text: var(--raw-red-deep);
+	--paper-gold-text: var(--raw-gold-deep);
+
+	/* Hairlines and overlays ---------------------------------------------- */
+
 	--line: rgb(244 235 221 / 14%);
 	--line-strong: rgb(244 235 221 / 30%);
 	--line-faint: rgb(244 235 221 / 7%);
 	--line-red: rgb(216 35 47 / 45%);
+	--line-gold: rgb(233 161 59 / 38%);
+	--line-felt: rgb(216 35 47 / 22%);
 	--scrim: rgb(5 4 5 / 78%);
+	--scrim-strong: rgb(5 4 5 / 92%);
+
+	/* Glows: the only sanctioned light effects. */
 	--glow-red: 0 0 60px -12px rgb(216 35 47 / 55%);
 	--glow-gold: 0 0 44px -16px rgb(233 161 59 / 55%);
+	--glow-red-soft: 0 0 90px -18px rgb(216 35 47 / 38%);
 
-	/* Typography */
+	/* Focus and selection ------------------------------------------------ */
+
+	--focus-color: var(--gold-text);
+	--focus-width: 2px;
+	--focus-offset: 3px;
+	--selection-bg: var(--accent);
+	--selection-fg: var(--raw-cream-bright);
+	--scrollbar-thumb: var(--raw-ink-700);
+	--scrollbar-thumb-hover: var(--raw-ink-600);
+	--scrollbar-track: var(--bg-deep);
+
+	/* Typography ---------------------------------------------------------- */
+
 	--font-display: 'Unbounded', 'Arial Black', sans-serif;
 	--font-body: 'Golos Text', 'Helvetica Neue', Arial, sans-serif;
 	--font-hand: 'Caveat', 'Segoe Script', cursive;
 	--font-mono: 'JetBrains Mono', 'Courier New', monospace;
 
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-bold: 700;
+	--weight-black: 900;
+
 	--fs-wordmark: clamp(4.5rem, 19vw, 16rem);
+	--fs-display-xl: clamp(4rem, 14vw, 12rem);
 	--fs-display: clamp(3.2rem, 9vw, 8rem);
 	--fs-h1: clamp(2.6rem, 6.4vw, 5.4rem);
 	--fs-h2: clamp(2rem, 4.2vw, 3.6rem);
 	--fs-h3: clamp(1.4rem, 2.4vw, 2rem);
+	--fs-h4: clamp(1.1rem, 1.5vw, 1.35rem);
 	--fs-lead: clamp(1.1rem, 1.5vw, 1.35rem);
 	--fs-body: clamp(1rem, 1.1vw, 1.1rem);
 	--fs-small: 0.95rem;
+	--fs-caption: 0.85rem;
 	--fs-micro: 0.8rem;
 	--fs-mono: 0.75rem;
+	--fs-quote: clamp(1.6rem, 3.4vw, 2.6rem);
+	--fs-numeral: clamp(2.8rem, 6vw, 5.2rem);
+	--fs-hand: clamp(1.2rem, 2vw, 1.6rem);
+	--fs-hand-lg: clamp(1.6rem, 3vw, 2.4rem);
+	--fs-note: clamp(1.25rem, 2.2vw, 1.75rem);
+	--fs-quote-hand: clamp(1.9rem, 4.2vw, 3.2rem);
+	--fs-marquee: clamp(0.95rem, 1.6vw, 1.35rem);
+	--fs-photo-caption: clamp(1.05rem, 1.4vw, 1.3rem);
+	--fs-button: 0.78rem;
+	--fs-button-sm: 0.72rem;
+	--fs-button-lg: 0.82rem;
+	--fs-tag: 0.7rem;
+	--fs-wordmark-brand: 1.15rem;
 
-	/* Layout */
+	--lh-display: 0.92;
+	--lh-tight: 1.05;
+	--lh-snug: 1.35;
+	--lh-lead: 1.55;
+	--lh-body: 1.6;
+
+	--tracking-tighter: -0.045em;
+	--tracking-display: -0.025em;
+	--tracking-tight: -0.01em;
+	--tracking-normal: 0;
+	--tracking-mono: 0.1em;
+	--tracking-label: 0.16em;
+	--tracking-button: 0.12em;
+	--tracking-tag: 0.08em;
+	--tracking-marquee: 0.08em;
+
+	--measure: 58ch;
+	--measure-narrow: 46ch;
+
+	--text-stroke-width: 1.5px;
+
+	/* Layout -------------------------------------------------------------- */
+
+	--container-wide: 1680px;
 	--container: 1440px;
 	--container-narrow: 1040px;
 	--gutter: clamp(1.25rem, 3.4vw, 4rem);
 	--section-y: clamp(4.5rem, 9vw, 9rem);
 	--header-h: 4.75rem;
 
-	/* Motion */
+	--space-3xs: 0.25rem;
+	--space-2xs: 0.5rem;
+	--space-xs: 0.75rem;
+	--space-sm: 1rem;
+	--space-md: 1.5rem;
+	--space-lg: 2.5rem;
+	--space-xl: 4rem;
+	--space-2xl: 6rem;
+
+	/* Motion -------------------------------------------------------------- */
+
 	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease-collage: cubic-bezier(0.22, 1, 0.36, 1);
+	--dur-instant: 90ms;
 	--dur-fast: 180ms;
 	--dur: 380ms;
 	--dur-slow: 900ms;
+	--dur-marquee: 34s;
+	--dur-float: 9s;
+	--stagger: 70ms;
+	--reveal-shift: 18px;
 
-	/* Effects */
+	/* Effects ------------------------------------------------------------- */
+
 	--shadow-card: 0 30px 90px -50px rgb(0 0 0 / 95%);
+	--shadow-photo: 0 34px 80px -42px rgb(0 0 0 / 92%);
+	--shadow-sticker: 0 8px 20px -14px rgb(0 0 0 / 90%);
+	--shadow-lift: 0 22px 44px -30px rgb(0 0 0 / 90%);
+	--shadow-offset-red: 10px 10px 0 -2px var(--accent);
+	--shadow-offset-gold: 8px 8px 0 -2px var(--gold);
+	--shadow-offset-cream: 9px 9px 0 -2px var(--raw-cream-dim);
 	--radius-sm: 2px;
 	--radius: 4px;
 	--radius-pill: 999px;
 
-	/* Z-index */
+	--tilt-left: -1.5deg;
+	--tilt-right: 2deg;
+	--tilt-left-lg: -4deg;
+	--tilt-right-lg: 3.2deg;
+
+	/* Textures: fractal-noise grain and a halftone dot screen. */
+	--texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+	--texture-halftone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='1.5' cy='1.5' r='0.75' fill='%23f4ebdd'/%3E%3C/svg%3E");
+	--grain-opacity: 0.05;
+	--halftone-opacity: 0.16;
+
+	/* Surfaces built from single-hue gradients (no multi-hue ramps). */
+	--grad-display: linear-gradient(180deg, var(--fg-strong) 22%, var(--fg-dim) 100%);
+	--grad-red-spot: radial-gradient(
+		ellipse 70% 60% at 74% 28%,
+		var(--accent-soft),
+		transparent 66%
+	);
+	--grad-gold-spot: radial-gradient(
+		ellipse 55% 45% at 12% 86%,
+		var(--gold-soft),
+		transparent 70%
+	);
+	--grad-felt: radial-gradient(ellipse 90% 80% at 50% 0%, var(--accent-soft), transparent 72%);
+	--grad-ink-fade: linear-gradient(180deg, transparent 0%, var(--bg-deep) 100%);
+	--grad-ink-fade-up: linear-gradient(0deg, transparent 0%, var(--bg-deep) 100%);
+	--grad-paper-warm: linear-gradient(
+		160deg,
+		var(--raw-cream-bright),
+		var(--raw-cream) 58%,
+		var(--raw-cream-dim)
+	);
+
+	/* Z-index ------------------------------------------------------------- */
+
 	--z-base: 0;
 	--z-raised: 10;
 	--z-header: 100;
 	--z-overlay: 200;
 	--z-cursor: 300;
+}
+
+/* Paper surface scope ------------------------------------------------------
+   Applied by `.surface-paper` (components.css). Re-maps the semantic tokens so
+   `.kicker`, `.btn`, `.link-underline`, focus rings and `.muted` all invert
+   correctly on cream paper without per-component overrides. */
+.surface-paper,
+.section--paper {
+	--bg: var(--raw-cream);
+	--bg-raised: var(--raw-cream-bright);
+	--bg-soft: var(--raw-cream-dim);
+	--fg: var(--paper-fg);
+	--fg-strong: var(--raw-ink-1000);
+	--fg-dim: var(--paper-fg-dim);
+	--muted: var(--paper-muted);
+	--muted-strong: var(--raw-paper-ink-soft);
+	--line: var(--paper-line);
+	--line-strong: var(--paper-line-strong);
+	--line-faint: rgb(10 9 11 / 7%);
+	--accent-text: var(--paper-accent-text);
+	--gold-text: var(--paper-gold-text);
+	--focus-color: var(--raw-ink-950);
+	--selection-bg: var(--raw-ink-950);
+	--selection-fg: var(--raw-cream-bright);
+	color: var(--fg);
+}
+
+/* Felt surface scope — immersive game sections on dark red felt. */
+.surface-felt,
+.section--felt {
+	--bg: var(--bg-felt);
+	--bg-raised: var(--raw-felt-deep);
+	--line: var(--line-felt);
+	--line-strong: rgb(216 35 47 / 38%);
+	--focus-color: var(--gold-text);
+	color: var(--fg);
 }

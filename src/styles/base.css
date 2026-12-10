@@ -1,4 +1,6 @@
-/* Base layer — reset, document defaults, typography and shared layout utilities. */
+/* Base layer — reset, document defaults, typography and shared layout utilities.
+   Consumes tokens only (see tokens.css). Surface scopes remap the semantic
+   tokens, so everything below inverts correctly on cream paper. */
 
 *,
 *::before,
@@ -15,7 +17,27 @@ html {
 	text-size-adjust: 100%;
 	color-scheme: dark;
 	scroll-behavior: smooth;
-	scrollbar-color: var(--raw-ink-700) var(--bg-deep);
+	/* Anchored sections clear the sticky header. */
+	scroll-padding-top: calc(var(--header-h) + 1rem);
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+html::-webkit-scrollbar {
+	width: 0.7rem;
+}
+
+html::-webkit-scrollbar-track {
+	background: var(--scrollbar-track);
+}
+
+html::-webkit-scrollbar-thumb {
+	background: var(--scrollbar-thumb);
+	border: 2px solid var(--scrollbar-track);
+	border-radius: var(--radius-pill);
+}
+
+html::-webkit-scrollbar-thumb:hover {
+	background: var(--scrollbar-thumb-hover);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -30,28 +52,29 @@ body {
 	color: var(--fg);
 	font-family: var(--font-body);
 	font-size: var(--fs-body);
-	font-weight: 400;
-	line-height: 1.6;
+	font-weight: var(--weight-regular);
+	line-height: var(--lh-body);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
 	overflow-x: clip;
 }
 
+/* Full-page film grain: a fixed, non-interactive noise screen above content. */
 body::before {
 	position: fixed;
 	inset: 0;
 	z-index: var(--z-cursor);
 	pointer-events: none;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+	background-image: var(--texture-grain);
 	content: '';
-	opacity: 0.05;
+	opacity: var(--grain-opacity);
 	mix-blend-mode: overlay;
 }
 
 ::selection {
-	background: var(--accent);
-	color: var(--raw-cream-bright);
+	background: var(--selection-bg);
+	color: var(--selection-fg);
 }
 
 h1,
@@ -61,9 +84,9 @@ h4,
 h5,
 h6 {
 	font-family: var(--font-display);
-	font-weight: 700;
-	line-height: 0.98;
-	letter-spacing: -0.02em;
+	font-weight: var(--weight-bold);
+	line-height: var(--lh-display);
+	letter-spacing: var(--tracking-display);
 	text-wrap: balance;
 }
 
@@ -84,6 +107,15 @@ select {
 	color: inherit;
 }
 
+button {
+	cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+	cursor: not-allowed;
+}
+
 img,
 picture,
 svg {
@@ -97,18 +129,34 @@ ol {
 	list-style: none;
 }
 
-:focus-visible {
-	outline: 2px solid var(--gold);
-	outline-offset: 3px;
+code,
+kbd,
+samp,
+pre {
+	font-family: var(--font-mono);
+	font-size: 0.9em;
 }
 
-/* Layout utilities ---------------------------------------------------------- */
+[hidden] {
+	display: none !important;
+}
+
+:focus-visible {
+	outline: var(--focus-width) solid var(--focus-color);
+	outline-offset: var(--focus-offset);
+}
+
+/* Layout utilities --------------------------------------------------------- */
 
 .container {
 	width: 100%;
 	max-width: var(--container);
 	margin-inline: auto;
 	padding-inline: var(--gutter);
+}
+
+.container--wide {
+	max-width: var(--container-wide);
 }
 
 .container--narrow {
@@ -121,6 +169,20 @@ ol {
 
 .section--tight {
 	padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+/* Breaks a block out of the centred container to the full viewport width. */
+.full-bleed {
+	width: 100vw;
+	margin-inline: calc(50% - 50vw);
+}
+
+.measure {
+	max-width: var(--measure);
+}
+
+.measure--narrow {
+	max-width: var(--measure-narrow);
 }
 
 .sr-only {
@@ -145,7 +207,7 @@ ol {
 	color: var(--bg);
 	font-family: var(--font-mono);
 	font-size: var(--fs-mono);
-	letter-spacing: 0.08em;
+	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
 	transform: translateY(-200%);
 	transition: transform var(--dur) var(--ease-out);
@@ -155,6 +217,7 @@ ol {
 	transform: translateY(0);
 }
 
+/* Reduced motion: stop all non-essential animation and transition. */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -163,5 +226,14 @@ ol {
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
 		scroll-behavior: auto !important;
+	}
+}
+
+/* No script: reveal/observer affordances must never hide content. */
+@media (scripting: none) {
+	[data-reveal] {
+		opacity: 1 !important;
+		transform: none !important;
+		clip-path: none !important;
 	}
 }

@@ -1,4 +1,9 @@
-/* Shared component primitives — buttons, labels, chips, stickers, panels. */
+/* Shared component primitives — the vocabulary sections compose with.
+   Part 1: controls, labels and collage chips.
+   Part 2: surfaces, type treatments, photography, marquee, collage utilities.
+   All colour/type/motion values come from tokens.css; no raw values here.
+   Surface scopes (`.surface-paper`, `.surface-felt`) flip semantic tokens so
+   the same primitives work on ink and on cream paper. */
 
 /* Buttons ------------------------------------------------------------------ */
 
@@ -13,10 +18,11 @@
 	border: 1px solid transparent;
 	border-radius: var(--radius);
 	font-family: var(--font-mono);
-	font-size: 0.78rem;
+	font-size: var(--fs-button);
 	font-weight: 600;
 	line-height: 1;
-	letter-spacing: 0.12em;
+	letter-spacing: var(--tracking-button);
+	text-align: center;
 	text-transform: uppercase;
 	white-space: nowrap;
 	transition:
@@ -40,27 +46,35 @@
 	transform: translateY(1px);
 }
 
+.btn:disabled,
+.btn[aria-disabled='true'] {
+	opacity: 0.5;
+}
+
 .btn--primary {
 	background: var(--accent);
 	border-color: var(--accent);
-	color: var(--raw-cream-bright);
+	color: var(--accent-contrast);
 }
 
+/* Hover flips to ink-on-bright-red: 5.6:1, where cream on bright red is 3.3:1. */
 .btn--primary:hover {
 	background: var(--accent-bright);
 	border-color: var(--accent-bright);
+	color: var(--accent-ink);
 	box-shadow: var(--glow-red);
 }
 
 .btn--gold {
 	background: var(--gold);
 	border-color: var(--gold);
-	color: var(--raw-ink-950);
+	color: var(--gold-contrast);
 }
 
 .btn--gold:hover {
-	background: var(--gold-text);
-	border-color: var(--gold-text);
+	background: var(--gold-bright);
+	border-color: var(--gold-bright);
+	color: var(--gold-contrast);
 	box-shadow: var(--glow-gold);
 }
 
@@ -75,10 +89,30 @@
 	color: var(--bg);
 }
 
+/* Paper button for dark panels placed on the cream surface. */
+.btn--paper {
+	background: var(--paper);
+	border-color: var(--paper);
+	color: var(--paper-fg);
+}
+
+.btn--paper:hover {
+	background: var(--raw-cream-bright);
+	border-color: var(--raw-cream-bright);
+	color: var(--paper-fg);
+	box-shadow: var(--shadow-lift);
+}
+
 .btn--small {
 	min-height: 2.6rem;
 	padding: 0.6rem 1rem;
-	font-size: 0.72rem;
+	font-size: var(--fs-button-sm);
+}
+
+.btn--large {
+	min-height: 3.9rem;
+	padding: 1rem 1.9rem;
+	font-size: var(--fs-button-lg);
 }
 
 /* Text link with a drawn underline. */
@@ -89,8 +123,8 @@
 	gap: 0.45rem;
 	padding-bottom: 0.2rem;
 	font-family: var(--font-mono);
-	font-size: 0.75rem;
-	letter-spacing: 0.12em;
+	font-size: var(--fs-mono);
+	letter-spacing: var(--tracking-label);
 	text-transform: uppercase;
 }
 
@@ -113,6 +147,21 @@
 	transform-origin: left;
 }
 
+/* Inline text link that stays legible in red on ink. */
+.link-accent {
+	color: var(--accent-text);
+	text-decoration: underline;
+	text-decoration-color: var(--line-red);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.22em;
+	transition: color var(--dur) var(--ease-out);
+}
+
+.link-accent:hover {
+	color: var(--fg-strong);
+	text-decoration-color: currentColor;
+}
+
 /* Labelling ---------------------------------------------------------------- */
 
 .kicker {
@@ -122,7 +171,7 @@
 	font-family: var(--font-mono);
 	font-size: var(--fs-mono);
 	font-weight: 600;
-	letter-spacing: 0.16em;
+	letter-spacing: var(--tracking-label);
 	text-transform: uppercase;
 	color: var(--gold-text);
 }
@@ -138,18 +187,27 @@
 	display: none;
 }
 
+.kicker--red {
+	color: var(--accent-text);
+}
+
 .mono {
 	font-family: var(--font-mono);
 	font-size: var(--fs-mono);
-	letter-spacing: 0.1em;
+	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
 }
 
 .hand {
 	font-family: var(--font-hand);
-	font-size: clamp(1.2rem, 2vw, 1.6rem);
+	font-size: var(--fs-hand);
 	line-height: 1.15;
 	color: var(--fg-dim);
+}
+
+.hand--lg {
+	font-size: var(--fs-hand-lg);
+	line-height: 1.05;
 }
 
 .muted {
@@ -164,10 +222,26 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius-pill);
 	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	letter-spacing: 0.08em;
+	font-size: var(--fs-tag);
+	letter-spacing: var(--tracking-tag);
 	text-transform: uppercase;
 	color: var(--fg-dim);
+}
+
+.tag--gold {
+	border-color: var(--line-gold);
+	color: var(--gold-text);
+}
+
+.tag--red {
+	border-color: var(--line-red);
+	color: var(--accent-text);
+}
+
+.tag--solid {
+	background: var(--fg);
+	border-color: var(--fg);
+	color: var(--bg);
 }
 
 /* A sticker chip — flat paper label used for collage annotations. */
@@ -177,20 +251,197 @@
 	gap: 0.4rem;
 	padding: 0.45rem 0.8rem;
 	background: var(--gold);
-	color: var(--raw-ink-950);
+	color: var(--gold-contrast);
 	font-family: var(--font-mono);
-	font-size: 0.7rem;
+	font-size: var(--fs-tag);
 	font-weight: 700;
-	letter-spacing: 0.08em;
+	letter-spacing: var(--tracking-tag);
 	text-transform: uppercase;
 	transform: rotate(-2deg);
-	box-shadow: 0 8px 20px -14px rgb(0 0 0 / 90%);
+	box-shadow: var(--shadow-sticker);
 }
 
 .sticker--red {
 	background: var(--accent);
-	color: var(--raw-cream-bright);
+	color: var(--accent-contrast);
 	transform: rotate(1.5deg);
+}
+
+.sticker--cream {
+	background: var(--raw-cream);
+	color: var(--raw-ink-950);
+}
+
+.sticker--ink {
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+	border: 1px solid var(--line-strong);
+}
+
+.sticker--flat {
+	transform: none;
+}
+
+.sticker--tilt-left {
+	transform: rotate(var(--tilt-left));
+}
+
+.sticker--tilt-right {
+	transform: rotate(var(--tilt-right));
+}
+
+/* Torn paper tape — a strip of label stock stuck across the collage. */
+.tape {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.4rem 0.95rem;
+	background: var(--raw-cream);
+	color: var(--raw-ink-950);
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	text-transform: uppercase;
+	clip-path: polygon(1.5% 0, 100% 2%, 98.5% 100%, 0 97%);
+	transform: rotate(var(--tape-rotate, var(--tilt-left)));
+	box-shadow: var(--shadow-sticker);
+}
+
+.tape--gold {
+	background: var(--gold);
+}
+
+.tape--red {
+	background: var(--accent);
+	color: var(--accent-contrast);
+}
+
+.tape--ink {
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+}
+
+.tape--tilt-right {
+	--tape-rotate: var(--tilt-right);
+}
+
+.tape--tilt-none {
+	--tape-rotate: 0deg;
+}
+
+/* Handwritten annotation with an optional drawn arrow (brand/Note.tsx). */
+.note {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.55rem;
+	font-family: var(--font-hand);
+	font-size: var(--fs-note);
+	font-weight: 500;
+	line-height: 1.05;
+	color: var(--gold-text);
+}
+
+.note--red {
+	color: var(--accent-text);
+}
+
+.note--cream {
+	color: var(--fg);
+}
+
+.note--muted {
+	color: var(--fg-dim);
+}
+
+.note--rotate-left {
+	transform: rotate(var(--tilt-left));
+}
+
+.note--rotate-right {
+	transform: rotate(var(--tilt-right));
+}
+
+.note__arrow {
+	flex: none;
+	opacity: 0.85;
+}
+
+.note__arrow--flip {
+	transform: scaleX(-1);
+}
+
+/* Wordmark (brand/MellWordmark.tsx) ---------------------------------------- */
+
+.wordmark {
+	display: inline-block;
+	font-family: var(--font-display);
+	font-size: var(--fs-h1);
+	font-weight: var(--weight-black);
+	line-height: 0.78;
+	letter-spacing: var(--tracking-tighter);
+	text-transform: uppercase;
+}
+
+.wordmark--brand {
+	font-size: var(--fs-wordmark-brand);
+	letter-spacing: var(--tracking-display);
+	line-height: 1;
+}
+
+.wordmark--display {
+	font-size: var(--fs-h1);
+}
+
+.wordmark--hero {
+	font-size: var(--fs-wordmark);
+	line-height: 0.8;
+}
+
+.wordmark--outline {
+	color: transparent;
+	-webkit-text-stroke: var(--text-stroke-width) var(--fg);
+	text-stroke: var(--text-stroke-width) var(--fg);
+}
+
+.wordmark--gradient {
+	background: var(--grad-display);
+	background-clip: text;
+	-webkit-background-clip: text;
+	color: transparent;
+}
+
+/* Surfaces ---------------------------------------------------------------- */
+
+.surface-raised,
+.section--raised {
+	background: var(--bg-raised);
+}
+
+.surface-deep,
+.section--deep {
+	background: var(--bg-deep);
+}
+
+/* Felt is a single-hue red wash over near-black, never a flat saturated fill. */
+.surface-felt,
+.section--felt {
+	background-color: var(--bg-felt);
+	background-image: var(--grad-felt);
+}
+
+/* Paper paints after the ink surfaces: it is the strongest surface intent, so
+   `.section section--raised surface-paper` resolves to cream, not ink. */
+.surface-paper,
+.section--paper {
+	background: var(--raw-cream);
+	color: var(--paper-fg);
+}
+
+.surface-paper::selection,
+.section--paper ::selection {
+	background: var(--raw-ink-950);
+	color: var(--raw-cream-bright);
 }
 
 /* Panels ------------------------------------------------------------------- */
@@ -203,7 +454,16 @@
 .panel--paper {
 	background: var(--raw-cream);
 	border-color: transparent;
-	color: var(--raw-ink-950);
+	color: var(--paper-fg);
+}
+
+.panel--felt {
+	background: var(--bg-felt);
+	border-color: var(--line-felt);
+}
+
+.panel--outline {
+	background: transparent;
 }
 
 .rule {
@@ -212,47 +472,248 @@
 	border: 0;
 }
 
-/* Section headings --------------------------------------------------------- */
+.rule--red {
+	background: var(--line-red);
+}
+
+.rule--gold {
+	background: var(--line-gold);
+}
+
+.rule--dashed {
+	height: 0;
+	background: none;
+	border-top: 1px dashed var(--line-strong);
+}
+
+/* Type treatments ---------------------------------------------------------- */
 
 .display-title {
 	font-family: var(--font-display);
 	font-size: var(--fs-h2);
-	font-weight: 700;
-	letter-spacing: -0.025em;
-	line-height: 0.98;
+	font-weight: var(--weight-bold);
+	letter-spacing: var(--tracking-display);
+	line-height: var(--lh-display);
 	text-transform: uppercase;
 }
 
+.display-title--xl {
+	font-size: var(--fs-display);
+}
+
+.display-title--lg {
+	font-size: var(--fs-h1);
+}
+
+.display-title--sm {
+	font-size: var(--fs-h3);
+	letter-spacing: var(--tracking-tight);
+	line-height: var(--lh-tight);
+}
+
+.display-title--tight {
+	letter-spacing: var(--tracking-tighter);
+}
+
+/* Outlined display type mirrors the KIKS outline-lettering, in our own font. */
+.display-title--outline,
+.outline-text {
+	color: transparent;
+	-webkit-text-stroke: var(--text-stroke-width) var(--fg);
+	text-stroke: var(--text-stroke-width) var(--fg);
+}
+
+.display-title--gradient,
+.gradient-text {
+	background: var(--grad-display);
+	background-clip: text;
+	-webkit-background-clip: text;
+	color: transparent;
+}
+
 .lead {
-	max-width: 58ch;
+	max-width: var(--measure);
 	font-size: var(--fs-lead);
-	line-height: 1.55;
+	line-height: var(--lh-lead);
 	color: var(--fg-dim);
 }
 
-/* Marquee — a running strip of words. */
+.lead--narrow {
+	max-width: var(--measure-narrow);
+}
+
+.quote {
+	font-family: var(--font-display);
+	font-size: var(--fs-quote);
+	font-weight: var(--weight-medium);
+	line-height: var(--lh-tight);
+	letter-spacing: var(--tracking-display);
+	text-wrap: balance;
+}
+
+.quote--hand {
+	font-family: var(--font-hand);
+	font-size: var(--fs-quote-hand);
+	font-weight: 500;
+	line-height: 1.02;
+	letter-spacing: 0;
+}
+
+/* Oversized editorial index (01–04). */
+.numeral {
+	font-family: var(--font-display);
+	font-size: var(--fs-numeral);
+	font-weight: var(--weight-black);
+	line-height: 0.82;
+	letter-spacing: var(--tracking-tighter);
+}
+
+.numeral--outline {
+	color: transparent;
+	-webkit-text-stroke: 1px var(--line-strong);
+	text-stroke: 1px var(--line-strong);
+}
+
+.numeral--red {
+	color: var(--accent);
+}
+
+.numeral--gold {
+	color: var(--gold);
+}
+
+/* Photography --------------------------------------------------------------
+   Photo framing and tone treatments live here so both `Photo` and section
+   modules use one vocabulary. Real venue photos are warm-mono at most; the
+   duotone pulls them towards billiard red + cream. */
+
+.photo-frame {
+	position: relative;
+	margin: 0;
+	border: 1px solid var(--line-strong);
+	background: var(--bg-soft);
+	box-shadow: var(--shadow-photo);
+}
+
+.photo-frame--red {
+	box-shadow: var(--shadow-photo), var(--shadow-offset-red);
+}
+
+.photo-frame--gold {
+	box-shadow: var(--shadow-photo), var(--shadow-offset-gold);
+}
+
+.photo-frame--cream {
+	box-shadow: var(--shadow-photo), var(--shadow-offset-cream);
+}
+
+.photo-figure {
+	margin: 0;
+}
+
+.photo-frame__media {
+	display: block;
+	overflow: hidden;
+}
+
+.photo-frame img {
+	display: block;
+	width: 100%;
+	height: auto;
+	object-fit: cover;
+}
+
+.photo-frame__caption {
+	display: block;
+	padding: var(--space-2xs) var(--space-xs) var(--space-xs);
+	font-family: var(--font-hand);
+	font-size: var(--fs-photo-caption);
+	line-height: 1.15;
+	color: var(--fg-dim);
+}
+
+.photo-mono {
+	filter: grayscale(1) contrast(1.06) brightness(0.92);
+}
+
+.photo-warm {
+	filter: sepia(0.18) saturate(0.85) contrast(1.05);
+}
+
+.photo-duotone {
+	filter: grayscale(1) sepia(0.55) hue-rotate(-22deg) saturate(2.6) contrast(1.06) brightness(0.9);
+}
+
+/* Collage overlays --------------------------------------------------------- */
+
+.grain,
+.halftone {
+	position: relative;
+}
+
+.grain::after,
+.halftone::after {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	content: '';
+}
+
+.grain::after {
+	background-image: var(--texture-grain);
+	opacity: var(--grain-opacity);
+	mix-blend-mode: overlay;
+}
+
+.halftone::after {
+	background-image: var(--texture-halftone);
+	background-size: 6px 6px;
+	opacity: var(--halftone-opacity);
+}
+
+/* Small "open now" signal dot. */
+.live-dot {
+	display: inline-block;
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: var(--accent-bright);
+	box-shadow: var(--glow-red);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.live-dot {
+		animation: live-pulse 3.2s var(--ease-in-out) infinite;
+	}
+}
+
+/* Marquee ------------------------------------------------------------------ */
+
 .marquee {
 	display: flex;
 	overflow: hidden;
 	border-block: 1px solid var(--line);
 }
 
+/* The track holds two identical halves and scrolls -50%, so spacing lives on
+   the items (not the track gap) to keep the loop seam invisible. */
 .marquee__track {
 	display: flex;
 	flex: none;
-	gap: 2.5rem;
 	padding: 0.9rem 0;
-	animation: marquee-scroll 34s linear infinite;
+	animation: marquee-scroll var(--dur-marquee) linear infinite;
+	will-change: transform;
 }
 
 .marquee__item {
 	display: inline-flex;
 	align-items: center;
 	gap: 2.5rem;
+	margin-right: 2.5rem;
 	font-family: var(--font-display);
-	font-size: clamp(0.95rem, 1.6vw, 1.35rem);
-	font-weight: 500;
-	letter-spacing: 0.08em;
+	font-size: var(--fs-marquee);
+	font-weight: var(--weight-medium);
+	letter-spacing: var(--tracking-marquee);
 	text-transform: uppercase;
 	white-space: nowrap;
 }
@@ -265,14 +726,164 @@
 	content: '';
 }
 
+.marquee[data-speed='slow'] .marquee__track {
+	animation-duration: calc(var(--dur-marquee) * 1.8);
+}
+
+.marquee[data-speed='fast'] .marquee__track {
+	animation-duration: calc(var(--dur-marquee) * 0.62);
+}
+
+.marquee[data-reverse='true'] .marquee__track {
+	animation-direction: reverse;
+}
+
+.marquee:hover .marquee__track,
+.marquee:focus-within .marquee__track {
+	animation-play-state: paused;
+}
+
+.marquee--paper {
+	background: var(--raw-cream);
+	border-color: var(--paper-line);
+	color: var(--raw-ink-950);
+}
+
+.marquee--paper .marquee__item::after {
+	background: var(--raw-ink-950);
+}
+
+.marquee--red {
+	background: var(--accent);
+	border-color: var(--accent-deep);
+	color: var(--accent-contrast);
+}
+
+.marquee--red .marquee__item::after {
+	background: currentColor;
+}
+
+.marquee--big .marquee__track {
+	padding: 1.3rem 0;
+}
+
+.marquee--big .marquee__item {
+	font-size: var(--fs-h3);
+	letter-spacing: var(--tracking-display);
+}
+
+/* Collage utilities -------------------------------------------------------- */
+
+.tilt-left {
+	transform: rotate(var(--tilt-left));
+}
+
+.tilt-right {
+	transform: rotate(var(--tilt-right));
+}
+
+.tilt-left-lg {
+	transform: rotate(var(--tilt-left-lg));
+}
+
+.tilt-right-lg {
+	transform: rotate(var(--tilt-right-lg));
+}
+
+/* Float with individual transform properties so it composes with a tilt. */
+@media (prefers-reduced-motion: no-preference) {
+	.float,
+	.float--slow,
+	.float--reverse {
+		animation: float-drift var(--dur-float) var(--ease-in-out) infinite;
+		animation-delay: var(--float-delay, 0s);
+	}
+
+	.float--slow {
+		animation-duration: calc(var(--dur-float) * 1.6);
+	}
+
+	.float--reverse {
+		animation-direction: reverse;
+	}
+}
+
+/* Scroll-reveal contract shared with the `Reveal` client component.
+   Server markup is hidden; observers flip `data-revealed`. Reduced motion and
+   no-script environments force everything visible (base.css). */
+[data-reveal] {
+	opacity: 0;
+	transform: translateY(var(--reveal-shift));
+	transition:
+		opacity var(--dur-slow) var(--ease-out),
+		transform var(--dur-slow) var(--ease-out);
+	transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal='fade'] {
+	transform: none;
+}
+
+[data-reveal='rise'] {
+	transform: translateY(calc(var(--reveal-shift) * 2)) scale(0.985);
+}
+
+[data-reveal='clip'] {
+	opacity: 1;
+	clip-path: inset(0 0 100% 0);
+	transform: none;
+	transition: clip-path var(--dur-slow) var(--ease-out);
+	transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal][data-revealed='true'] {
+	opacity: 1;
+	transform: none;
+}
+
+/* Only the clip variant touches clip-path — for every other variant the
+   wrapper must not clip overflowing collage pieces (numerals, tape, shadows). */
+[data-reveal='clip'][data-revealed='true'] {
+	clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-reveal] {
+		opacity: 1;
+		clip-path: none;
+		transform: none;
+		transition: none;
+	}
+}
+
+/* Keyframes ---------------------------------------------------------------- */
+
 @keyframes marquee-scroll {
 	to {
 		transform: translateX(-50%);
 	}
 }
 
+@keyframes float-drift {
+	50% {
+		translate: 0 -0.4rem;
+		rotate: 0.6deg;
+	}
+}
+
+@keyframes live-pulse {
+	50% {
+		opacity: 0.35;
+		box-shadow: none;
+	}
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.marquee__track {
+		animation: none;
+	}
+
+	.live-dot {
 		animation: none;
 	}
 }

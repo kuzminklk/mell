@@ -1,0 +1,94 @@
+.heading {
+	display: grid;
+	gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+.main {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(0.9rem, 1.8vw, 1.4rem);
+	min-width: 0;
+}
+
+.meta {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.index {
+	font-family: var(--font-mono);
+	font-size: var(--fs-mono);
+	font-weight: 700;
+	letter-spacing: var(--tracking-label);
+	color: var(--accent-text);
+}
+
+.title {
+	max-width: 20ch;
+	font-size: var(--fs-h2);
+	line-height: var(--lh-display);
+	text-wrap: balance;
+}
+
+.aside {
+	display: flex;
+	flex-direction: column;
+	gap: 1.1rem;
+	align-items: flex-start;
+}
+
+.lead {
+	max-width: var(--measure-narrow);
+}
+
+/* A lead pushed to the right of an oversized title. */
+.split {
+	grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.78fr);
+	align-items: end;
+	gap: clamp(1.5rem, 4vw, 4.5rem);
+}
+
+.split .title {
+	max-width: 16ch;
+}
+
+.split .aside {
+	padding-bottom: 0.4rem;
+}
+
+.center {
+	justify-items: center;
+	text-align: center;
+}
+
+.center .main {
+	align-items: center;
+}
+
+.center .meta {
+	justify-content: center;
+}
+
+.center .title {
+	max-width: 22ch;
+}
+
+.center .aside {
+	align-items: center;
+}
+
+.center .lead {
+	margin-inline: auto;
+}
+
+@media (max-width: 900px) {
+	.split {
+		grid-template-columns: 1fr;
+		align-items: start;
+	}
+
+	.split .title {
+		max-width: 20ch;
+	}
+}
