@@ -1,4 +1,5 @@
 import type {MetadataRoute} from 'next';
+import {site} from '@/lib/site';
 
 export default function manifest(): MetadataRoute.Manifest {
 	return {
@@ -8,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
 			'Lounge bar in Volkovysk: Russian and American billiards, PlayStation 5, table football, hookah, kitchen and bar.',
 		start_url: '/ru',
 		display: 'standalone',
-		background_color: '#0a090b',
-		theme_color: '#0a090b',
+		background_color: site.themeColor,
+		theme_color: site.themeColor,
 		lang: 'ru',
 		icons: [
 			{src: '/icon.png', sizes: '512x512', type: 'image/png'},

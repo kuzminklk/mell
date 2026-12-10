@@ -5,6 +5,8 @@ const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERC
 export const site = {
 	name: 'Mell',
 	fullName: 'Cafe Mell · Lounge Bar',
+	/** Browser theme colour for meta tags and the web manifest (matches --bg). */
+	themeColor: '#0a090b',
 	url:
 		process.env.NEXT_PUBLIC_SITE_URL ??
 		(vercelHost ? `https://${vercelHost}` : 'https://mell-lounge.vercel.app'),
