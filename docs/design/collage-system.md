@@ -60,6 +60,13 @@ Every band modifier re-maps the semantic tokens (text, muted, lines, accent-text
 gold-text, focus, table rules), so `.label`, `.lead`, `.poster-table`, `.btn`,
 `Panel` etc. invert automatically. Do not colour-flip individual components.
 
+**Nested blocks are scopes too.** `.paper-block`, `.ink-block` and
+`.panel--paper` re-map the same tokens as their parent band, so a paper strip
+inside an ink band renders ink labels/annotations (8.38:1 / 8.17:1) rather than
+cream-on-cream. `.band--red` additionally maps the raw cream tokens to
+cream-bright (4.73:1) and forces small print/annotations to full opacity, because
+the base cream pair is 4.23:1 and dimming drops it to 4.06:1.
+
 ## Tokens
 
 Read `src/styles/tokens.css` for the full list. v2 additions most used:

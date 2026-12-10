@@ -1563,6 +1563,29 @@ a.cta-bar--red:focus-visible {
 	color: var(--accent-text);
 }
 
+/* Red print bands: never dim text below AA. Section modules may set reduced
+   opacity on credit lines; the system keeps small print at full strength
+   because the red band only reaches 4.73:1 with the bright cream at 100%. */
+.band--red
+	:is(
+		.smallprint,
+		.poster-smallprint,
+		.label,
+		.mono,
+		.annotation,
+		.poster-lead,
+		.poster-body,
+		.fact
+	) {
+	opacity: 1;
+}
+
+/* Red chips carry bright cream (4.73:1 on billiard red, never base cream). */
+.sticker--red,
+.tape--red {
+	color: var(--raw-cream-bright);
+}
+
 /* Paper photo frames ------------------------------------------------------- */
 
 .paper-frame {

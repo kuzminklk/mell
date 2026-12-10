@@ -205,7 +205,7 @@ export default function GalleryGrid({photos, labels, counter, note}: GalleryGrid
 						if (event.target === event.currentTarget) close();
 					}}
 				>
-					<div className={styles.dialog}>
+					<div className={`${styles.dialog} surface-paper`}>
 						<button
 							ref={closeRef}
 							type="button"

@@ -84,9 +84,7 @@ export default async function Manifesto() {
 
 					<div className={`paper-block ${styles.callout}`}>
 						<PrintStar size={14} className={styles.calloutStar} />
-						<p className={`label ${styles.calloutLabel}`}>
-							{shared('annotations.0')}
-						</p>
+						<p className={`label ${styles.calloutLabel}`}>{shared('annotations.0')}</p>
 						<a href={site.phoneHref} className={`fact ${styles.calloutPhone}`}>
 							{site.phone}
 						</a>

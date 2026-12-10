@@ -4,7 +4,7 @@
 	position: relative;
 	z-index: var(--z-header);
 	background: var(--paper-sheet);
-	border-bottom: 1px solid var(--raw-ink-950);
+	border-bottom: 1px solid var(--fg);
 }
 
 .masthead {
@@ -112,8 +112,8 @@
 }
 
 .locale[data-active='true'] {
-	background: var(--raw-ink-950);
-	color: var(--raw-cream);
+	background: var(--fg);
+	color: var(--paper-sheet);
 }
 
 .phone {
@@ -140,9 +140,9 @@
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.35rem 0.55rem;
-	border: 1px solid var(--raw-ink-950);
-	background: var(--raw-paper);
-	color: var(--raw-ink-950);
+	border: 1px solid var(--fg);
+	background: var(--bg-raised);
+	color: var(--fg);
 	cursor: pointer;
 }
 
@@ -183,14 +183,14 @@
 	align-items: center;
 	gap: 0.6rem;
 	padding-inline: var(--band-gutter);
-	color: var(--raw-ink-950);
+	color: var(--fg);
 }
 
 .mastheadRule::before,
 .mastheadRule::after {
 	flex: 1;
 	height: 1px;
-	background: var(--raw-ink-950);
+	background: var(--fg);
 	content: '';
 }
 
@@ -236,22 +236,22 @@
 	align-items: center;
 	justify-content: space-between;
 	padding-bottom: var(--space-sm);
-	border-bottom: 1px solid var(--raw-ink-950);
+	border-bottom: 1px solid var(--fg);
 }
 
 .panelBrand {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.5rem;
-	color: var(--raw-ink-950);
+	color: var(--fg);
 }
 
 .panelClose {
 	width: 2.5rem;
 	height: 2.5rem;
-	border: 1px solid var(--raw-ink-950);
+	border: 1px solid var(--fg);
 	background: transparent;
-	color: var(--raw-ink-950);
+	color: var(--fg);
 	font-family: var(--font-poster);
 	font-size: 1.6rem;
 	line-height: 1;
@@ -265,7 +265,7 @@
 .mobileNav {
 	display: flex;
 	flex-direction: column;
-	border-top: 1px solid var(--raw-ink-950);
+	border-top: 1px solid var(--fg);
 }
 
 .mobileLink {
@@ -324,17 +324,17 @@
 
 .panelLocale {
 	padding: 0.35rem 0.6rem;
-	border: 1px solid var(--raw-ink-950);
+	border: 1px solid var(--fg);
 	font-family: var(--font-mono);
 	font-size: 0.66rem;
 	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
-	color: var(--raw-ink-950);
+	color: var(--fg);
 }
 
 .panelLocale[data-active='true'] {
-	background: var(--raw-ink-950);
-	color: var(--raw-cream);
+	background: var(--fg);
+	color: var(--paper-sheet);
 }
 
 /* Breakpoints -------------------------------------------------------------- */

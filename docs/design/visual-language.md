@@ -107,6 +107,15 @@ Rules that follow:
 Composition rules:
 
 - Start on paper (the sheet), alternate paper/ink, place 0–2 red bands per page.
+- **Nested print blocks are scopes.** `.paper-block`, `.ink-block` and
+  `.panel--paper` re-map the same semantic tokens as their parent band
+  (`.band--paper` / `.band--ink`), so a `.label`/`.annotation` inside a cream
+  strip on an ink band inverts to ink type (8.38:1 / 8.17:1) instead of keeping
+  the ink band's cream tokens (1.58:1 / 2.43:1).
+- **Red bands are a one-way scope.** They set cream-bright type (4.73:1) and
+  re-map the raw cream tokens used by some section modules to cream-bright;
+  small print inside a red band is forced to full opacity (a 90%-dimmed credit
+  line drops to 4.06:1). Never place gold/red small text on red.
 - Bands are hard-edged and full-width; never round, never inset with a gradient.
 - Elements cross band boundaries: photo frames, stickers, numerals and labels are
   pulled up/down by `--band-pad` fractions (`.pull-up`, `.pull-up-lg`).

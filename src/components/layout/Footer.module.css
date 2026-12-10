@@ -2,13 +2,13 @@
 
 .footer {
 	position: relative;
-	background: var(--raw-ink-950);
-	color: var(--raw-cream);
+	background: var(--ink);
+	color: var(--fg);
 	overflow: clip;
 }
 
 .ticker {
-	border-bottom: 1px solid var(--raw-ink-950);
+	border-bottom: 1px solid var(--ink);
 }
 
 /* Closing line ------------------------------------------------------------- */
@@ -26,13 +26,13 @@
 	line-height: 0.96;
 	letter-spacing: 0;
 	word-spacing: 0.01em;
-	color: var(--raw-cream);
+	color: var(--fg);
 }
 
 .closing {
 	align-self: flex-end;
 	max-width: 26ch;
-	color: var(--raw-cream-dim);
+	color: var(--fg-dim);
 	text-align: right;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .columnTitle {
-	color: var(--raw-cream-dim);
+	color: var(--fg-dim);
 }
 
 .column ul {
@@ -65,7 +65,7 @@
 }
 
 .column a {
-	color: var(--raw-cream);
+	color: var(--fg);
 	transition: color var(--dur-fast) var(--ease-out);
 }
 
@@ -79,17 +79,17 @@
 }
 
 .muted {
-	color: var(--raw-cream-dim);
+	color: var(--fg-dim);
 }
 
 .column .cta {
 	margin-top: 0.35rem;
-	color: var(--raw-ink-950);
+	color: var(--ink);
 }
 
 .column .cta:hover,
 .column .cta:focus-visible {
-	color: var(--raw-cream);
+	color: var(--fg);
 }
 
 .locales {
@@ -100,18 +100,18 @@
 
 .locales a {
 	padding: 0.2rem 0.4rem;
-	border: 1px solid var(--raw-cream-dim);
+	border: 1px solid var(--fg-dim);
 	font-family: var(--font-mono);
 	font-size: 0.6rem;
 	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
-	color: var(--raw-cream-dim);
+	color: var(--fg-dim);
 }
 
 .locales a[data-active='true'] {
-	background: var(--raw-cream);
-	border-color: var(--raw-cream);
-	color: var(--raw-ink-950);
+	background: var(--fg);
+	border-color: var(--fg);
+	color: var(--ink);
 }
 
 /* Credits ------------------------------------------------------------------ */
@@ -127,11 +127,11 @@
 	font-size: var(--fs-tiny);
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: var(--raw-cream-dim);
+	color: var(--fg-dim);
 }
 
 .credits a {
-	color: var(--raw-cream);
+	color: var(--fg);
 }
 
 .credits a:hover,
@@ -143,7 +143,7 @@
 
 .crop {
 	margin-top: var(--space-sm);
-	color: var(--raw-cream);
+	color: var(--fg);
 }
 
 .blob {

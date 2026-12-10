@@ -67,7 +67,7 @@
 	bottom: -1.5rem;
 	left: 18%;
 	z-index: 4;
-	color: var(--raw-cream);
+	color: var(--fg);
 	transform: rotate(6deg);
 }
 
@@ -159,7 +159,7 @@
 }
 
 .calloutLabel {
-	color: var(--fg-dim);
+	color: var(--paper-fg-dim);
 	font-size: 0.56rem;
 }
 
@@ -173,7 +173,7 @@
 }
 
 .calloutNote {
-	color: var(--accent-text);
+	color: var(--paper-accent-text);
 	font-size: clamp(1rem, 1.4vw, 1.2rem);
 }
 
@@ -193,13 +193,13 @@
 
 .stripHead {
 	display: block;
-	color: var(--fg-dim);
+	color: var(--paper-fg-dim);
 	font-size: 0.56rem;
 }
 
 .note {
 	margin-block: 0.5rem 0.35rem;
-	color: var(--accent-text);
+	color: var(--paper-accent-text);
 }
 
 .strip p:last-child {

@@ -113,6 +113,9 @@
 }
 
 .dialog {
+	/* `surface-paper` is added in the component: the dialog opens from an ink
+	   band, so the shared .label/.annotation primitives need the paper token
+	   scope to stay ink-on-paper (cream-on-cream was ~1.04:1). */
 	position: relative;
 	display: flex;
 	flex-direction: column;

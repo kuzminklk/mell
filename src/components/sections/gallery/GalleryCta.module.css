@@ -31,11 +31,6 @@
 	font-size: clamp(1.4rem, 2.6vw, 2.2rem);
 }
 
-.credit,
-.city {
-	opacity: 0.9;
-}
-
 .note {
 	display: flex;
 	align-items: center;

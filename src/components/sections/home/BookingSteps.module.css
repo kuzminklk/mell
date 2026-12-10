@@ -39,13 +39,13 @@
 }
 
 .label {
-	color: var(--raw-cream);
+	color: var(--fg-strong);
 }
 
 .title {
 	max-width: 15ch;
 	font-size: clamp(2.6rem, 7.4vw, 7.4rem);
-	color: var(--raw-cream);
+	color: var(--fg-strong);
 }
 
 /* Step chain --------------------------------------------------------------- */
@@ -83,13 +83,13 @@
 
 .stepTitle {
 	font-size: clamp(1.05rem, 1.8vw, 1.45rem);
-	color: var(--raw-cream-bright);
+	color: var(--fg-strong);
 }
 
 .stepText {
 	font-size: var(--fs-smallprint);
 	line-height: 1.4;
-	color: var(--raw-cream);
+	color: var(--fg-strong);
 }
 
 .arrow {
@@ -97,7 +97,7 @@
 	top: 50%;
 	right: -2.2rem;
 	z-index: 2;
-	color: var(--raw-cream);
+	color: var(--fg-strong);
 	transform: translateY(-50%) rotate(-8deg);
 }
 
@@ -117,11 +117,11 @@
 }
 
 .note {
-	color: var(--raw-cream-bright);
+	color: var(--fg-strong);
 }
 
 .extra {
-	color: var(--raw-cream);
+	color: var(--fg-strong);
 }
 
 .inner :global(.cta-bar) {
@@ -131,7 +131,7 @@
 
 .ctaNote {
 	margin-top: 0.5rem;
-	color: var(--raw-cream);
+	color: var(--fg-strong);
 }
 
 /* Responsive --------------------------------------------------------------- */

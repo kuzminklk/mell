@@ -213,6 +213,7 @@ pre {
 	transition: transform var(--dur) var(--ease-out);
 }
 
+.skip-link:focus,
 .skip-link:focus-visible {
 	transform: translateY(0);
 }

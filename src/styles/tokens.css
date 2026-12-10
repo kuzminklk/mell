@@ -369,7 +369,9 @@
 .sheet,
 .band--paper,
 .surface-paper,
-.section--paper {
+.section--paper,
+.paper-block,
+.panel--paper {
 	--bg: var(--paper-sheet);
 	--bg-raised: var(--paper-sheet-light);
 	--bg-soft: var(--paper-sheet-deep);
@@ -396,7 +398,8 @@
 
 .band--ink,
 .surface-deep,
-.section--deep {
+.section--deep,
+.ink-block {
 	--bg: var(--raw-ink-950);
 	--bg-raised: var(--raw-ink-900);
 	--bg-soft: var(--raw-ink-850);
@@ -429,8 +432,13 @@
 	--bg-soft: var(--accent-deep);
 	--fg: var(--accent-contrast);
 	--fg-strong: var(--raw-cream-bright);
-	--fg-dim: var(--raw-cream);
-	--muted: var(--raw-cream);
+	--fg-dim: var(--raw-cream-bright);
+	--muted: var(--raw-cream-bright);
+	/* Section modules sometimes paint with the raw cream tokens; re-map them
+	   inside the print scope so every red-band label/smallprint stays on the
+	   4.73:1 cream-bright pair instead of the 4.23:1 base cream. */
+	--raw-cream: var(--raw-cream-bright);
+	--raw-cream-dim: var(--raw-cream-bright);
 	--muted-strong: var(--raw-cream-bright);
 	--line: rgb(255 248 236 / 34%);
 	--line-strong: rgb(255 248 236 / 58%);
