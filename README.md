@@ -36,7 +36,7 @@ Version control: Git, GitHub
 
 ### Path
 
-Initially built with DeepSeek Harness (`DeepSeek V4.1 Flash (Max, Orchestrator)`) and an Agent Team (lead, content, design, frontend home, frontend pages, documentation, QA/release); redesigned in v2 with the same harness and team.
+Initially built with DeepSeek Harness (`DeepSeek V4.1 Flash (Max)`) and an Agent Team (lead, content, design, frontend home, frontend pages, documentation, QA/release); redesigned in v2 with the same harness and team.
 
 1. Collected the venue's public identity, services and photography from `@cafe_mell_loungebar`
 2. Verified the address, phone, coordinates, services and opening hours — including the confirmed Tuesday–Wednesday closure — from the venue's own Instagram and independent listings; recorded every source and the remaining owner questions in [docs/content/source-data.md](docs/content/source-data.md)

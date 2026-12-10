@@ -78,11 +78,12 @@ Agent: <harness name>
 Model: <model id>
 ```
 
-Use the actual harness and model that produced the commit, placing effort/tier and role qualifiers in parentheses (comma-separated when both apply):
+Use the actual harness and model that produced the commit, placing effort/tier qualifiers in parentheses (never `Flash Max`):
 
-- Direct runs: `Agent: DeepSeek Harness` / `Model: DeepSeek V4.1 Flash (Max)`
-- Plan/execute (orchestrated) runs: `Agent: DeepSeek Harness` / `Model: DeepSeek V4.1 Flash (Max, Orchestrator)`
+- DeepSeek Harness runs: `Agent: DeepSeek Harness` / `Model: DeepSeek V4.1 Flash (Max)`
 - Plain model IDs when no qualifier applies: `Agent: Claude Code` / `Model: claude-sonnet-4-5`
+
+`Orchestrator` is reserved for Antigravity plan/execute runs and is never added to DeepSeek Harness trailers.
 
 Add them with:
 
