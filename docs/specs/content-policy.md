@@ -1,6 +1,6 @@
 # Content policy
 
-Status: implemented (2026-12-10)
+Status: implemented (v2 poster-sheet build, 2026-12-10)
 Owner: content
 Related: [content documentation](../content) | [ADR 0002](../decisions/0002-message-catalogues-as-content.md)
 
@@ -18,9 +18,10 @@ Three languages, a venue that publishes its life on Instagram and no internal co
 6. **No invented events.** `/events` describes formats (birthdays, corporate, tournaments, game nights) and the booking flow — never dated announcements.
 7. **Brand and name handling.** The wordmark is `MELL`; the venue is «Mell» / "Mell lounge bar"; the descriptor `lounge bar` and decorative Latin labels are the only copy allowed outside the catalogues. The glossary lives in [docs/content/translation-notes.md](../content/translation-notes.md).
 8. **Venue facts are language-independent data**, not translations: phone, `tel:` href, coordinates, map URLs, hours and image dimensions live in `src/lib/site.ts`, `src/content/venue.ts` and `src/content/media.ts`. Day labels are localized through `weekdays.*`; closed days render `common.closed` and the compact hours label is `common.openFrom`. Structured data uses the same constants.
-9. **Photography** comes only from the venue's Instagram `@cafe_mell_loungebar`: a vetted set of source frames (2022 archive included where the old account watermark could be cropped) is committed locally as 24 optimized WebP derivatives and credited in [docs/design/image-credits.md](../design/image-credits.md). Instagram CDN URLs are never referenced or hotlinked, and AI/key-art frames, promo graphics with baked text, social-video thumbnails and photos of minors are excluded.
+9. **Photography** comes only from the venue's Instagram `@cafe_mell_loungebar`: a vetted set of source frames (2022 archive included where the old account watermark could be cropped) is committed locally as 24 optimized WebP originals and credited in [docs/design/image-credits.md](../design/image-credits.md). v2 derives the red/cream/halftone print reprints from these same originals with `scripts/generate-duotone.py` — the derivatives inherit the base credits and add no new photography. Instagram CDN URLs are never referenced or hotlinked, and AI/key-art frames, promo graphics with baked text, social-video thumbnails and photos of minors are excluded.
 10. **Numbers, phone and address** are formatted per the site's fixed conventions: phone `+375 33 992 44 44`, `tel:+375339924444`; address `ул. Зенитчики, 19Б, Волковыск` (`site.street` + `site.cityRu`); coordinates `53.153548, 24.458292`. The postal code is deliberately omitted because public sources disagree (`230415` vs `231892`) — see [docs/content/source-data.md](../content/source-data.md).
 11. **Tone rules.** Russian is informal but not slangy; English avoids translated-Russian calques; Belarusian uses standard orthography (`ў`, `і`, `ё`, `’`). Em dashes and quotes follow each language's typography.
+12. **Poster copy layer (v2).** The additive `poster.*` namespace carries the printed poster material — uppercase `: LABEL` annotations, sticker/ticker words, giant-fact labels, table labels, CTA-bar words and small print. It follows the poster grammar documented in [docs/content/translation-notes.md](../content/translation-notes.md): caps-first, short, no terminal punctuation; facts never live in poster strings; components add arrows, stars and numbers themselves. It never replaces the long-form copy keys.
 
 ## Content
 
@@ -28,7 +29,9 @@ Three languages, a venue that publishes its life on Instagram and no internal co
 - Facts and sources: [docs/content/source-data.md](../content/source-data.md), `src/content/venue.ts`, `src/lib/site.ts`.
 - Translation glossary: [docs/content/translation-notes.md](../content/translation-notes.md).
 - Photo credits: [docs/design/image-credits.md](../design/image-credits.md).
-- Hours keys: `weekdays`, `common.openFrom`, `common.closed`, `common.hoursNote`, `visitPage.hours.*`.
+- Hours keys: `weekdays`, `common.openFrom`, `common.closed`, `common.hoursNote`, `visitPage.hours.*`, and the v2 poster table labels `poster.hours.*`.
+- v2 poster layer: `poster.shared.*`, `poster.<page>.*`, `poster.booking.*`, `poster.hours.*`, `poster.footer.*` (grammar in [docs/content/translation-notes.md](../content/translation-notes.md) §3).
+- Duotone pipeline: `scripts/generate-duotone.py` — 20 bases × 3 variants under `public/images/duotone/`, derived from the credited originals.
 
 ## Acceptance criteria
 
@@ -37,6 +40,8 @@ Three languages, a venue that publishes its life on Instagram and no internal co
 - [x] Venue facts have a documented public source with retrieval dates.
 - [x] Tuesday–Wednesday closure and weekday hours are encoded from the venue's own published schedule; the remaining open questions are listed as follow-ups in [docs/content/source-data.md](../content/source-data.md).
 - [x] No prices or dated events are displayed anywhere in the UI.
+- [x] The additive v2 `poster` namespace passes catalogue parity and follows the documented poster grammar.
+- [x] Duotone derivatives are generated from the credited originals and need no separate credits (recorded in [docs/design/image-credits.md](../design/image-credits.md)).
 - [ ] Native-speaker read-through of `be.json` and `en.json` (recorded in the [launch QA report](../qa/2026-12-10-launch.md)).
 - [ ] Every used photograph appears in the credits file (checked before release).
 
@@ -49,8 +54,9 @@ Three languages, a venue that publishes its life on Instagram and no internal co
 ## Verification
 
 ```bash
-pnpm check:i18n     # catalogue parity and placeholder scan
-pnpm test           # content integrity tests (media, routes, venue constants)
+pnpm check:i18n                          # catalogue parity and placeholder scan
+pnpm test                                # content integrity tests (media, routes, venue constants)
+python3 scripts/generate-duotone.py --check  # duotone derivatives match the manifest
 ```
 
 Source-tracing and read-through notes are recorded in [docs/content/source-data.md](../content/source-data.md) and [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md).

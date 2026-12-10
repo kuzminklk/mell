@@ -74,6 +74,7 @@ sheet with the reference's density, bands, blobby wordmark and annotation kit.
   sizes (<200px) prefer `labels`/`loops` off or use the `MellWordmark` lockup.
 - **Outline type**: Oswald outlines are clean (unlike v1 Unbounded); still keep
   outlines to short lines and ≥ 40px.
-- **v1 documents**: `docs/specs/visual-language.md` and ADR 0003 still describe
-  the v1 language; this file + [visual-language.md](visual-language.md) are the
-  v2 substance and should be folded into the spec/ADR by the docs owner.
+- **Document state**: ADR 0007 and the v2 rewrite of
+  `docs/specs/visual-language.md` now carry the poster-sheet decision and
+  acceptance criteria; ADR 0003 is retained as the v1 record and marked
+  superseded for its visual layer. This file remains the reference study.

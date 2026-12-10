@@ -1,6 +1,6 @@
 # 0003 — Late-night collage visual language (adapted, not cloned)
 
-Status: accepted
+Status: superseded by [0007](0007-poster-sheet-redesign-v2.md) for the visual layer (the "adapted, not cloned" principle and the photography/content decisions remain)
 Date: 2026-12-10
 
 ## Context

@@ -15,20 +15,18 @@ the KIKS billiard-club site reference. Everything here is implemented in
 
 ## Status
 
-Status: **implemented** in the working tree (2026-12-10, v2 design foundation).
-The frontend owners are rebuilding layout/pages on top of this contract; the
-static visual contract is the prototype in `.cache/design-v2/` (not shipped):
-
-- `.cache/design-v2/hero-1440.png` — poster hero at 1440×900
-- `.cache/design-v2/hero-390.png` — poster hero at 390×844
-- `.cache/design-v2/full-1440.png` — full prototype page (bands, tables, footer)
-- `.cache/design-v2/hero-annotated-1440.png` + `hero-spec.md` — annotated hero spec
+Status: **implemented and shipped** (2026-12-10). The whole site now implements
+this contract; the static visual prototype that aligned the team was a local,
+git-ignored study (`.cache/design-v2/`, not part of the repository and not
+needed to work on the site). The shipped pages themselves are the fidelity
+reference — compare them with the [reference analysis](reference-analysis.md)
+and the poster-sheet rules in [visual-language.md](visual-language.md).
 
 ## Who reads what
 
 - **Section owners**: [collage-system.md](collage-system.md) is the contract
-  (classes + component props); [hero-spec.md](../../.cache/design-v2/hero-spec.md)
-  and the prototype screenshots are the fidelity target.
+  (classes + component props); the shipped heroes and bands (and the
+  [reference analysis](reference-analysis.md)) are the fidelity target.
 - **Layout owner**: sheet/stage wrapper (`.stage` > `StageBackdrop` > `.sheet`),
   band rhythm, header/footer inside the sheet. Oswald preloads in the locale
   layout (see [typography.md](typography.md)).
@@ -55,15 +53,15 @@ python3 scripts/fetch-fonts.py            # self-hosted woff2 (Unbounded, Oswald
 python3 scripts/generate-duotone.py       # public/images/duotone/*.webp (PIL only, deterministic)
 python3 scripts/generate-duotone.py --check   # manifest/aspect/size validation
 python3 scripts/generate-duotone.py --only hero-room play-ps5   # subset
-python3 scripts/generate-brand-assets.py  # favicon, app icons, OG cards (headless Chrome; v1 artwork)
+python3 scripts/generate-brand-assets.py  # favicon, app icons, v2 poster-sheet OG cards
 ```
 
 ## Related documentation
 
-- [Spec: visual language](../specs/visual-language.md) — acceptance criteria
-  (still describes the v1 language; the v2 update is owned by the docs writer)
+- [Spec: visual language](../specs/visual-language.md) — v2 poster-sheet acceptance criteria
 - [Spec: accessibility](../specs/accessibility.md)
-- [ADR 0003: visual language](../decisions/0003-late-night-collage-visual-language.md)
-  (v1 decision record; v2 adaptation is documented in
+- [ADR 0007: poster-sheet redesign](../decisions/0007-poster-sheet-redesign-v2.md) —
+  the current visual system ([ADR 0003](../decisions/0003-late-night-collage-visual-language.md)
+  is superseded for its visual layer; the adaptation study is in
   [reference-analysis.md](reference-analysis.md))
 - [ADR 0004: local photography](../decisions/0004-local-instagram-photography.md)

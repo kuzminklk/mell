@@ -22,7 +22,7 @@ private variant.
 | `src/components/brand/{MellMark,MellWordmark,Starburst,Sticker,Tape,Note}.tsx`                                 | Brand marks and print scraps (restyled chips/tape)                                                                                      |
 | `src/components/ui/{StageBackdrop,NumberChip,CtaBar,Ticker,SectionHeading,Reveal,Marquee,Photo,ArrowIcon}.tsx` | Layout/print UI primitives                                                                                                              |
 | `public/images/duotone/`                                                                                       | Generated duotone/halftone reprints (script: `scripts/generate-duotone.py`)                                                             |
-| `.cache/design-v2/`                                                                                            | Static visual prototype + screenshots + `hero-spec.md` (not shipped)                                                                    |
+| `.cache/design-v2/`                                                                                            | Local-only prototype used during the v2 build (git-ignored, not shipped; the shipped pages are the reference)                           |
 
 ## Page shell
 
@@ -270,7 +270,7 @@ their props and Unbounded type for the small lockup.
 
 ## Composition recipes
 
-### Hero (see `.cache/design-v2/hero-spec.md`)
+### Hero (see the shipped `src/components/sections/home/Hero.tsx` and the composition rules above)
 
 Paper band: header rail (`.label` nav + ink `Sticker` CTA) → spread `: LABEL`s →
 right-aligned Oswald headline with `.poster-title--outline` last line →

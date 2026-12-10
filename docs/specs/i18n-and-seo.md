@@ -1,6 +1,6 @@
 # Internationalisation and SEO
 
-Status: implemented (2026-12-10)
+Status: implemented (v2 poster-sheet build, 2026-12-10)
 Owner: Lead / content
 Related: [ADR 0002](../decisions/0002-message-catalogues-as-content.md) | [content policy](content-policy.md)
 
@@ -17,12 +17,13 @@ Mell serves local Russian-speaking guests, Belarusian-speaking visitors and trav
 5. All user-facing copy lives in `messages/{ru,be,en}.json`. Russian is the source catalogue; all three files must have identical shape, array lengths and ICU placeholder names — enforced by `scripts/check-i18n.mjs` through `pnpm check:i18n`.
 6. The locale layout emits the default title template, description, keywords, application name, author/creator metadata, icons and Open Graph tags; each page overrides title, description and canonical through `pageMetadata()` in `src/lib/seo.ts`.
 7. `pageMetadata()` returns a locale-specific canonical URL and `hreflang` alternates for `ru`, `be`, `en` (`alternates.languages`), plus Open Graph (`og:url`, `og:image`) and Twitter card metadata.
-8. Open Graph images are local, 1200×630 PNG files at `public/og/{ru,be,en}.png`.
+8. Open Graph images are local, 1200×630 PNG files at `public/og/{ru,be,en}.png`, regenerated in the v2 poster-sheet language (paper sheet on the dark backdrop, blobby wordmark, duotone prints, poster headline from the `poster.shared.*` copy) by `scripts/generate-brand-assets.py`; `scripts/generate-og.py` is the OG-only alias.
 9. `src/app/sitemap.ts` lists all six routes for all three locales (18 URLs) with `lastModified`, change frequency, priority and per-URL language alternates.
 10. `src/app/robots.ts` allows crawling and points at the sitemap; `src/app/manifest.ts` provides the web app manifest (`start_url: '/ru'`, ink theme colour).
 11. The absolute site URL comes from `NEXT_PUBLIC_SITE_URL` when set, otherwise `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` at build time, otherwise `https://mell-lounge.vercel.app` (`src/lib/site.ts`). Canonical and hreflang URLs therefore point at the production domain with no code change per environment.
 12. `timeZone: 'Europe/Minsk'` is fixed in `src/i18n/request.ts` so date formatting never depends on the build machine.
 13. The locale layout emits schema.org `BarOrPub` structured data built from `src/lib/site.ts` and `src/content/venue.ts`: name, description, url, telephone, image, postal address, geo coordinates, `sameAs` Instagram and `openingHoursSpecification` (closed days omitted). The JSON is stringified and `<` escaped before inlining; venue facts only, no customer data.
+14. v2 adds an **additive poster copy layer** — `poster.shared`, `poster.<page>`, `poster.booking`, `poster.hours`, `poster.footer` — carrying the short printed caps, `: LABEL` annotations, sticker/ticker words, table labels and small print. It never replaces the long-form keys and keeps identical shape across the three catalogues (enforced by `pnpm check:i18n`).
 
 ## Content
 
@@ -31,6 +32,7 @@ Mell serves local Russian-speaking guests, Belarusian-speaking visitors and trav
 - `a11y.language`, `a11y.mainNav`, `a11y.footerNav` — accessible names for navigation and the language switcher.
 - `localeNames` in `src/i18n/routing.ts` — native and short locale labels (language-independent).
 - Structured data reads `site.*` and `hours` (language-independent); its description comes from `meta.description`.
+- v2 poster layer: `poster.shared.*` (eyebrow, kicker lines, captions, giant-fact labels, CTA bar word, ticker, annotations, stickers, notes), `poster.<page>.*` and the shared `poster.booking.*` / `poster.hours.*` / `poster.footer.*` blocks.
 
 ## Acceptance criteria
 
@@ -40,6 +42,7 @@ Mell serves local Russian-speaking guests, Belarusian-speaking visitors and trav
 - [x] The sitemap contains every route × locale and robots.txt references it.
 - [x] `/` redirects to a locale; each locale is reachable directly.
 - [x] Local business JSON-LD (`BarOrPub`) with address, geo, phone, hours and Instagram is emitted by the shared locale layout for every locale page.
+- [x] The v2 poster copy layer exists in all three catalogues with identical shape (`pnpm check:i18n`).
 - [x] Live canonical/hreflang host confirmed against production on 2026-12-10: `/ru` serves `<link rel="canonical" href="https://mell-lounge.vercel.app/ru">` and `hreflang` alternates for `ru`/`be`/`en` point at `mell-lounge.vercel.app`; the sitemap lists 18 URLs.
 
 ## Out of scope
@@ -57,4 +60,4 @@ curl -sS https://mell-lounge.vercel.app/ru | grep -o '<link rel="canonical"[^>]*
 curl -sS https://mell-lounge.vercel.app/ru | grep -o '"@type":"BarOrPub"'
 ```
 
-Browser-level checks (all routes, all locales) are recorded in [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md).
+Browser-level checks (all routes, all locales) are recorded in [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md). The v2 release was verified live on 2026-12-10 (deployment `dpl_7ZnJEYtdRwpKgY842F64JTWyazz3`, commit `cac7e083`): 18/18 URLs `200`, correct `lang` and localized titles, OG cards and duotone assets `200`.
