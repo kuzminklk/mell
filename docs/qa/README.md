@@ -6,7 +6,8 @@ Visual, functional, accessibility and SEO verification of the Mell lounge-bar si
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | [2026-12-10-launch.md](2026-12-10-launch.md) | Pre-launch audit: all locales and routes, responsive layouts, accessibility, SEO, production verification |
 
-Release screenshots live in [`docs/qa/screenshots/`](screenshots) — the desktop landing-page hero at
+Release screenshots live in [`docs/qa/screenshots/`](screenshots) and were captured from the production URL
+`https://mell-lounge.vercel.app` — the desktop landing-page hero at
 [`desktop-hero.png`](screenshots/desktop-hero.png) is referenced from the project README, and
 `mobile-home.png`, `desktop-gallery.png` and `desktop-visit.png` document the other key views at
 390×844 / 1440×900.

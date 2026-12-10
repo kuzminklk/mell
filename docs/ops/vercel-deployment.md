@@ -5,21 +5,61 @@ Operational runbook for publishing the Mell lounge-bar site on Vercel from the s
 - **Repository:** <https://github.com/kuzminklk/mell> (public, default branch `main`)
 - **Clone URLs:** `https://github.com/kuzminklk/mell.git` (HTTPS) — `git@github.com:kuzminklk/mell.git` (SSH)
 - **Vercel account:** `kuzminklk`, scope/team: `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)
-- **Project name:** `mell-lounge`
+- **Project name:** `mell-lounge` (`prj_gXhWi4YXkOLy0xz0xtm6hLhSCaJV`)
 - **App root:** the repository root (`./`). The repository is the standalone Next.js application; the parent monorepo path `web/mell` is **not** a Vercel root directory.
-- **Production URL:** <https://mell-lounge.vercel.app> — confirmed canonical production domain (verified 2026-12-10).
+- **Framework / runtime:** Next.js preset, Node.js **24.x**.
+- **Environment variables:** none required — no backend, analytics or third-party scripts.
+- **Deployment path:** Git integration only — a push to `main` triggers a production build. **No deploy hook is configured.**
+- **Production URL:** <https://mell-lounge.vercel.app> — confirmed canonical production domain.
 
 ## Launch status
 
-Launched 2026-12-10. The Vercel project `mell-lounge` exists in team `kuzminklk-projects`, is connected to `kuzminklk/mell` (production branch `main`) and serves the production deployment. Live checks on 2026-12-10: `/` returns `307` to `/ru`; all 18 locale × route URLs return `200`; `/ru` serves `<html lang="ru">`, the localized title, canonical `https://mell-lounge.vercel.app/ru` and `hreflang` alternates for `ru`/`be`/`en` pointing at the production domain; the sitemap lists 18 URLs and `robots.txt` references it.
+**Launched 2026-12-10 (Europe/Minsk).** The repository is pushed to `main`, imported into Vercel in team `kuzminklk-projects` and connected through the Git integration only: every push to `main` builds production, and no deploy hook was created. The verified application deployment is `dpl_AXqZeNzh9EVLn32xArZWCWWvqmGy` (**READY**, target `production`, commit `ea56b0c5`, branch `main`); its checks are recorded in [Launch verification](#launch-verification-2026-12-10). A later docs-only commit (this runbook together with the QA report) triggers one more production build of the **same application code**, so the verified deployment above remains the application baseline.
 
-| Item              | Status                                                                        |
-| ----------------- | ----------------------------------------------------------------------------- |
-| GitHub repository | <https://github.com/kuzminklk/mell> (public, default branch `main`) — created |
-| Vercel project    | `mell-lounge`, team `kuzminklk-projects` — created                            |
-| Git integration   | connected; production branch `main`; every push to `main` builds production   |
-| First deployment  | `READY`; live production checks passed on 2026-12-10                          |
-| Production URL    | **<https://mell-lounge.vercel.app>** — canonical production domain            |
+| Item                | Status                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| GitHub repository   | <https://github.com/kuzminklk/mell> (public, default branch `main`) — created                 |
+| Vercel project      | `mell-lounge`, team `kuzminklk-projects`, id `prj_gXhWi4YXkOLy0xz0xtm6hLhSCaJV` — created     |
+| Git integration     | connected; production branch `main`; every push to `main` builds production                   |
+| Verified deployment | `dpl_AXqZeNzh9EVLn32xArZWCWWvqmGy` — `READY`, target `production`, commit `ea56b0c5` (`main`) |
+| Deploy hook         | none configured — Git integration is the only deployment path                                 |
+| Production URL      | **<https://mell-lounge.vercel.app>** — canonical production domain                            |
+
+## Live deployment
+
+| Item                  | Value                                                                                                |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| Team / scope          | `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)                                               |
+| Project               | `mell-lounge` — `prj_gXhWi4YXkOLy0xz0xtm6hLhSCaJV`                                                   |
+| Framework preset      | **Next.js** (auto-detected), Next.js 16.4.6                                                          |
+| Root Directory        | `./` — the imported repository is the app                                                            |
+| Node.js Version       | **24.x**                                                                                             |
+| Environment Variables | **none**                                                                                             |
+| Production domain     | <https://mell-lounge.vercel.app>                                                                     |
+| Verified deployment   | `dpl_AXqZeNzh9EVLn32xArZWCWWvqmGy` — `READY`, target `production`, source Git, branch `main`         |
+| Deployed commit       | `ea56b0c5` — "fix(seo): avoid duplicating the brand in localized page titles"                        |
+| Git integration       | connected to `kuzminklk/mell`, production branch `main`                                              |
+| Deployment path       | Git integration only: push to `main` → production build; **no deploy hook**                          |
+| Follow-up build       | docs-only commit (runbook + QA report) → one more production build of the identical application code |
+
+## Launch verification (2026-12-10)
+
+Measured against the verified deployment above (production domain, Europe/Minsk):
+
+| Check               | Result                                                                                                         |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Root redirect       | `/` → `307 https://mell-lounge.vercel.app/ru`                                                                  |
+| Locale × route URLs | **18/18** return `200` (`ru`, `be`, `en` × `/`, `/play`, `/menu`, `/events`, `/gallery`, `/visit`)             |
+| Document shell      | correct `<html lang>` per locale; exactly one `<h1>` per page                                                  |
+| Metadata            | localized `<title>` and meta description; canonical and `hreflang` alternates on the production host           |
+| Sitemap             | `sitemap.xml` lists 18 URLs with language alternates                                                           |
+| robots.txt          | allows all crawling and references the sitemap                                                                 |
+| Open Graph images   | `/og/{ru,be,en}.png` return `200`                                                                              |
+| Security headers    | `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` |
+| Structured data     | `BarOrPub` JSON-LD correct (address, geo, phone, hours, Instagram)                                             |
+| Unknown route       | returns HTTP `404` (raw-HTML caveat: see [Troubleshooting](#troubleshooting))                                  |
+
+Full browser-level QA evidence (screenshots, axe/keyboard results, responsive matrix) lives in [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md).
 
 ## Prerequisites
 
@@ -110,7 +150,7 @@ With the current shared credential this fails with `Challenge required` — use 
 
 ## Post-deploy verification
 
-Wait until the deployment is `READY`, then verify every route and locale:
+Repeat these checks on every release. Wait until the deployment is `READY`, then verify every route and locale:
 
 ```bash
 # deployment state and URL
@@ -143,7 +183,7 @@ Also check the unknown-route 404 (`/ru/does-not-exist`), the localized not-found
 
 ## Rollback
 
-Rollbacks are instant — production is re-pointed to a previous immutable deployment.
+Rollback paths for this project are a Git revert on `main` (the Git integration rebuilds and promotes the reverted state) or promoting a previous immutable `READY` deployment in the dashboard/CLI. Rollbacks are instant — production is re-pointed to a previous immutable deployment — and no deploy hook is involved.
 
 ### Dashboard (fastest; no TOTP challenge)
 
@@ -171,20 +211,21 @@ The Git integration builds and promotes the reverted state as a new production d
 
 ## Troubleshooting
 
-| Symptom                                        | Cause / fix                                                                                                                      |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `Error: No framework detected`                 | Set Framework Preset to **Next.js** in Project → Settings → Build & Development.                                                 |
-| Install fails / lockfile mismatch              | Commit `pnpm-lock.yaml`; Vercel must use pnpm (detected from `"packageManager": "pnpm@11.2.2"`). Never commit `node_modules`.    |
-| Build uses Node < 20.9                         | Project → Settings → General → Node.js Version → **24.x**, then redeploy.                                                        |
-| `next-intl` plugin resolution error            | `src/i18n/request.ts` must exist and be committed — `next.config.ts` references it.                                              |
-| Push to `main` does not trigger a deployment   | Check Git integration production branch is `main` and the commit is on `main` (Project → Settings → Git).                        |
-| Project created in the wrong scope             | Always pass `--scope kuzminklk-projects`; deleting and recreating the project in the right team is the clean fix.                |
-| `vercel` asks for login despite a token        | Export `VERCEL_TOKEN` **and** pass `--scope kuzminklk-projects`, or check the token's team access.                               |
-| `vercel deploy --prod` → `Challenge required`  | Expected for the shared session credential; deploy via Git integration instead. Do not bypass.                                   |
-| CLI returns `401`/`403` where it worked before | Token revoked or rotated (owner signed out). Re-provision at the token path per [Authentication](#authentication).               |
-| Canonical URLs point at `localhost`            | `site.url` fell back to the hardcoded default because no Vercel env was present — verify the build ran on Vercel, not locally.   |
-| Old content after a deploy                     | Check the deployment's commit SHA; a failed build keeps the previous production deployment live. Re-deploy `main` after the fix. |
-| `.vercel` appears in `git status`              | It must stay out of git (covered by `.gitignore`). Remove with `git rm -r --cached .vercel` if it was ever staged.               |
+| Symptom                                                                                                | Cause / fix                                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Error: No framework detected`                                                                         | Set Framework Preset to **Next.js** in Project → Settings → Build & Development.                                                                                                                                                            |
+| Install fails / lockfile mismatch                                                                      | Commit `pnpm-lock.yaml`; Vercel must use pnpm (detected from `"packageManager": "pnpm@11.2.2"`). Never commit `node_modules`.                                                                                                               |
+| Build uses Node < 20.9                                                                                 | Project → Settings → General → Node.js Version → **24.x**, then redeploy.                                                                                                                                                                   |
+| `next-intl` plugin resolution error                                                                    | `src/i18n/request.ts` must exist and be committed — `next.config.ts` references it.                                                                                                                                                         |
+| Push to `main` does not trigger a deployment                                                           | Check Git integration production branch is `main` and the commit is on `main` (Project → Settings → Git).                                                                                                                                   |
+| Project created in the wrong scope                                                                     | Always pass `--scope kuzminklk-projects`; deleting and recreating the project in the right team is the clean fix.                                                                                                                           |
+| `vercel` asks for login despite a token                                                                | Export `VERCEL_TOKEN` **and** pass `--scope kuzminklk-projects`, or check the token's team access.                                                                                                                                          |
+| `vercel deploy --prod` → `Challenge required`                                                          | Expected for the shared session credential; deploy via Git integration instead. Do not bypass.                                                                                                                                              |
+| CLI returns `401`/`403` where it worked before                                                         | Token revoked or rotated (owner signed out). Re-provision at the token path per [Authentication](#authentication).                                                                                                                          |
+| Canonical URLs point at `localhost`                                                                    | `site.url` fell back to the hardcoded default because no Vercel env was present — verify the build ran on Vercel, not locally.                                                                                                              |
+| Old content after a deploy                                                                             | Check the deployment's commit SHA; a failed build keeps the previous production deployment live. Re-deploy `main` after the fix.                                                                                                            |
+| `.vercel` appears in `git status`                                                                      | It must stay out of git (covered by `.gitignore`). Remove with `git rm -r --cached .vercel` if it was ever staged.                                                                                                                          |
+| Unknown route returns 404, but its raw HTML is Next's error shell (no `<html lang>`, no header/footer) | Known Next.js 16.4.6 limitation, not a routing or SEO defect: the HTTP status is `404` and the hydrated page is the localized not-found page. Follow-up is the Next 16.5 `global-not-found.js` upgrade; the QA report documents the caveat. |
 
 ## Security rules
 
