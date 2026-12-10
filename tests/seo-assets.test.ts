@@ -117,10 +117,16 @@ describe('brand and font assets', () => {
 		expect(publicFileExists('/favicon.svg')).toBe(true);
 		expect(readText(join(PROJECT_ROOT, 'public', 'favicon.svg')).startsWith('<svg')).toBe(true);
 		expect(publicFileExists('/brand/mell-mark.svg')).toBe(true);
+		expect(publicFileExists('/brand/blob-mark.svg')).toBe(true);
+		expect(
+			readText(join(PROJECT_ROOT, 'public', 'brand', 'blob-mark.svg')).startsWith('<svg'),
+		).toBe(true);
 	});
 
 	it('preloaded core font subsets are committed WOFF2 files', () => {
 		const preloads = [
+			'/fonts/oswald-normal-cyrillic-300-700.woff2',
+			'/fonts/oswald-normal-latin-300-700.woff2',
 			'/fonts/unbounded-normal-cyrillic-300-900.woff2',
 			'/fonts/unbounded-normal-latin-300-900.woff2',
 			'/fonts/golos-text-normal-cyrillic-400-900.woff2',

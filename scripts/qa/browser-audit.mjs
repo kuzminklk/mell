@@ -424,8 +424,20 @@ function domAuditFn() {
 		bodyOverflowX: getComputedStyle(document.body).overflowX,
 		htmlOverflowX: getComputedStyle(document.documentElement).overflowX,
 		activeElement: text(document.activeElement).slice(0, 80),
+		scrollY: Math.round(window.scrollY),
+		scrollHeight: document.documentElement.scrollHeight,
 		innerWidth: window.innerWidth,
 		innerHeight: window.innerHeight,
+		fonts: {
+			status: document.fonts.status,
+			checks: [
+				['Oswald', '700 32px Oswald'],
+				['Unbounded', '700 32px Unbounded'],
+				['Golos Text', '400 16px "Golos Text"'],
+				['JetBrains Mono', '400 12px "JetBrains Mono"'],
+				['Caveat', '400 24px Caveat'],
+			].map(([family, font]) => ({family, ok: document.fonts.check(font)})),
+		},
 		perf: (() => {
 			const navigation = performance.getEntriesByType('navigation')[0];
 			const resources = performance.getEntriesByType('resource');
@@ -461,19 +473,14 @@ function domAuditFn() {
 	};
 }
 
+/**
+ * Broad poster contrast scan: every visible element that directly holds text is
+ * measured against its effective (blended) background. This covers the v2 bands
+ * (cream on ink, ink on paper, cream on billiard red, ink on loud red, gold micro
+ * labels) instead of the v1 fixed selector list. Decorative aria-hidden text is
+ * excluded, and text over photography is flagged unmeasurable rather than failed.
+ */
 const CONTRAST_FN = () => {
-	const samples = [
-		{label: 'body copy', selector: 'main p'},
-		{label: 'section heading', selector: 'main h2'},
-		{label: 'kicker label', selector: '.kicker'},
-		{label: 'primary button', selector: '.btn--primary'},
-		{label: 'header nav link', selector: 'header nav a'},
-		{label: 'footer link', selector: 'footer a'},
-		{label: 'mono label', selector: '.mono'},
-		{label: 'handwritten note', selector: '.hand'},
-		{label: 'muted text', selector: '.muted'},
-		{label: 'hero lead', selector: 'main .lead'},
-	];
 	const parse = (value) => {
 		const match = value.match(/rgba?\(([^)]+)\)/);
 		if (!match) return null;
@@ -485,17 +492,17 @@ const CONTRAST_FN = () => {
 		if (!top) return bottom;
 		const alpha = top.a;
 		return {
-			r: Math.round(top.r * alpha + bottom.r * (1 - alpha)),
-			g: Math.round(top.g * alpha + bottom.g * (1 - alpha)),
-			b: Math.round(top.b * alpha + bottom.b * (1 - alpha)),
+			r: top.r * alpha + bottom.r * (1 - alpha),
+			g: top.g * alpha + bottom.g * (1 - alpha),
+			b: top.b * alpha + bottom.b * (1 - alpha),
 			a: 1,
 		};
 	};
 	const backgroundOf = (element) => {
 		let node = element;
-		let background = {r: 10, g: 9, b: 11, a: 1};
+		let background = {r: 247, g: 239, b: 226, a: 1};
 		let hasImage = false;
-		while (node) {
+		while (node && node !== document.documentElement) {
 			const style = getComputedStyle(node);
 			if (style.backgroundImage && style.backgroundImage !== 'none') hasImage = true;
 			const parsed = parse(style.backgroundColor);
@@ -507,26 +514,46 @@ const CONTRAST_FN = () => {
 		}
 		return {background, hasImage};
 	};
-	return samples.flatMap(({label, selector}) => {
-		const element = document.querySelector(selector);
-		if (!element) return [];
+	const samples = [];
+	const seen = new Set();
+	for (const element of document.querySelectorAll('body *')) {
+		if (element.closest('[aria-hidden="true"]')) continue;
+		const className = element.getAttribute('class') ?? '';
+		if (element.classList.contains('sr-only') || element.classList.contains('skip-link'))
+			continue;
+		const directText = [...element.childNodes]
+			.filter((node) => node.nodeType === 3)
+			.map((node) => node.textContent ?? '')
+			.join(' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+		if (directText.length === 0) continue;
 		const style = getComputedStyle(element);
+		if (style.visibility === 'hidden' || style.display === 'none') continue;
+		const rect = element.getBoundingClientRect();
+		if (rect.width < 2 || rect.height < 2) continue;
+		const foreground = parse(style.color);
+		if (!foreground || foreground.a < 0.05) continue;
+		const fill = parse(style.webkitTextFillColor ?? '');
+		if (fill && fill.a < 0.05) continue;
+		const key = `${element.tagName}|${className}|${directText.slice(0, 20)}|${foreground.r}`;
+		if (seen.has(key)) continue;
+		seen.add(key);
 		const {background, hasImage} = backgroundOf(element);
-		return [
-			{
-				label,
-				selector,
-				text: (element.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60),
-				color: style.color,
-				foreground: parse(style.color),
-				background,
-				backgroundFromImage: hasImage,
-				fontSize: Number.parseFloat(style.fontSize),
-				fontWeight: Number(style.fontWeight) || 400,
-				opacity: Number(style.opacity),
-			},
-		];
-	});
+		samples.push({
+			tag: element.tagName.toLowerCase(),
+			className: className.split(' ').slice(0, 2).join(' ').slice(0, 60),
+			text: directText.slice(0, 40),
+			foreground,
+			background,
+			backgroundFromImage: hasImage,
+			fontSize: Number.parseFloat(style.fontSize) || 16,
+			fontWeight: Number(style.fontWeight) || 400,
+			opacity: Number(style.opacity) || 1,
+		});
+	}
+	const stride = Math.max(1, Math.ceil(samples.length / 500));
+	return samples.filter((_, index) => index % stride === 0);
 };
 
 /**
@@ -544,7 +571,7 @@ const WARM_IMAGES_FN = async () => {
 	// image optimizer finish before the page is captured.
 	for (let pass = 0; pass < 2; pass += 1) {
 		for (let y = 0; y < document.body.scrollHeight + step && y < step * 80; y += step) {
-			window.scrollTo(0, y);
+			window.scrollTo({top: y, left: 0, behavior: 'instant'});
 			await pause(pass === 0 ? 120 : 160);
 		}
 	}
@@ -552,7 +579,7 @@ const WARM_IMAGES_FN = async () => {
 	for (const image of document.images) {
 		if (image.loading === 'lazy') image.loading = 'eager';
 	}
-	window.scrollTo(0, 0);
+	window.scrollTo({top: 0, left: 0, behavior: 'instant'});
 	await pause(300);
 	await Promise.all(
 		[...document.images].map((image) =>
@@ -667,7 +694,29 @@ const LIGHTBOX_FN = async () => {
 	const caption = labelledby ? document.getElementById(labelledby)?.textContent : null;
 	const counter = () =>
 		dialog?.querySelector('figcaption')?.textContent?.replace(/\s+/g, ' ').trim() ?? null;
+	const captionElement = dialog.querySelector('figcaption .annotation');
+	// The role="dialog" element is the scrim overlay; the readable card is the
+	// nearest ancestor of the caption with an actual (non-transparent) fill.
+	let dialogPanelBackground = null;
+	let panelCursor = captionElement;
+	while (panelCursor) {
+		const backgroundColor = getComputedStyle(panelCursor).backgroundColor;
+		if (
+			backgroundColor &&
+			backgroundColor !== 'rgba(0, 0, 0, 0)' &&
+			backgroundColor !== 'transparent'
+		) {
+			dialogPanelBackground = backgroundColor;
+			break;
+		}
+		panelCursor = panelCursor.parentElement;
+	}
 	const openedState = {
+		captionColor: captionElement ? getComputedStyle(captionElement).color : null,
+		captionFontSize: captionElement
+			? Number.parseFloat(getComputedStyle(captionElement).fontSize)
+			: null,
+		dialogBackground: dialogPanelBackground ?? getComputedStyle(dialog).backgroundColor,
 		exists: Boolean(dialog),
 		modal: dialog.getAttribute('aria-modal'),
 		labelledby,
@@ -709,15 +758,135 @@ const LOCALE_SWITCH_FN = async (targetLocale) => {
 };
 
 const REDUCED_MOTION_FN = () => {
-	const track = document.querySelector('.marquee__track');
+	const running = [];
+	for (const element of document.querySelectorAll('body *')) {
+		const style = getComputedStyle(element);
+		if (
+			style.animationName &&
+			style.animationName !== 'none' &&
+			style.animationPlayState === 'running'
+		) {
+			running.push({
+				tag: element.tagName.toLowerCase(),
+				className: (element.getAttribute('class') ?? '').slice(0, 60),
+				animation: style.animationName,
+			});
+			if (running.length >= 12) break;
+		}
+	}
+	const ticker = document.querySelector('.ticker__track');
+	const marquee = document.querySelector('.marquee__track');
 	const reveal = document.querySelector('[data-reveal]');
 	return {
-		trackAnimation: track ? getComputedStyle(track).animationName : null,
-		trackPlayState: track ? getComputedStyle(track).animationPlayState : null,
+		runningAnimations: running,
+		tickerAnimation: ticker ? getComputedStyle(ticker).animationName : null,
+		marqueeAnimation: marquee ? getComputedStyle(marquee).animationName : null,
 		revealOpacity: reveal ? getComputedStyle(reveal).opacity : null,
 		revealVisibility: reveal ? getComputedStyle(reveal).visibility : null,
 		revealed: reveal?.getAttribute('data-revealed') ?? null,
 	};
+};
+
+/**
+ * v2 poster inventory: sheet/stage/band structure, wordmark, tickers, stickers,
+ * CTA bars, duotone reprints, tables and annotations. Used to assert that the
+ * redesign actually reaches every route instead of only the home page.
+ */
+const DESIGN_FN = () => {
+	const count = (selector) => document.querySelectorAll(selector).length;
+	const clippedType = [];
+	for (const element of document.querySelectorAll('h1, .poster-title, .fact, .blob-wordmark')) {
+		if (element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 2) {
+			let clipped = false;
+			let ancestor = element.parentElement;
+			while (ancestor) {
+				const ancestorStyle = getComputedStyle(ancestor);
+				if (
+					(ancestorStyle.overflowX === 'hidden' || ancestorStyle.overflowX === 'clip') &&
+					ancestor.getBoundingClientRect().width > 0
+				) {
+					const elementRect = element.getBoundingClientRect();
+					const ancestorRect = ancestor.getBoundingClientRect();
+					if (
+						elementRect.right > ancestorRect.right + 1 ||
+						elementRect.left < ancestorRect.left - 1
+					) {
+						clipped = true;
+						break;
+					}
+				}
+				ancestor = ancestor.parentElement;
+			}
+			clippedType.push({
+				tag: element.tagName.toLowerCase(),
+				className: (element.getAttribute('class') ?? '').slice(0, 60),
+				clientWidth: element.clientWidth,
+				scrollWidth: element.scrollWidth,
+				clipped,
+			});
+		}
+	}
+	return {
+		sheets: count('.sheet'),
+		stages: count('.stage'),
+		bands: count('.band'),
+		bandPaper: count('.band--paper'),
+		bandInk: count('.band--ink'),
+		bandRed: count('.band--red, .band--red-loud'),
+		blobWordmarks: count('.blob-wordmark'),
+		tickers: count('.ticker'),
+		tickerAriaHidden: count('.ticker[aria-hidden="true"]'),
+		stickers: count('.sticker'),
+		ctaBars: count('.cta-bar'),
+		posterTitles: count('.poster-title'),
+		labels: count('.label'),
+		annotations: count('.annotation'),
+		facts: count('.fact'),
+		paperFrames: count('.paper-frame'),
+		doodles: count(
+			'.doodle, .doodle-ink, .doodle-paper, .doodle-red, .doodle-star, .doodle-dim',
+		),
+		tables: count('table, .poster-table'),
+		duotoneImages: [...document.images].filter((image) => {
+			const source = image.currentSrc || image.src || '';
+			let decoded = source;
+			try {
+				decoded = decodeURIComponent(source);
+			} catch {
+				// keep the raw URL
+			}
+			return decoded.includes('/duotone/');
+		}).length,
+		clippedType: clippedType.slice(0, 8),
+	};
+};
+
+/**
+ * Tap targets (WCAG 2.2 target size): buttons, CTA bars and block-level links
+ * measured at the mobile viewport. Inline text links are exempt and not tested.
+ */
+const TAP_TARGETS_FN = () => {
+	const targets = [];
+	for (const element of document.querySelectorAll(
+		'button, .btn, .cta-bar, header nav a, footer nav a, .mobileLink',
+	)) {
+		const rect = element.getBoundingClientRect();
+		if (rect.width < 1 || rect.height < 1) continue;
+		const style = getComputedStyle(element);
+		if (style.visibility === 'hidden' || style.display === 'none') continue;
+		targets.push({
+			tag: element.tagName.toLowerCase(),
+			className: (element.getAttribute('class') ?? '')
+				.split(' ')
+				.slice(0, 2)
+				.join(' ')
+				.slice(0, 60),
+			text: (element.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40),
+			width: Math.round(rect.width),
+			height: Math.round(rect.height),
+		});
+	}
+	return targets;
 };
 
 // ---------------------------------------------------------------------------
@@ -739,6 +908,15 @@ function contrastRatio(foreground, background) {
 	const lighter = Math.max(first, second);
 	const darker = Math.min(first, second);
 	return (lighter + 0.05) / (darker + 0.05);
+}
+
+function parseCssColor(value) {
+	if (!value) return null;
+	const match = String(value).match(/rgba?\(([^)]+)\)/);
+	if (!match) return null;
+	const parts = match[1].split(',').map((part) => Number.parseFloat(part.trim()));
+	if (parts.length < 3 || parts.some((part) => Number.isNaN(part))) return null;
+	return {r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1};
 }
 
 function requiredContrast(sample) {
@@ -929,17 +1107,37 @@ async function audit(options, client, session) {
 	let consoleMessages = [];
 	let pageErrors = [];
 	let requests = [];
+	let failedResponses = [];
+	let failedLoads = [];
 	let requestListener = null;
 	const resetCollectors = () => {
 		consoleMessages = [];
 		pageErrors = [];
 		requests = [];
+		failedResponses = [];
+		failedLoads = [];
 		if (requestListener) requestListener();
 		requestListener = client.on('Network.requestWillBeSent', (params, eventSession) => {
 			if (eventSession !== session) return;
 			requests.push(params.request?.url ?? '');
 		});
 	};
+	client.on('Network.responseReceived', (params, eventSession) => {
+		if (eventSession !== session) return;
+		const status = params.response?.status ?? 0;
+		if (status >= 400) {
+			failedResponses.push({
+				url: params.response?.url ?? '',
+				status,
+				type: params.type ?? '',
+			});
+		}
+	});
+	client.on('Network.loadingFailed', (params, eventSession) => {
+		if (eventSession !== session) return;
+		if (params.canceled) return;
+		failedLoads.push({error: params.errorText ?? '', type: params.type ?? ''});
+	});
 
 	client.on('Runtime.consoleAPICalled', (params, eventSession) => {
 		if (eventSession !== session) return;
@@ -1123,6 +1321,10 @@ async function audit(options, client, session) {
 				page.imageWarmUp = {error: String(error)};
 			}
 			page.dom = await evaluate(`(${domAuditFn.toString()})()`);
+			page.fonts = page.dom.fonts;
+			page.design = await evaluate(`(${DESIGN_FN.toString()})()`);
+			page.failedResponses = [...failedResponses];
+			page.failedLoads = [...failedLoads];
 			page.imageAssets = await verifyImageAssets(options, page.dom.images?.srcs ?? []);
 			page.consoleErrors = [...consoleMessages];
 			page.pageErrors = [...pageErrors];
@@ -1151,7 +1353,11 @@ async function audit(options, client, session) {
 				page.overflow[viewport.label] = await measureOverflow();
 			}
 			await setViewport(VIEWPORTS[0]);
-			await sleep(100);
+			await evaluate(
+				`window.scrollTo({top: 0, left: 0, behavior: 'instant'}); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; true`,
+			);
+			await sleep(180);
+			page.scrollYBeforeShots = await evaluate('Math.round(window.scrollY)');
 			const desktopShot = join(screensDir, `${locale}-${routeName}-1440x900.png`);
 			await captureScreenshot(desktopShot);
 			await setViewport(VIEWPORTS[3]);
@@ -1178,6 +1384,11 @@ async function audit(options, client, session) {
 				await sleep(100);
 			} catch (error) {
 				page.textZoom200 = {error: String(error)};
+			}
+			try {
+				page.tapTargets = await evaluate(`(${TAP_TARGETS_FN.toString()})()`);
+			} catch (error) {
+				page.tapTargets = {error: String(error)};
 			}
 			results.screenshots.push(...page.screenshots);
 			await setViewport(VIEWPORTS[0]);
@@ -1265,6 +1476,132 @@ async function audit(options, client, session) {
 		return result;
 	});
 
+	await interaction('focusVisible', async () => {
+		await setViewport(VIEWPORTS[0]);
+		await navigate(`${base}/ru`);
+		await waitForHydration('main');
+		const sequence = [];
+		for (let index = 0; index < 16; index += 1) {
+			await client.send(
+				'Input.dispatchKeyEvent',
+				{type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9},
+				session,
+			);
+			await client.send(
+				'Input.dispatchKeyEvent',
+				{type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9},
+				session,
+			);
+			await sleep(70);
+			sequence.push(
+				await evaluate(`(() => {
+					const element = document.activeElement;
+					if (!element || element === document.body) return null;
+					const style = getComputedStyle(element);
+					const rect = element.getBoundingClientRect();
+					return {
+						tag: element.tagName.toLowerCase(),
+						className: (element.getAttribute('class') ?? '').slice(0, 80),
+						text: (element.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 50),
+						outlineStyle: style.outlineStyle,
+						outlineWidth: style.outlineWidth,
+						boxShadow: style.boxShadow,
+						visible:
+							rect.width > 0 &&
+							rect.height > 0 &&
+							rect.bottom > 0 &&
+							rect.top < window.innerHeight,
+					};
+				})()`),
+			);
+		}
+		return {sequence};
+	});
+
+	await interaction('scrollShots', async () => {
+		const shots = [];
+		await setViewport(VIEWPORTS[0]);
+		await navigate(`${base}/ru`);
+		await waitForHydration('main');
+		await evaluate(
+			"window.scrollTo({top: document.body.scrollHeight, left: 0, behavior: 'instant'}); true",
+		);
+		await sleep(800);
+		shots.push(await captureScreenshot(join(screensDir, 'ru-home-1440x900-bottom.png')));
+		await setViewport(VIEWPORTS[3]);
+		await navigate(`${base}/ru`);
+		await waitForHydration('main');
+		await evaluate(
+			"window.scrollTo({top: document.body.scrollHeight, left: 0, behavior: 'instant'}); true",
+		);
+		await sleep(800);
+		shots.push(await captureScreenshot(join(screensDir, 'ru-home-390x844-bottom.png')));
+		await evaluate(
+			"window.scrollTo({top: Math.round(document.body.scrollHeight * 0.5), left: 0, behavior: 'instant'}); true",
+		);
+		await sleep(600);
+		shots.push(await captureScreenshot(join(screensDir, 'ru-home-390x844-mid.png')));
+		await navigate(`${base}/be`);
+		await waitForHydration('main');
+		await evaluate(
+			"window.scrollTo({top: document.body.scrollHeight, left: 0, behavior: 'instant'}); true",
+		);
+		await sleep(800);
+		shots.push(await captureScreenshot(join(screensDir, 'be-home-390x844-bottom.png')));
+		await setViewport(VIEWPORTS[0]);
+
+		const captureSection = async (url, expression, fileName) => {
+			await navigate(url);
+			await waitForHydration('main');
+			await evaluate(expression);
+			await sleep(700);
+			shots.push(await captureScreenshot(join(screensDir, fileName)));
+		};
+		await captureSection(
+			`${base}/ru`,
+			`document.querySelector('.paper-block')?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'ru-home-manifesto-1440x900.png',
+		);
+		await captureSection(
+			`${base}/ru`,
+			`document.querySelectorAll('.band--red')[0]?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'ru-home-booking-1440x900.png',
+		);
+		await captureSection(
+			`${base}/ru/gallery`,
+			`[...document.querySelectorAll('.smallprint')].pop()?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'ru-gallery-cta-1440x900.png',
+		);
+		await captureSection(
+			`${base}/ru/visit`,
+			`[...document.querySelectorAll('.poster-title--xl')].pop()?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'ru-visit-cta-1440x900.png',
+		);
+		await captureSection(
+			`${base}/be/visit`,
+			`[...document.querySelectorAll('.poster-title--xl')].pop()?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'be-visit-cta-1440x900.png',
+		);
+		await captureSection(
+			`${base}/be/play`,
+			`document.querySelector('.poster-title--sm')?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'be-play-rules-1440x900.png',
+		);
+		await setViewport(VIEWPORTS[3]);
+		await captureSection(
+			`${base}/be/visit`,
+			`[...document.querySelectorAll('.poster-title--xl')].pop()?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'be-visit-cta-390x844.png',
+		);
+		await captureSection(
+			`${base}/be/play`,
+			`document.querySelector('.poster-title--sm')?.scrollIntoView({block: 'center', behavior: 'instant'}); true`,
+			'be-play-rules-390x844.png',
+		);
+		await setViewport(VIEWPORTS[0]);
+		return {shots};
+	});
+
 	await interaction('reducedMotion', async () => {
 		await client.send(
 			'Emulation.setEmulatedMedia',
@@ -1291,7 +1628,17 @@ async function audit(options, client, session) {
 
 function computeContrast(contrastSamples) {
 	return (contrastSamples ?? []).map((sample) => {
-		const ratio = contrastRatio(sample.foreground, sample.background);
+		const opacity = sample.opacity ?? 1;
+		const foreground =
+			opacity < 1 && sample.foreground
+				? {
+						r: sample.foreground.r * opacity + sample.background.r * (1 - opacity),
+						g: sample.foreground.g * opacity + sample.background.g * (1 - opacity),
+						b: sample.foreground.b * opacity + sample.background.b * (1 - opacity),
+						a: 1,
+					}
+				: sample.foreground;
+		const ratio = contrastRatio(foreground, sample.background);
 		const required = requiredContrast(sample);
 		return {
 			...sample,
@@ -1680,15 +2027,183 @@ function analyse(options, http, browser) {
 				);
 			}
 		}
-		for (const sample of computeContrast(page.contrast)) {
-			if (sample.pass === false) {
+		const contrast = computeContrast(page.contrast);
+		page.contrast = contrast;
+		const measurableContrast = contrast.filter(
+			(sample) => sample.ratio !== null && !sample.backgroundFromImage,
+		);
+		const contrastFailures = measurableContrast.filter((sample) => sample.pass === false);
+		page.contrastStats = {
+			total: contrast.length,
+			measurable: measurableContrast.length,
+			unmeasurable: contrast.filter((sample) => sample.backgroundFromImage).length,
+			failures: contrastFailures.length,
+			minRatio: measurableContrast.length
+				? Math.min(...measurableContrast.map((sample) => sample.ratio))
+				: null,
+		};
+		if (contrastFailures.length > 0) {
+			const groups = new Map();
+			for (const sample of contrastFailures) {
+				const key = String(sample.className || sample.tag);
+				const group = groups.get(key) ?? {worst: sample, count: 0};
+				group.count += 1;
+				if (sample.ratio < group.worst.ratio) group.worst = sample;
+				groups.set(key, group);
+			}
+			add(
+				'major',
+				'a11y-contrast',
+				`${label}: ${contrastFailures.length} text elements below WCAG AA (worst ${Math.min(
+					...contrastFailures.map((sample) => sample.ratio),
+				).toFixed(2)}:1)`,
+				label,
+			);
+			for (const group of [...groups.values()].slice(0, 5)) {
 				add(
 					'minor',
-					'a11y',
-					`${label}: ${sample.label} contrast ${sample.ratio}:1 < ${sample.required}:1`,
+					'a11y-contrast',
+					`${label}: "${group.worst.text}" (${group.worst.tag}.${group.worst.className || '—'}) ${group.worst.ratio}:1 < ${group.worst.required}:1 × ${group.count}`,
 					label,
 				);
 			}
+		}
+		for (const check of dom.fonts?.checks ?? []) {
+			if (!check.ok) {
+				add(
+					'major',
+					'typography',
+					`${label}: webfont "${check.family}" is not loaded`,
+					label,
+				);
+			}
+		}
+		const design = page.design ?? {};
+		if (design.sheets !== 1) {
+			add(
+				'major',
+				'design',
+				`${label}: ${design.sheets} .sheet elements (expected exactly 1)`,
+				label,
+			);
+		}
+		if (design.stages !== 1) {
+			add(
+				'major',
+				'design',
+				`${label}: ${design.stages} .stage backdrops (expected exactly 1)`,
+				label,
+			);
+		}
+		if ((design.blobWordmarks ?? 0) < 1) {
+			add('major', 'design', `${label}: blob MELL wordmark missing`, label);
+		}
+		if ((design.bands ?? 0) < 2) {
+			add(
+				'major',
+				'design',
+				`${label}: ${design.bands} poster bands (expected at least 2)`,
+				label,
+			);
+		}
+		if ((design.bandRed ?? 0) > 2) {
+			add(
+				'minor',
+				'design',
+				`${label}: ${design.bandRed} red bands (design rule allows 0–2)`,
+				label,
+			);
+		}
+		if ((design.ctaBars ?? 0) < 1) {
+			add('major', 'design', `${label}: black CTA bar missing`, label);
+		}
+		if ((design.posterTitles ?? 0) < 3) {
+			add(
+				'major',
+				'design',
+				`${label}: only ${design.posterTitles} condensed poster titles`,
+				label,
+			);
+		}
+		if ((design.labels ?? 0) < 5) {
+			add('minor', 'design', `${label}: only ${design.labels} : LABEL annotations`, label);
+		}
+		if ((design.tickers ?? 0) > 0 && design.tickerAriaHidden !== design.tickers) {
+			add('minor', 'a11y', `${label}: tickers are not aria-hidden`, label);
+		}
+		if (page.route === 'home') {
+			if ((design.tickers ?? 0) < 1) {
+				add('major', 'design', `${label}: home has no ★ ticker`, label);
+			}
+			if ((design.duotoneImages ?? 0) < 3) {
+				add(
+					'major',
+					'design',
+					`${label}: only ${design.duotoneImages} duotone reprints on home`,
+					label,
+				);
+			}
+			if ((design.stickers ?? 0) < 3) {
+				add('minor', 'design', `${label}: only ${design.stickers} sticker chips`, label);
+			}
+			if ((design.facts ?? 0) < 3) {
+				add('major', 'design', `${label}: giant venue facts missing`, label);
+			}
+		}
+		const clippedElements = (design.clippedType ?? []).filter((element) => element.clipped);
+		if (clippedElements.length > 0) {
+			const clipped = clippedElements[0];
+			add(
+				'major',
+				'layout',
+				`${label}: ${clippedElements.length} display element(s) clipped by an overflow ancestor (e.g. ${clipped.tag}.${clipped.className} ${clipped.scrollWidth}>${clipped.clientWidth})`,
+				label,
+			);
+		} else if ((design.clippedType ?? []).length > 0) {
+			const overflowing = design.clippedType[0];
+			add(
+				'nit',
+				'layout',
+				`${label}: ${design.clippedType.length} display element(s) overflow their box but are not clipped (e.g. ${overflowing.tag}.${overflowing.className} ${overflowing.scrollWidth}>${overflowing.clientWidth})`,
+				label,
+			);
+		}
+		const badResponses = page.failedResponses ?? [];
+		if (badResponses.length > 0) {
+			add(
+				'blocker',
+				'assets',
+				`${label}: ${badResponses.length} failed network response(s): ${badResponses
+					.slice(0, 4)
+					.map((response) => `${response.status} ${response.url}`)
+					.join(' | ')}`,
+				label,
+			);
+		}
+		if ((page.failedLoads ?? []).length > 0) {
+			add(
+				'major',
+				'assets',
+				`${label}: ${page.failedLoads.length} failed network load(s): ${page.failedLoads
+					.slice(0, 3)
+					.map((failure) => failure.error)
+					.join(', ')}`,
+				label,
+			);
+		}
+		const targets = Array.isArray(page.tapTargets) ? page.tapTargets : [];
+		const smallTargets = targets.filter((target) => target.height < 24 || target.width < 24);
+		page.tapTargetSummary = {total: targets.length, small: smallTargets.length};
+		if (smallTargets.length > 0) {
+			add(
+				'minor',
+				'a11y',
+				`${label}: ${smallTargets.length}/${targets.length} tap targets below 24px (e.g. ${smallTargets
+					.slice(0, 3)
+					.map((target) => `${target.text}:${target.width}×${target.height}`)
+					.join(', ')})`,
+				label,
+			);
 		}
 		for (const unnamed of page.accessibilityTree?.unnamedInteractive ?? []) {
 			add('major', 'a11y', `${label}: ${unnamed} without an accessible name`, label);
@@ -1738,6 +2253,25 @@ function analyse(options, http, browser) {
 			add('major', 'a11y', 'lightbox does not close on Escape', 'interaction');
 		if (!lightbox.closedState?.focusReturned)
 			add('major', 'a11y', 'lightbox does not return focus to the trigger', 'interaction');
+		const captionColour = parseCssColor(lightbox.openedState?.captionColor);
+		const dialogBackground = parseCssColor(lightbox.openedState?.dialogBackground);
+		const captionRatio =
+			captionColour && dialogBackground
+				? contrastRatio(captionColour, dialogBackground)
+				: null;
+		if (lightbox.openedState) {
+			lightbox.openedState.captionRatio =
+				captionRatio === null ? null : Math.round(captionRatio * 100) / 100;
+			const captionRequired = (lightbox.openedState.captionFontSize ?? 16) >= 24 ? 3 : 4.5;
+			if (captionRatio !== null && captionRatio < captionRequired) {
+				add(
+					'major',
+					'a11y-contrast',
+					`lightbox caption contrast ${lightbox.openedState.captionRatio}:1 < ${captionRequired}:1 (${lightbox.openedState.captionColor} on ${lightbox.openedState.dialogBackground})`,
+					'interaction',
+				);
+			}
+		}
 	}
 	if (interactions.languageSwitch?.error) {
 		add(
@@ -1758,14 +2292,65 @@ function analyse(options, http, browser) {
 			);
 		}
 	}
-	const reduced = interactions.reducedMotion;
-	if (reduced && reduced.trackAnimation && reduced.trackAnimation !== 'none') {
-		add(
-			'minor',
-			'a11y',
-			`marquee still animates under prefers-reduced-motion: ${reduced.trackAnimation}`,
-			'interaction',
+	const focus = interactions.focusVisible;
+	if (focus?.error) {
+		add('major', 'a11y', `focus audit failed: ${focus.error}`, 'interaction');
+	} else if (focus?.sequence) {
+		const first = focus.sequence[0];
+		if (!first || !String(first.className).includes('skip-link')) {
+			add(
+				'major',
+				'a11y',
+				`first Tab target is not the skip link (${first ? `${first.tag}.${first.className}` : 'none'})`,
+				'interaction',
+			);
+		} else if (!first.visible) {
+			add('major', 'a11y', 'skip link is not visible when focused', 'interaction');
+		}
+		const withoutIndicator = focus.sequence.filter(
+			(item) =>
+				item &&
+				!(
+					(item.outlineStyle !== 'none' && item.outlineWidth !== '0px') ||
+					(item.boxShadow && item.boxShadow !== 'none')
+				),
 		);
+		if (withoutIndicator.length > 0) {
+			add(
+				'major',
+				'a11y',
+				`${withoutIndicator.length} focused elements have no visible focus indicator (e.g. ${withoutIndicator
+					.slice(0, 3)
+					.map((item) => `${item.tag}.${item.className}`)
+					.join(', ')})`,
+				'interaction',
+			);
+		}
+	}
+	const reduced = interactions.reducedMotion;
+	if (reduced) {
+		for (const key of ['tickerAnimation', 'marqueeAnimation']) {
+			if (reduced[key] && reduced[key] !== 'none') {
+				add(
+					'major',
+					'a11y',
+					`${key} still animates under prefers-reduced-motion: ${reduced[key]}`,
+					'interaction',
+				);
+			}
+		}
+		const running = reduced.runningAnimations ?? [];
+		if (running.length > 0) {
+			add(
+				'minor',
+				'a11y',
+				`${running.length} animations still running under prefers-reduced-motion (e.g. ${running
+					.slice(0, 3)
+					.map((animation) => animation.className || animation.tag)
+					.join(', ')})`,
+				'interaction',
+			);
+		}
 	}
 	return {findings, interactions};
 }
@@ -1779,19 +2364,40 @@ function printSummary(result) {
 	const contrast = pages.flatMap((page) =>
 		(page.contrast ?? []).map((sample) => ({...sample, page: `${page.locale}/${page.route}`})),
 	);
-	const measured = contrast
-		.map((sample) => {
-			const ratio = contrastRatio(sample.foreground, sample.background);
-			return {...sample, ratio, required: requiredContrast(sample)};
-		})
-		.filter((sample) => sample.ratio !== null);
-	const failing = measured.filter(
-		(sample) => !sample.backgroundFromImage && sample.ratio < sample.required,
+	const measured = contrast.filter(
+		(sample) => sample.ratio !== null && !sample.backgroundFromImage,
 	);
-	console.log(`contrast samples: ${measured.length}, below threshold: ${failing.length}`);
-	for (const sample of failing) {
+	const failing = measured.filter((sample) => sample.pass === false);
+	console.log(
+		`contrast samples: ${contrast.length} (measurable ${measured.length}, min ${measured.length ? Math.min(...measured.map((sample) => sample.ratio)).toFixed(2) : '—'}:1, unmeasurable-over-photo ${contrast.length - measured.length}), below threshold: ${failing.length}`,
+	);
+	for (const sample of failing.slice(0, 12)) {
 		console.log(
-			`  contrast ${sample.page} ${sample.label}: ${sample.ratio.toFixed(2)} < ${sample.required}`,
+			`  contrast ${sample.page} "${sample.text}" (${sample.className}): ${sample.ratio.toFixed(2)} < ${sample.required}`,
+		);
+	}
+	const unloadedFonts = pages.flatMap((page) =>
+		(page.dom?.fonts?.checks ?? [])
+			.filter((check) => !check.ok)
+			.map((check) => `${page.locale}/${page.route}:${check.family}`),
+	);
+	console.log(`unloaded webfonts: ${unloadedFonts.length ? unloadedFonts.join(', ') : 'none'}`);
+	const tapTotals = pages.reduce(
+		(accumulator, page) => ({
+			total: accumulator.total + (page.tapTargetSummary?.total ?? 0),
+			small: accumulator.small + (page.tapTargetSummary?.small ?? 0),
+		}),
+		{total: 0, small: 0},
+	);
+	console.log(`tap targets: ${tapTotals.total}, below 24px: ${tapTotals.small}`);
+	const focus = result.interactions?.focusVisible;
+	console.log(
+		`first Tab target: ${focus?.sequence?.[0] ? `${focus.sequence[0].tag}.${focus.sequence[0].className}` : 'not recorded'}`,
+	);
+	const homeDesign = pages.find((page) => page.locale === 'ru' && page.route === 'home')?.design;
+	if (homeDesign) {
+		console.log(
+			`poster inventory (ru home): sheet ${homeDesign.sheets}, stage ${homeDesign.stages}, bands ${homeDesign.bands} (paper ${homeDesign.bandPaper}/ink ${homeDesign.bandInk}/red ${homeDesign.bandRed}), blob ${homeDesign.blobWordmarks}, tickers ${homeDesign.tickers}, stickers ${homeDesign.stickers}, cta-bars ${homeDesign.ctaBars}, duotone ${homeDesign.duotoneImages}, tables ${homeDesign.tables}`,
 		);
 	}
 	const severityOrder = {blocker: 0, major: 1, minor: 2, nit: 3};
