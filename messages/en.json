@@ -53,7 +53,15 @@
 		"priceNote": "The full menu and prices are in the venue and over the phone.",
 		"backHome": "Back home"
 	},
-	"weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+	"weekdays": [
+		"Mon",
+		"Tue",
+		"Wed",
+		"Thu",
+		"Fri",
+		"Sat",
+		"Sun"
+	],
 	"home": {
 		"hero": {
 			"kicker": "Lounge bar · Volkovysk",
@@ -119,7 +127,15 @@
 			"kicker": "Kitchen and bar",
 			"title": "Draniki, burgers and cocktails",
 			"lead": "The kitchen runs all evening: draniki, burgers, pizza, pasta and meat. At the bar — cocktails, beer, lemonades, coffee and milkshakes.",
-			"tags": ["Draniki", "Burgers", "Pizza", "Pasta", "Hookah", "Cocktails", "Coffee"],
+			"tags": [
+				"Draniki",
+				"Burgers",
+				"Pizza",
+				"Pasta",
+				"Hookah",
+				"Cocktails",
+				"Coffee"
+			],
 			"cta": "View the menu",
 			"caption": "This is what an evening at Mell looks like"
 		},
@@ -133,7 +149,12 @@
 			"kicker": "Occasions",
 			"title": "A birthday, a corporate party or just a Thursday",
 			"lead": "Gather your group — we will help with the booking, the table and the mood.",
-			"items": ["Birthdays", "Corporate parties", "Billiards tournaments", "Game nights"],
+			"items": [
+				"Birthdays",
+				"Corporate parties",
+				"Billiards tournaments",
+				"Game nights"
+			],
 			"cta": "Formats and booking"
 		},
 		"visit": {
@@ -151,7 +172,7 @@
 	},
 	"play": {
 		"meta": {
-			"title": "Play — billiards, PS5 and table football at Mell",
+			"title": "Play — billiards, PS5 and table football",
 			"description": "Russian billiards and American pool on red and green cloth, PlayStation 5 and table football at the Mell lounge bar in Volkovysk. Table bookings: +375 33 992 44 44."
 		},
 		"hero": {
@@ -201,7 +222,12 @@
 				}
 			],
 			"gamesLabel": "What we play most",
-			"games": ["GTA VI", "EA Sports FC 27", "EA Sports UFC 6", "Board games"],
+			"games": [
+				"GTA VI",
+				"EA Sports FC 27",
+				"EA Sports UFC 6",
+				"Board games"
+			],
 			"note": "Want your own game? Tell us in advance and we will set it up."
 		},
 		"football": {
@@ -251,7 +277,7 @@
 	},
 	"menuPage": {
 		"meta": {
-			"title": "Menu — kitchen, bar and hookah at Mell",
+			"title": "Menu — kitchen, bar and hookah",
 			"description": "Kitchen and bar of the Mell lounge bar in Volkovysk: draniki, burgers, pizza, pasta, meat, cocktails, beer, lemonades, coffee and hookah."
 		},
 		"hero": {
@@ -351,7 +377,7 @@
 	},
 	"eventsPage": {
 		"meta": {
-			"title": "Events — birthdays, corporate parties and tournaments at Mell",
+			"title": "Events — birthdays, corporate parties and tournaments",
 			"description": "Events at the Mell lounge bar in Volkovysk: birthdays, corporate parties, billiards tournaments and PS5 game nights."
 		},
 		"hero": {
@@ -411,7 +437,7 @@
 	},
 	"galleryPage": {
 		"meta": {
-			"title": "Gallery — what Mell in Volkovysk looks like",
+			"title": "Gallery — interiors, billiards and evenings",
 			"description": "Photographs of the Mell lounge bar: red and green cloth, PlayStation 5, the bar, the kitchen and the atmosphere of an evening in Volkovysk."
 		},
 		"hero": {
@@ -474,7 +500,7 @@
 	},
 	"visitPage": {
 		"meta": {
-			"title": "Contacts and address — Mell, Volkovysk, 19B Zenitchikov Street",
+			"title": "Contacts and address — Volkovysk, 19B Zenitchikov Street",
 			"description": "How to find the Mell lounge bar in Volkovysk: 19B Zenitchikov Street, opening hours (Mon, Thu–Sun from 14:00, Tue–Wed closed), table bookings +375 33 992 44 44, Instagram."
 		},
 		"hero": {
