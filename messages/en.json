@@ -53,15 +53,112 @@
 		"priceNote": "The full menu and prices are in the venue and over the phone.",
 		"backHome": "Back home"
 	},
-	"weekdays": [
-		"Mon",
-		"Tue",
-		"Wed",
-		"Thu",
-		"Fri",
-		"Sat",
-		"Sun"
-	],
+	"weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+	"poster": {
+		"shared": {
+			"eyebrow": ["PLAY", "UNWIND", "COME BACK"],
+			"kickerLine1": "LOUNGE BAR",
+			"kickerLine2": "NEW FORMAT",
+			"captions": [
+				"RED AND GREEN CLOTH",
+				"PS5",
+				"TABLE FOOTBALL",
+				"HOOKAH AND BAR",
+				"A MOOD OF OUR OWN"
+			],
+			"giantLabels": ["VOLKOVYSK", "HOURS", "BOOKING", "ADDRESS"],
+			"smallPrintHead": "WHAT WE DO : BILLIARDS : PS5 : TABLE FOOTBALL : KITCHEN : BAR",
+			"ctaBar": "BOOK A TABLE",
+			"ctaBarNote": "BY PHONE OR ON INSTAGRAM",
+			"ticker": [
+				"BILLIARDS",
+				"PS5",
+				"TABLE FOOTBALL",
+				"HOOKAH",
+				"KITCHEN",
+				"BAR",
+				"TIL 02:00 FRI–SAT",
+				"VOLKOVYSK"
+			],
+			"annotations": [
+				": BOOKING BY PHONE",
+				": RED AND GREEN CLOTH",
+				": TWO TABLES — RUSSIAN AND AMERICAN",
+				": FRIDAY AND SATURDAY — TILL 02:00",
+				": CLOSED TUE–WED",
+				": GOOD FOR BIRTHDAYS AND CORPORATE PARTIES"
+			],
+			"experienceStickers": ["BILLIARDS", "PS5", "TABLE FOOTBALL", "HOOKAH AND BAR"],
+			"notes": ["billiards is chess in motion", "there's a table for you — just call"]
+		},
+		"home": {
+			"eyebrow": "BILLIARDS · PS5 · HOOKAH",
+			"sectionLabels": [
+				": ABOUT",
+				": WHAT'S INSIDE",
+				": KITCHEN AND BAR",
+				": ATMOSPHERE",
+				": OCCASIONS",
+				": HOW TO FIND US"
+			],
+			"visitNote": ": FOLLOW THE RED LIGHT, 19B ZENITCHIKOV"
+		},
+		"play": {
+			"eyebrow": "PLAY",
+			"sectionLabels": [": BILLIARDS", ": PLAYSTATION 5", ": TABLE FOOTBALL", ": BOOKING"],
+			"annotations": [
+				": PLAY FOR AN HOUR OR LONGER",
+				": RUSSIAN AND AMERICAN TABLES",
+				": BOOK AHEAD ON FRIDAY AND SATURDAY"
+			],
+			"rulesTitle": "BOOKING RULES",
+			"rules": [
+				"CALL OR MESSAGE US ON INSTAGRAM",
+				"GIVE THE DAY, TIME AND GROUP SIZE",
+				"COME OVER — THE TABLE IS WAITING"
+			]
+		},
+		"menu": {
+			"eyebrow": "MENU AND BAR",
+			"sectionLabels": [": KITCHEN", ": BAR", ": HOOKAH"],
+			"lines": ["THE MENU CHANGES — ASK FOR TODAY'S", "THE FULL MENU IS IN THE VENUE"],
+			"note": ": PRICES ARE IN THE VENUE AND OVER THE PHONE"
+		},
+		"events": {
+			"eyebrow": "GATHER",
+			"stickers": ["TOURNAMENTS", "BIRTHDAYS", "CORPORATE PARTIES", "GAME NIGHTS"],
+			"note": ": EVENT DATES — ON INSTAGRAM",
+			"sectionLabels": [": FORMATS", ": THREE STEPS"]
+		},
+		"gallery": {
+			"eyebrow": "LOOK",
+			"note": ": MORE PHOTOS ON INSTAGRAM",
+			"counter": "12 FRAMES FROM THE ROOM"
+		},
+		"visit": {
+			"eyebrow": "FIND US",
+			"columns": ["ADDRESS", "HOURS", "BOOKING", "INSTAGRAM"],
+			"note": ": RED LIGHT — 19B"
+		},
+		"footer": {
+			"columns": ["ABOUT", "CONTACTS", "ADDRESS", "MENU", "EVENTS", "GALLERY", "SOCIALS"],
+			"giantLine": "SOMETIMES THE BEST EVENING STARTS WITH ONE SHOT",
+			"closingKicker": "A PLACE TO PLAY WITHOUT THE PRESSURE"
+		},
+		"booking": {
+			"title": "HOW TO BOOK A TABLE",
+			"steps": ["CALL US", "PICK A TABLE", "COME OVER AND PLAY"],
+			"footerNote": "FRIDAY AND SATURDAY — BOOK AHEAD",
+			"sticker": "BOOKING"
+		},
+		"hours": {
+			"dayLabel": "DAY",
+			"hoursLabel": "HOURS",
+			"closedLabel": "CLOSED",
+			"note": "CLOSED TUE–WED",
+			"lateNote": "FRI–SAT TILL 02:00"
+		}
+	},
 	"home": {
 		"hero": {
 			"kicker": "Lounge bar · Volkovysk",
@@ -127,15 +224,7 @@
 			"kicker": "Kitchen and bar",
 			"title": "Draniki, burgers and cocktails",
 			"lead": "The kitchen runs all evening: draniki, burgers, pizza, pasta and meat. At the bar — cocktails, beer, lemonades, coffee and milkshakes.",
-			"tags": [
-				"Draniki",
-				"Burgers",
-				"Pizza",
-				"Pasta",
-				"Hookah",
-				"Cocktails",
-				"Coffee"
-			],
+			"tags": ["Draniki", "Burgers", "Pizza", "Pasta", "Hookah", "Cocktails", "Coffee"],
 			"cta": "View the menu",
 			"caption": "This is what an evening at Mell looks like"
 		},
@@ -149,12 +238,7 @@
 			"kicker": "Occasions",
 			"title": "A birthday, a corporate party or just a Thursday",
 			"lead": "Gather your group — we will help with the booking, the table and the mood.",
-			"items": [
-				"Birthdays",
-				"Corporate parties",
-				"Billiards tournaments",
-				"Game nights"
-			],
+			"items": ["Birthdays", "Corporate parties", "Billiards tournaments", "Game nights"],
 			"cta": "Formats and booking"
 		},
 		"visit": {
@@ -222,12 +306,7 @@
 				}
 			],
 			"gamesLabel": "What we play most",
-			"games": [
-				"GTA VI",
-				"EA Sports FC 27",
-				"EA Sports UFC 6",
-				"Board games"
-			],
+			"games": ["GTA VI", "EA Sports FC 27", "EA Sports UFC 6", "Board games"],
 			"note": "Want your own game? Tell us in advance and we will set it up."
 		},
 		"football": {

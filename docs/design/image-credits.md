@@ -29,6 +29,17 @@ python3 scripts/fetch-and-optimize-images.py
 python3 scripts/fetch-and-optimize-images.py --check
 ```
 
+## v2 poster treatment (duotone / halftone)
+
+The v2 "printed poster sheet" art direction reprints selected photographs as
+ink↔red and ink↔cream duotone/halftone variants. Those variants are **derived
+at build/render time from the same 24 WebP files listed below** — they are not
+new photography and do not need separate source credits: the post code, date and
+usage of each derivative follow its base file exactly. If the design introduces a
+new committed derivative file (e.g. a pre-baked halftone WebP), add one row to the
+table with `derived from <base>.webp` in the scene/edits columns. Cropping,
+exposure and watermark-removal rules apply unchanged to the derivatives.
+
 ## Asset table (24 files)
 
 `GALLERY` order below is the order in `src/content/media.ts` and in

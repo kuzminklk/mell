@@ -17,7 +17,9 @@ This file is the glossary and the tone contract for all three catalogues.
    adaptations of the Russian — same information, same tone, **not** word-for-word.
 3. A key exists in all three files with identical structure, array lengths and
    ICU placeholders. Run `pnpm check:i18n` after any change; it fails on shape
-   drift, empty strings and leftover placeholder copy.
+   drift, empty strings and leftover placeholder copy. The v2 `poster` namespace
+   is additive: it carries the short printed-caps poster material and never
+   replaces the long-form copy (see §3).
 4. Venue facts are not translation: phone, `tel:` href, coordinates, map URLs,
    opening hours and image dimensions live in `src/lib/site.ts`,
    `src/content/venue.ts` and `src/content/media.ts`. The only translated venue
@@ -49,7 +51,72 @@ This file is the glossary and the tone contract for all three catalogues.
 - **Brand stays Latin.** `Mell` / `MELL` / `PS5` / `PlayStation 5` / game titles
   are never transliterated.
 
-## 3. Glossary (RU → BE → EN)
+## 3. Poster copy (v2 art direction)
+
+The v2 site is a dense printed poster sheet: copy is **typographic material**, not
+paragraphs. The `poster` namespace mirrors the poster devices (annotations,
+stickers, tickers, table labels, small print). It is **additive** — it never
+replaces the long-form keys in `home`, `play`, `menuPage`, `eventsPage`,
+`galleryPage`, `visitPage`, `footer`.
+
+Rules for `poster.*` strings:
+
+- **Caps-first, short, no full stop.** Write RU/BE in uppercase and EN in printed
+  uppercase/title form; the string must work set in condensed caps. Keep to about
+  8 words (the small-print lines are the only longer ones). No terminal periods,
+  no exclamation marks.
+- **Poster grammar.** Noun phrases, infinitive/imperative fragments and colon
+  annotations — not sentences with subordinate clauses. Printed annotations start
+  with `": "` and read as marginalia, e.g. RU `": КРАСНОЕ И ЗЕЛЁНОЕ СУКНО"`,
+  EN `": RED AND GREEN CLOTH"`.
+- **Facts never live in poster strings.** Phone, address, coordinates, hours
+  numbers and the copyright line come from `site.ts` / `venue.ts`; only their
+  labels are translated (`poster.shared.giantLabels`, `poster.hours.*`,
+  `poster.visit.columns`). No prices, no event dates, no reviews.
+- **CTA bar and ticker are chrome.** `poster.shared.ctaBar` is the word only — the
+  `→ … ←` arrows are drawn by CSS. `poster.shared.ticker[i]` are plain words; the
+  component inserts `★`. Never put arrows, stars or slashes inside these strings.
+- **Sticker labels are single nouns.** `poster.shared.experienceStickers`,
+  `poster.events.stickers` and `poster.footer.columns` are chips, not sentences;
+  `poster.booking.sticker` is the short word on the starburst stamp.
+- **Numbered chips add their own numbers.** `poster.booking.steps`,
+  `poster.play.rules` and the `rules` lines are text without "1./2./3." — the
+  component draws the numbered circles.
+- **Handwritten notes are lowercase.** `poster.shared.notes` are Caveat lines
+  (~4–7 words), human and fact-free, e.g. RU "бильярд — это шахматы в движении",
+  EN "billiards is chess in motion".
+- **The giant footer line** is one venue-true, playful sentence (≤ 12 words), no
+  superlatives or unverified claims: RU "ИНОГДА ЛУЧШИЙ ВЕЧЕР НАЧИНАЕТСЯ С ОДНОГО
+  УДАРА", BE "ІНОДЫ ЛЕПШЫ ВЕЧАР ПАЧЫНАЕЦЦА З АДНАГО ЎДАРУ", EN "SOMETIMES THE
+  BEST EVENING STARTS WITH ONE SHOT".
+- **Locale caps for closed days:** RU `ВТ И СР — ВЫХОДНЫЕ`, BE `АЎ І СР —
+ВЫХАДНЫЯ`, EN `CLOSED TUE–WED`; the table cell word is
+  `poster.hours.closedLabel` (caps), while the sentence-case UI label remains
+  `common.closed`.
+- **No Cyrillic in EN**; brand/product names stay Latin (`PS5`, `Instagram`,
+  `GTA VI`, `EA Sports FC 27`, `EA Sports UFC 6`). BE keeps the orthography rules
+  in §8 — printing in caps does not change spelling (still `БІЛЬЯРД`, not `БИЛЬЯРД`).
+
+Poster key map (identical shape in all three catalogues, arrays consumed by index
+— reordering or resizing an array requires a matching component change):
+
+| Group            | Keys                                                                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `poster.shared`  | `eyebrow[3]`, `kickerLine1`, `kickerLine2`, `captions[5]`, `giantLabels[4]`, `smallPrintHead`, `ctaBar`, `ctaBarNote`, `ticker[8]`, `annotations[6]`, `experienceStickers[4]`, `notes[2]` |
+| `poster.home`    | `eyebrow`, `sectionLabels[6]`, `visitNote`                                                                                                                                                |
+| `poster.play`    | `eyebrow`, `sectionLabels[4]`, `annotations[3]`, `rulesTitle`, `rules[3]`                                                                                                                 |
+| `poster.menu`    | `eyebrow`, `sectionLabels[3]`, `lines[2]`, `note`                                                                                                                                         |
+| `poster.events`  | `eyebrow`, `stickers[4]`, `note`, `sectionLabels[2]`                                                                                                                                      |
+| `poster.gallery` | `eyebrow`, `note`, `counter`                                                                                                                                                              |
+| `poster.visit`   | `eyebrow`, `columns[4]`, `note`                                                                                                                                                           |
+| `poster.footer`  | `columns[7]`, `giantLine`, `closingKicker`                                                                                                                                                |
+| `poster.booking` | `title`, `steps[3]`, `footerNote`, `sticker`                                                                                                                                              |
+| `poster.hours`   | `dayLabel`, `hoursLabel`, `closedLabel`, `note`, `lateNote`                                                                                                                               |
+
+The poster booking block is shared between home and `/play`; `/visit` reuses the
+poster labels while its values stay in `site.ts` / `venue.ts`.
+
+## 4. Glossary (RU → BE → EN)
 
 | Russian                                    | Belarusian                         | English                      | Notes                                                                                             |
 | ------------------------------------------ | ---------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -105,7 +172,7 @@ This file is the glossary and the tone contract for all three catalogues.
 | стол на час                                | стол на гадзіну                    | an hour at the table         |                                                                                                   |
 | шахматы в движении                         | шахматы ў руху                     | chess in motion              | Verbatim venue quote; keep the metaphor                                                           |
 
-## 4. Name and brand handling
+## 5. Name and brand handling
 
 - The site/wordmark is **MELL** (uppercase, Unbounded, decorative). In prose the
   venue is **Mell** (RU/BE prose may also say "Мелл"/"Мелл" only if quoting the
@@ -118,7 +185,7 @@ This file is the glossary and the tone contract for all three catalogues.
 - Attribution lines ("Фото — @cafe_mell_loungebar", "Design and development —
   Digital Belarus") keep names in Latin except the connective words.
 
-## 5. Numbers, dates and formats
+## 6. Numbers, dates and formats
 
 - Phone format everywhere: `+375 33 992 44 44` (link `tel:+375339924444`).
 - Coordinates: `53.153548, 24.458292` (same in all locales).
@@ -126,13 +193,14 @@ This file is the glossary and the tone contract for all three catalogues.
   printed as `00:00`/`02:00`, never "midnight".
 - Weekday labels (index 0 = Monday): RU `Пн Вт Ср Чт Пт Сб Вс`;
   BE `Пн Аў Ср Чц Пт Сб Нд`; EN `Mon Tue Wed Thu Fri Sat Sun`.
-- "Closed" is rendered from `common.closed`, not typed into the table component.
+- "Closed" is rendered from `common.closed` (sentence case) or
+  `poster.hours.closedLabel` (printed-caps tables), never typed into a component.
 - Compact hours label (`common.openFrom`): RU "Пн, Чт–Вс с 14:00";
   BE "Пн, Чц–Нд з 14:00"; EN "Mon, Thu–Sun from 14:00".
 - The copyright year is 2026 in all locales (matches the project year).
 - No dates of events are ever published (see content policy).
 
-## 6. Gallery captions and alt text
+## 7. Gallery captions and alt text
 
 `galleryPage.items` is ordered exactly like `GALLERY` in
 `src/content/media.ts` (12 items). Captions are short handwritten annotations
@@ -140,9 +208,11 @@ This file is the glossary and the tone contract for all three catalogues.
 in that locale. When a photo changes, its `alt`/`caption` must be rewritten in
 all three catalogues — the frontend reuses `items[0]`, `[2]`, `[8]`, `[10]`,
 `[11]` for the hero and experience cards, so those five indices are especially
-sensitive. Full mapping: [image credits](../design/image-credits.md).
+sensitive. The poster band adds `poster.gallery.note` (where to see more) and
+`poster.gallery.counter` (the printed "12 frames" note). Full mapping:
+[image credits](../design/image-credits.md).
 
-## 7. Belarusian orthography checklist
+## 8. Belarusian orthography checklist
 
 - Use `ў` after vowels ("у нас" → "у нас", but "на ўсе" → depends on position;
   "будзе ў" etc.), `і` never `и`, `ё` where etymologically present
@@ -157,7 +227,7 @@ sensitive. Full mapping: [image credits](../design/image-credits.md).
 - Weekday abbreviation `Аў` (аўторак) and `Чц` (чацвер) are correct; do not use
   Russian `Вт`/`Чт` in BE.
 
-## 8. English checklist
+## 9. English checklist
 
 - No calques from Russian: "billiard club" → "billiards club" only if needed;
   "lounge bar" is fine; "hookah" not "hookah bar"; "table booking" not "reservation
