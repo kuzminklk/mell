@@ -1,0 +1,195 @@
+# Vercel deployment runbook
+
+Operational runbook for publishing the Mell lounge-bar site on Vercel from the standalone GitHub repository. It is written for the shared team infrastructure and contains **no secret values** — credentials live outside the repository (see [Authentication](#authentication)).
+
+- **Repository:** <https://github.com/kuzminklk/mell> (public, default branch `main`)
+- **Clone URLs:** `https://github.com/kuzminklk/mell.git` (HTTPS) — `git@github.com:kuzminklk/mell.git` (SSH)
+- **Vercel account:** `kuzminklk`, scope/team: `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)
+- **Project name:** `mell-lounge`
+- **App root:** the repository root (`./`). The repository is the standalone Next.js application; the parent monorepo path `web/mell` is **not** a Vercel root directory.
+- **Production URL:** <https://mell-lounge.vercel.app> — confirmed canonical production domain (verified 2026-12-10).
+
+## Launch status
+
+Launched 2026-12-10. The Vercel project `mell-lounge` exists in team `kuzminklk-projects`, is connected to `kuzminklk/mell` (production branch `main`) and serves the production deployment. Live checks on 2026-12-10: `/` returns `307` to `/ru`; all 18 locale × route URLs return `200`; `/ru` serves `<html lang="ru">`, the localized title, canonical `https://mell-lounge.vercel.app/ru` and `hreflang` alternates for `ru`/`be`/`en` pointing at the production domain; the sitemap lists 18 URLs and `robots.txt` references it.
+
+| Item              | Status                                                                        |
+| ----------------- | ----------------------------------------------------------------------------- |
+| GitHub repository | <https://github.com/kuzminklk/mell> (public, default branch `main`) — created |
+| Vercel project    | `mell-lounge`, team `kuzminklk-projects` — created                            |
+| Git integration   | connected; production branch `main`; every push to `main` builds production   |
+| First deployment  | `READY`; live production checks passed on 2026-12-10                          |
+| Production URL    | **<https://mell-lounge.vercel.app>** — canonical production domain            |
+
+## Prerequisites
+
+| Requirement     | Value / note                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub CLI      | authenticated as `kuzminklk`; repository public, default branch `main`                                                          |
+| Node.js         | 24.x (Next.js 16 requires Node ≥ 20.9; local and Vercel builds use Node 24)                                                     |
+| pnpm            | 11.2.2 — pinned via `"packageManager": "pnpm@11.2.2"` in `package.json`                                                         |
+| Vercel CLI      | run ephemeral with `pnpm dlx vercel@latest`; do **not** add it to `package.json`                                                |
+| Vercel account  | `kuzminklk` with TOTP 2FA; team `kuzminklk-projects` shared with the sibling projects                                           |
+| GitHub ↔ Vercel | the Vercel GitHub App is already authorised for `kuzminklk`; every other project deploys from a public `kuzminklk/*` repository |
+
+The local directories `.next/`, `node_modules/`, `.vercel/` and `.cache/` are git-ignored and must never be committed.
+
+## Authentication
+
+### Token
+
+- **Path:** `~/.config/digital-belarus/vercel-token` — outside the repository, directory mode `700`, file mode `600`. The path may be referenced in documentation; the value must never be printed, pasted, logged or committed.
+- **Scope:** account `kuzminklk` with access to team `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`).
+- **Sanity check:**
+
+    ```bash
+    VERCEL_TOKEN="$(cat ~/.config/digital-belarus/vercel-token)" pnpm dlx vercel@latest whoami
+    # expected: kuzminklk
+    VERCEL_TOKEN="$(cat ~/.config/digital-belarus/vercel-token)" \
+      pnpm dlx vercel@latest list --scope kuzminklk-projects
+    ```
+
+- **Known limitation (shared credential):** Vercel treats CLI production deployments and token creation as sensitive actions and may answer `Challenge required` with a TOTP prompt for this session credential. Do not retry or try to bypass it — deploy through the Git integration (push to `main`); a project deploy hook is optional and not configured here. Read/manage CLI calls (`whoami`, `list`, `inspect`, `link`) work.
+- **Durable token:** if the account owner rotates the credential, create a new token in the Vercel dashboard (<https://vercel.com/account/settings/tokens>) scoped to team `kuzminklk-projects`, no expiration, store it at the same path with mode `600`. Never commit it.
+
+### Deploy hook (not configured)
+
+No deploy hook is configured for this project: the Git integration is the deployment path. Git-integrated builds need no hook. If a project deploy hook is created for manual replays of `main`, store its URL outside the repository under `~/.config/digital-belarus/` (mode `600`, project-specific file name) and never commit it. Manage hooks in the dashboard: Project → Settings → Git → Deploy Hooks.
+
+## First deploy (completed 2026-12-10 — kept as reference for fresh environments)
+
+The production launch used Option A: the repository was pushed, imported into Vercel and connected through the Git integration, and every later push to `main` deploys production. The steps below are the reproducible procedure for a fresh environment.
+
+### Option A — GitHub integration + push (recommended, token-free)
+
+1. Ensure `main` is pushed:
+
+    ```bash
+    git remote add origin git@github.com:kuzminklk/mell.git
+    git push -u origin main
+    ```
+
+2. In the Vercel dashboard: **Add New… → Project → Import Git Repository → `kuzminklk/mell` → Import**.
+3. Use the settings in [Project settings](#project-settings): framework auto-detects as Next.js, root directory `./`, no environment variables.
+4. **Deploy**. Every later push to `main` produces a production deployment; other branches produce preview deployments.
+
+### Option B — CLI (blocked for production on the shared session token)
+
+Only reference material: if a durable token is issued and the TOTP challenge no longer applies, the sequence is:
+
+```bash
+export VERCEL_TOKEN="$(cat ~/.config/digital-belarus/vercel-token)"
+pnpm dlx vercel@latest whoami
+pnpm dlx vercel@latest deploy --prod --yes --scope kuzminklk-projects --project mell-lounge --create-if-missing
+pnpm dlx vercel@latest link --project mell-lounge --scope kuzminklk-projects --yes
+pnpm dlx vercel@latest git connect --scope kuzminklk-projects
+```
+
+With the current shared credential this fails with `Challenge required` — use Option A instead.
+
+## Project settings
+
+| Setting               | Value                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| Team / scope          | `kuzminklk-projects`                                                                          |
+| Project name          | `mell-lounge`                                                                                 |
+| Framework preset      | **Next.js** (auto-detected)                                                                   |
+| Root Directory        | **`./`** — the repository is the app; do not enter a monorepo path                            |
+| Build Command         | `pnpm build` (auto-detected)                                                                  |
+| Install Command       | `pnpm install` (auto-detected from `pnpm-lock.yaml` + `packageManager`)                       |
+| Output Directory      | `.next` (Next.js default, leave empty)                                                        |
+| Node.js Version       | **24.x** (Next.js 16 requires Node ≥ 20.9)                                                    |
+| Production Branch     | `main`                                                                                        |
+| Environment Variables | **none required** — no backend, no analytics, no third-party scripts                          |
+| Git integration       | connected to `kuzminklk/mell`, production branch `main`                                       |
+| Domains               | `mell-lounge.vercel.app` (canonical; a custom domain can be added later in Project → Domains) |
+
+### Canonical host
+
+`src/lib/site.ts` resolves the site URL from `NEXT_PUBLIC_SITE_URL` when set, otherwise from the Vercel build environment (`VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL`), otherwise `https://mell-lounge.vercel.app`. Canonical links, `hreflang` and `og:url` therefore follow the production domain with no code change. To pin a domain explicitly, set `NEXT_PUBLIC_SITE_URL` in Project → Settings → Environment Variables and redeploy.
+
+## Post-deploy verification
+
+Wait until the deployment is `READY`, then verify every route and locale:
+
+```bash
+# deployment state and URL
+pnpm dlx vercel@latest list --scope kuzminklk-projects
+pnpm dlx vercel@latest inspect <deployment-url>
+
+# redirect: / -> /ru (302/307)
+curl -sS -o /dev/null -w "/ -> %{http_code} %{redirect_url}\n" https://mell-lounge.vercel.app/
+
+# every route x locale (18 URLs) must return 200
+for locale in ru be en; do
+  for route in "" "/play" "/menu" "/events" "/gallery" "/visit"; do
+    curl -sS -o /dev/null -w "/$locale$route -> %{http_code}\n" \
+      "https://mell-lounge.vercel.app/$locale$route"
+  done
+done
+
+# locale shell, title, canonical and hreflang
+curl -sS https://mell-lounge.vercel.app/ru | grep -oE '<html lang="[^"]+"'
+curl -sS https://mell-lounge.vercel.app/ru | grep -oE '<title>[^<]+' | head -1
+curl -sS https://mell-lounge.vercel.app/ru | grep -oE '<link rel="canonical"[^>]*>'
+curl -sS https://mell-lounge.vercel.app/ru | grep -oE '<link rel="alternate"[^>]*hreflang[^>]*>' | head -5
+
+# sitemap lists 18 URLs and robots points to it
+curl -sS https://mell-lounge.vercel.app/sitemap.xml | grep -c '<loc>'
+curl -sS https://mell-lounge.vercel.app/robots.txt
+```
+
+Also check the unknown-route 404 (`/ru/does-not-exist`), the localized not-found page and that no console errors appear in a browser pass. Results belong in the launch QA report: [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md).
+
+## Rollback
+
+Rollbacks are instant — production is re-pointed to a previous immutable deployment.
+
+### Dashboard (fastest; no TOTP challenge)
+
+Project → **Deployments** → open the last known-good `READY` production deployment → **⋯ → Promote to Production** (or **Instant Rollback** in the banner after a failed deploy).
+
+### CLI
+
+```bash
+export VERCEL_TOKEN="$(cat ~/.config/digital-belarus/vercel-token)"
+pnpm dlx vercel@latest list --scope kuzminklk-projects
+pnpm dlx vercel@latest rollback <deployment-url-or-id> --scope kuzminklk-projects --yes
+pnpm dlx vercel@latest rollback status --scope kuzminklk-projects
+```
+
+If the CLI answers `Challenge required`, use the dashboard path.
+
+### Git-based revert
+
+```bash
+git revert <commit-sha>
+git push origin main
+```
+
+The Git integration builds and promotes the reverted state as a new production deployment.
+
+## Troubleshooting
+
+| Symptom                                        | Cause / fix                                                                                                                      |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `Error: No framework detected`                 | Set Framework Preset to **Next.js** in Project → Settings → Build & Development.                                                 |
+| Install fails / lockfile mismatch              | Commit `pnpm-lock.yaml`; Vercel must use pnpm (detected from `"packageManager": "pnpm@11.2.2"`). Never commit `node_modules`.    |
+| Build uses Node < 20.9                         | Project → Settings → General → Node.js Version → **24.x**, then redeploy.                                                        |
+| `next-intl` plugin resolution error            | `src/i18n/request.ts` must exist and be committed — `next.config.ts` references it.                                              |
+| Push to `main` does not trigger a deployment   | Check Git integration production branch is `main` and the commit is on `main` (Project → Settings → Git).                        |
+| Project created in the wrong scope             | Always pass `--scope kuzminklk-projects`; deleting and recreating the project in the right team is the clean fix.                |
+| `vercel` asks for login despite a token        | Export `VERCEL_TOKEN` **and** pass `--scope kuzminklk-projects`, or check the token's team access.                               |
+| `vercel deploy --prod` → `Challenge required`  | Expected for the shared session credential; deploy via Git integration instead. Do not bypass.                                   |
+| CLI returns `401`/`403` where it worked before | Token revoked or rotated (owner signed out). Re-provision at the token path per [Authentication](#authentication).               |
+| Canonical URLs point at `localhost`            | `site.url` fell back to the hardcoded default because no Vercel env was present — verify the build ran on Vercel, not locally.   |
+| Old content after a deploy                     | Check the deployment's commit SHA; a failed build keeps the previous production deployment live. Re-deploy `main` after the fix. |
+| `.vercel` appears in `git status`              | It must stay out of git (covered by `.gitignore`). Remove with `git rm -r --cached .vercel` if it was ever staged.               |
+
+## Security rules
+
+- Never commit `VERCEL_TOKEN`, the Vercel CLI auth file, `.env*`, a deploy hook URL or the contents of `~/.config/digital-belarus/`. The credential paths themselves may be referenced in docs.
+- The site needs no environment variables, stores no user data and sets no cookies; do not add secrets to the Vercel project "just in case".
+- Revoke a leaked token immediately at <https://vercel.com/account/settings/tokens> and issue a new one; store it only at the documented path with mode `600`.
+- Keep `main` deployable: every merge to `main` publishes to production. Use branches + preview deployments for risky changes, and run `pnpm check` + `pnpm build` locally before pushing.
+- Deployment is not allowed to change content policy: no analytics snippets, no third-party scripts, no external font/request sources may be added "for the deploy".
