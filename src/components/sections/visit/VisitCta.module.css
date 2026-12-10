@@ -20,7 +20,11 @@
 }
 
 .title {
-	max-width: 10ch;
+	/* The widest locale headline is one unbreakable word ("ЗАБРАНІРАВАЦЬ"),
+	   so keep it inside its column instead of overflowing into the actions. */
+	max-width: 100%;
+	font-size: clamp(2.2rem, 6.2vw, 5.3rem);
+	overflow-wrap: normal;
 }
 
 .lead {
@@ -75,19 +79,19 @@
 	pointer-events: none;
 }
 
-@media (max-width: 900px) {
+/* Stack the actions under the headline before the two columns get too tight
+   for the giant RU/BE headline word. */
+@media (max-width: 1100px) {
 	.inner {
 		grid-template-columns: 1fr;
 	}
 
-	.title {
-		max-width: none;
-	}
-
 	.actions {
-		max-width: 34rem;
+		max-width: 36rem;
 	}
+}
 
+@media (max-width: 900px) {
 	.star {
 		width: 8rem;
 		height: 8rem;

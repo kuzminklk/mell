@@ -24,10 +24,7 @@ export default async function VisitCta() {
 			<div className={`band__inner ${styles.inner}`}>
 				<div className={styles.copy}>
 					<p className="label">{poster('eyebrow')}</p>
-					<h2
-						id="visit-cta-title"
-						className={`poster-title poster-title--xl ${styles.title}`}
-					>
+					<h2 id="visit-cta-title" className={`poster-title ${styles.title}`}>
 						{headWord ? (
 							<>
 								{headWord} <span className="poster-title--outline">{tailWord}</span>

@@ -114,7 +114,9 @@
 	left: 4%;
 	width: 56%;
 	transform: rotate(-2deg);
-	z-index: 2;
+	/* The stacked milk/dessert prints overlap this frame's caption strip, so
+	   the taped hero print keeps the top layer. */
+	z-index: 5;
 }
 
 .shotB {
