@@ -1,0 +1,247 @@
+.hero {
+	padding-block: 0;
+}
+
+.topStrip {
+	border-bottom: 1px solid var(--line-strong);
+}
+
+.topStripInner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	padding-block: 0.6rem;
+}
+
+.topStripWords {
+	max-width: 62ch;
+}
+
+.inner {
+	padding-block: clamp(1rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 2.5rem);
+}
+
+.eyebrowRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.9rem;
+	margin-bottom: clamp(0.5rem, 1.5vw, 1rem);
+	font-family: var(--font-poster);
+	font-size: var(--fs-smallprint);
+	font-weight: 500;
+	letter-spacing: var(--tracking-poster-wide);
+	text-transform: uppercase;
+}
+
+.eyebrowWord {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.9rem;
+}
+
+.eyebrowStar {
+	color: var(--accent);
+}
+
+.title {
+	max-width: 14ch;
+	margin-bottom: clamp(0.9rem, 2vw, 1.5rem);
+}
+
+.leadRow {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+	gap: clamp(1.5rem, 4vw, 4rem);
+	align-items: end;
+	margin-bottom: clamp(1.25rem, 3vw, 2rem);
+}
+
+.lead {
+	max-width: 46ch;
+}
+
+.stat {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	justify-self: end;
+	text-align: right;
+}
+
+.statValue {
+	font-size: clamp(1.6rem, 3vw, 2.6rem);
+}
+
+/* Contact-strip collage of duotone reprints. */
+.collage {
+	position: relative;
+	display: flex;
+	align-items: flex-end;
+	gap: clamp(0.5rem, 1.5vw, 1rem);
+	min-height: clamp(18rem, 27vw, 26rem);
+	padding-block: 1rem 2rem;
+}
+
+.shotA {
+	width: 34%;
+	transform: rotate(-1.8deg);
+	z-index: 2;
+}
+
+.shotB {
+	width: 20%;
+	transform: rotate(2.4deg) translateY(-12%);
+	z-index: 3;
+}
+
+.shotC {
+	width: 26%;
+	transform: rotate(-1deg);
+	z-index: 2;
+}
+
+.shotD {
+	width: 16%;
+	transform: rotate(3.2deg) translateY(6%);
+	z-index: 3;
+}
+
+.stickerA {
+	position: absolute;
+	top: 0;
+	left: 22%;
+	z-index: 6;
+}
+
+.stickerB {
+	position: absolute;
+	bottom: 22%;
+	right: 26%;
+	z-index: 6;
+}
+
+.star {
+	position: absolute;
+	top: 2%;
+	right: 6%;
+	color: var(--accent);
+	z-index: 1;
+	transform: rotate(10deg);
+}
+
+.note {
+	position: absolute;
+	right: 0;
+	bottom: -1.5rem;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.25rem;
+	max-width: 22ch;
+	text-align: right;
+	z-index: 5;
+}
+
+.noteArrow {
+	width: clamp(4.5rem, 8vw, 7rem);
+	margin-right: 25%;
+	transform: scaleX(-1);
+}
+
+.blobStamp {
+	position: absolute;
+	left: 0;
+	bottom: -2.5rem;
+	width: clamp(6rem, 11vw, 9.5rem);
+	transform: rotate(-7deg);
+	opacity: 0.9;
+	z-index: 4;
+}
+
+.ticker {
+	margin-top: clamp(1rem, 2vw, 1.5rem);
+}
+
+@media (max-width: 900px) {
+	.title {
+		max-width: none;
+	}
+
+	.leadRow {
+		grid-template-columns: 1fr;
+	}
+
+	.stat {
+		justify-self: start;
+		text-align: left;
+	}
+
+	.collage {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		min-height: 0;
+		padding-bottom: 1.5rem;
+	}
+
+	.shotA,
+	.shotB,
+	.shotC,
+	.shotD {
+		width: auto;
+		transform: none;
+	}
+
+	.shotA {
+		grid-column: 1 / -1;
+		transform: rotate(-1.5deg);
+	}
+
+	.shotB {
+		transform: rotate(2deg);
+	}
+
+	.shotC {
+		transform: rotate(-1.5deg);
+	}
+
+	.shotD {
+		transform: rotate(2.5deg);
+	}
+
+	.stickerA {
+		top: 2%;
+		left: 2%;
+	}
+
+	.stickerB {
+		bottom: 26%;
+		right: 4%;
+	}
+
+	.star {
+		top: 34%;
+		right: 2%;
+		width: 5rem;
+		height: 5rem;
+	}
+
+	.note {
+		position: static;
+		margin-top: 0.5rem;
+		max-width: none;
+		text-align: left;
+		align-items: flex-start;
+	}
+
+	.noteArrow {
+		margin-right: 0;
+	}
+
+	.blobStamp {
+		display: none;
+	}
+}

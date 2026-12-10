@@ -1,176 +1,256 @@
 .section {
 	position: relative;
 	overflow: hidden;
-	background: var(--grad-red-spot), var(--grad-gold-spot), var(--bg);
+}
+
+.ghostNum {
+	position: absolute;
+	top: -0.06em;
+	right: 1%;
+	z-index: 0;
+	font-family: var(--font-poster);
+	font-size: clamp(7rem, 20vw, 18rem);
+	font-weight: 600;
+	line-height: 0.7;
+	letter-spacing: -0.02em;
+	color: transparent;
+	-webkit-text-stroke: 1px var(--line-strong);
+	pointer-events: none;
+	opacity: 0.6;
 }
 
 .inner {
-	display: grid;
-	grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-	gap: clamp(2.5rem, 6vw, 5.5rem);
-	align-items: center;
-}
-
-.copy {
+	position: relative;
+	z-index: 1;
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	gap: var(--space-md);
+	gap: clamp(1.75rem, 4vw, 3.5rem);
 }
 
-.heading {
+.head {
 	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: clamp(0.75rem, 2vw, 1.5rem);
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
 }
 
-.heading h2 {
-	max-width: 14ch;
+.headSticker {
+	margin-top: 0.4rem;
+	flex: none;
 }
 
-.index {
-	font-size: var(--fs-numeral);
-	text-shadow: var(--glow-red);
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: clamp(1.5rem, 4vw, 3.5rem);
+	align-items: start;
 }
 
-.lead {
-	max-width: 44ch;
+.factsColumn {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1rem, 2vw, 1.75rem);
 }
 
 .facts {
-	display: grid;
-	width: 100%;
-	max-width: 36rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
 }
 
-.fact {
+.factRow {
 	display: grid;
-	grid-template-columns: minmax(6.5rem, 0.45fr) 1fr;
-	gap: var(--space-sm);
+	grid-template-columns: auto minmax(1.5rem, 1fr) minmax(0, auto);
+	gap: 0.5rem;
 	align-items: baseline;
-	padding-block: var(--space-xs);
-	border-top: 1px solid var(--line);
 }
 
-.fact:last-child {
-	border-bottom: 1px solid var(--line);
-}
-
-.fact dt {
-	color: var(--gold-text);
+.factRow dd {
+	margin: 0;
+	text-align: right;
 }
 
 .factValue {
-	font-size: var(--fs-h4);
-	line-height: var(--lh-snug);
+	font-size: clamp(1.35rem, 2.3vw, 2.15rem);
 }
 
-.note {
-	max-width: 38ch;
+.annotations {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--line-strong);
 }
 
-.media {
+.noteWrap {
 	position: relative;
-	justify-self: end;
-	width: min(100%, 34rem);
-	min-width: 0;
+	display: inline-block;
+	align-self: flex-start;
+	padding-bottom: 0.6rem;
 }
 
-.photo {
-	width: 100%;
-	height: auto;
-	aspect-ratio: 4 / 5;
-	object-fit: cover;
-}
-
-.sticker {
+.scribble {
 	position: absolute;
-	top: calc(var(--space-md) * -1);
-	left: calc(var(--space-md) * -1);
-	z-index: var(--z-raised);
+	left: -4%;
+	bottom: -0.5rem;
+	width: 108%;
+	color: var(--fg);
+	opacity: 0.8;
+}
+
+.handNote {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	max-width: 26ch;
+	padding-top: 0.5rem;
+}
+
+.noteArrow {
+	width: clamp(5rem, 8vw, 7rem);
+	margin-left: auto;
+}
+
+/* Duotone print collage. */
+.collage {
+	position: relative;
+	min-height: clamp(22rem, 36vw, 32rem);
+}
+
+.shotA {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 74%;
+	transform: rotate(1.8deg);
+	z-index: 2;
+}
+
+.shotB {
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	width: 40%;
+	transform: rotate(-4deg);
+	z-index: 3;
 }
 
 .star {
 	position: absolute;
-	right: calc(var(--space-lg) * -1);
-	bottom: var(--space-xl);
-	color: var(--gold);
-	transform: rotate(14deg);
+	top: 44%;
+	left: 30%;
+	width: clamp(6rem, 11vw, 9rem);
+	height: auto;
+	color: var(--accent);
+	z-index: 1;
+	transform: rotate(12deg);
 }
 
-.ball {
-	position: absolute;
-	right: calc(var(--space-lg) * -0.6);
-	bottom: calc(var(--space-2xl) * -0.3);
-	width: clamp(2.75rem, 5vw, 4rem);
-	aspect-ratio: 1;
-	border-radius: 50%;
-	background: radial-gradient(
-		circle at 32% 28%,
-		var(--accent-bright),
-		var(--accent) 58%,
-		var(--accent-deep)
-	);
-	box-shadow: var(--shadow-lift);
+/* Booking rules — poster table block. */
+.rulesBlock {
+	display: grid;
+	grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
+	gap: clamp(1.25rem, 3vw, 2.5rem);
+	align-items: start;
+	padding-top: clamp(1.25rem, 2.5vw, 2rem);
+	border-top: 1px solid var(--line-strong);
 }
 
-.ball::after {
-	position: absolute;
-	inset: 31%;
-	border-radius: 50%;
-	background: var(--fg-strong);
-	content: '';
-	opacity: 0.88;
+.rulesHead {
+	display: flex;
+	flex-direction: column;
+	gap: 0.4rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.star {
-		animation: star-turn calc(var(--dur-marquee) * 0.8) linear infinite;
-	}
-
-	.sticker {
-		animation: sticker-drift calc(var(--dur-float) * 0.8) var(--ease-in-out) infinite;
-	}
+.rulesTitle {
+	max-width: 8ch;
 }
 
-@keyframes star-turn {
-	to {
-		transform: rotate(374deg);
-	}
+.rulesTable {
+	width: 100%;
 }
 
-@keyframes sticker-drift {
-	50% {
-		translate: 0 -0.35rem;
+.rulesNum {
+	width: 1%;
+	padding-block: 0.55rem;
+	background: none;
+	border: 0;
+	vertical-align: middle;
+}
+
+.ruleText {
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-2xs);
+	letter-spacing: 0.02em;
+	padding-block: 0.55rem;
+}
+
+@media (max-width: 1100px) {
+	.collage {
+		min-height: clamp(20rem, 42vw, 28rem);
 	}
 }
 
 @media (max-width: 900px) {
-	.inner {
+	.ghostNum {
+		font-size: clamp(5rem, 18vw, 9rem);
+		opacity: 0.35;
+	}
+
+	.body {
 		grid-template-columns: 1fr;
 	}
 
-	.heading h2 {
-		max-width: none;
+	.collage {
+		min-height: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
 	}
 
-	.media {
-		justify-self: start;
+	.shotA,
+	.shotB {
+		position: static;
+		width: auto;
 	}
 
-	.sticker {
-		top: calc(var(--space-md) * -0.8);
-		left: calc(var(--space-sm) * -0.8);
+	.shotA {
+		grid-column: 1 / -1;
+		transform: rotate(1deg);
+	}
+
+	.shotB {
+		transform: rotate(-2deg);
 	}
 
 	.star {
-		right: var(--space-sm);
-		bottom: var(--space-md);
+		top: 2%;
+		left: auto;
+		right: 2%;
+		width: 4.5rem;
 	}
 
-	.ball {
-		right: var(--space-md);
-		bottom: calc(var(--space-2xl) * -0.15);
+	.rulesBlock {
+		grid-template-columns: 1fr;
+	}
+
+	.rulesTitle {
+		max-width: none;
+	}
+}
+
+@media (max-width: 560px) {
+	.ghostNum {
+		display: none;
+	}
+
+	.factRow {
+		grid-template-columns: auto 1fr;
+	}
+
+	.factRow dd {
+		grid-column: 1 / -1;
+		text-align: left;
 	}
 }

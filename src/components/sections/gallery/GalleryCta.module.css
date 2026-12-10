@@ -1,88 +1,83 @@
 .section {
 	position: relative;
 	overflow: hidden;
-	background: var(--bg);
 }
 
 .inner {
-	display: grid;
-	grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-	gap: clamp(2rem, 5vw, 4rem);
-	align-items: center;
-}
-
-.copy {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: var(--space-sm);
+	gap: clamp(1rem, 2.5vw, 2rem);
 }
 
 .title {
-	max-width: 26ch;
-	font-family: var(--font-display);
-	font-size: var(--fs-h3);
-	font-weight: var(--weight-bold);
-	line-height: var(--lh-tight);
-	letter-spacing: var(--tracking-display);
-	text-transform: uppercase;
+	max-width: 30ch;
 }
 
 .actions {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: var(--space-2xs);
+	gap: 0.5rem;
+	width: min(100%, 46rem);
+}
+
+.cta {
+	width: 100%;
 }
 
 .handle {
-	letter-spacing: var(--tracking-mono);
-	color: var(--fg);
-	transition: color var(--dur-fast) var(--ease-out);
+	font-size: clamp(1.4rem, 2.6vw, 2.2rem);
 }
 
-.handle:hover {
-	color: var(--accent-text);
-}
-
-.credit {
-	color: var(--fg-dim);
-}
-
+.credit,
 .city {
-	color: var(--muted);
+	opacity: 0.9;
+}
+
+.note {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	max-width: 34ch;
+}
+
+.arrow {
+	width: clamp(4.5rem, 8vw, 7rem);
+	margin-left: 0.5rem;
+}
+
+.sticker {
+	position: absolute;
+	top: 12%;
+	right: 6%;
+	z-index: 2;
 }
 
 .star {
 	position: absolute;
-	top: 14%;
-	right: 4%;
-	color: var(--gold-text);
-	opacity: 0.7;
-	transform: rotate(14deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.star {
-		animation: cta-turn calc(var(--dur-marquee) * 0.9) linear infinite;
-	}
-}
-
-@keyframes cta-turn {
-	to {
-		transform: rotate(374deg);
-	}
+	right: 2%;
+	bottom: -3rem;
+	color: var(--raw-cream);
+	opacity: 0.5;
+	pointer-events: none;
 }
 
 @media (max-width: 900px) {
-	.inner {
-		grid-template-columns: 1fr;
+	.title {
+		max-width: none;
+	}
+
+	.sticker {
+		top: 0.75rem;
+		right: 0.75rem;
 	}
 
 	.star {
-		top: auto;
-		bottom: var(--space-sm);
-		right: var(--space-sm);
-		opacity: 0.45;
+		width: 8rem;
+		height: 8rem;
+		bottom: -2rem;
+		opacity: 0.35;
 	}
 }

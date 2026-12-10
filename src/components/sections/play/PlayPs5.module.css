@@ -1,176 +1,160 @@
 .section {
 	position: relative;
 	overflow: hidden;
-	background: var(--grad-gold-spot), var(--bg-raised);
+}
+
+.ghostNum {
+	position: absolute;
+	top: -0.06em;
+	right: 1%;
+	z-index: 0;
+	font-family: var(--font-poster);
+	font-size: clamp(7rem, 20vw, 18rem);
+	font-weight: 600;
+	line-height: 0.7;
+	letter-spacing: -0.02em;
+	color: transparent;
+	-webkit-text-stroke: 1px var(--line-strong);
+	pointer-events: none;
+	opacity: 0.7;
 }
 
 .inner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.headSticker {
+	margin-top: 0.4rem;
+	flex: none;
+}
+
+.body {
 	display: grid;
-	grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-	gap: clamp(2.5rem, 6vw, 5.5rem);
-	align-items: center;
+	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+	gap: clamp(1.5rem, 4vw, 3.5rem);
+	align-items: start;
 }
 
 .media {
 	position: relative;
-	justify-self: start;
-	width: min(100%, 36rem);
-	min-width: 0;
+	padding: 0.5rem 0 2.5rem;
 }
 
-.photo {
-	width: 100%;
-	height: auto;
-	aspect-ratio: 1;
-	object-fit: cover;
+.shot {
+	width: 88%;
+	transform: rotate(-1.6deg);
 }
 
-.sticker {
+.circle {
 	position: absolute;
-	top: calc(var(--space-lg) * -0.5);
-	right: calc(var(--space-lg) * -0.35);
-	z-index: var(--z-raised);
+	top: -2%;
+	right: 0;
+	width: clamp(9rem, 16vw, 14rem);
+	height: auto;
+	color: var(--accent);
+	opacity: 0.9;
+	transform: rotate(-8deg);
 }
 
 .star {
 	position: absolute;
-	left: calc(var(--space-lg) * -0.55);
-	bottom: var(--space-xl);
+	bottom: 0.5rem;
+	left: 2%;
 	color: var(--accent);
-	transform: rotate(-12deg);
+	transform: rotate(10deg);
 }
 
-.copy {
+.content {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	gap: var(--space-md);
-}
-
-.heading {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	gap: clamp(0.75rem, 2vw, 1.5rem);
-}
-
-.heading h2 {
-	max-width: 16ch;
-}
-
-.index {
-	font-size: var(--fs-numeral);
-	text-shadow: var(--glow-red);
-}
-
-.lead {
-	max-width: 46ch;
+	gap: clamp(0.85rem, 2vw, 1.5rem);
 }
 
 .games {
 	display: flex;
-	flex-direction: column;
-	gap: var(--space-2xs);
-}
-
-.gamesLabel {
-	color: var(--fg-dim);
-}
-
-.gameList {
-	display: flex;
 	flex-wrap: wrap;
-	gap: var(--space-2xs);
-}
-
-.game {
-	color: var(--fg);
+	gap: 0.5rem 0.65rem;
 }
 
 .facts {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	width: 100%;
-	gap: clamp(1rem, 2.5vw, 2rem);
+	gap: clamp(0.75rem, 2vw, 1.75rem);
+	padding-top: 0.9rem;
+	border-top: 1px solid var(--line-strong);
 }
 
 .fact {
-	padding-top: var(--space-sm);
-	border-top: 1px solid var(--line);
-}
-
-.fact dt {
-	margin-bottom: var(--space-3xs);
-	color: var(--gold-text);
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
 }
 
 .factValue {
-	font-size: var(--fs-h4);
-	line-height: var(--lh-snug);
+	font-size: clamp(1.25rem, 2vw, 1.8rem);
 }
 
 .note {
-	max-width: 40ch;
+	max-width: 32ch;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.star {
-		animation: pads-turn calc(var(--dur-marquee) * 0.9) linear infinite;
-	}
-
-	.sticker {
-		animation: sticker-drift calc(var(--dur-float) * 0.9) var(--ease-in-out) infinite;
-	}
-}
-
-@keyframes pads-turn {
-	to {
-		transform: rotate(348deg);
-	}
-}
-
-@keyframes sticker-drift {
-	50% {
-		translate: 0 -0.4rem;
-	}
+.annotationLine {
+	max-width: 44ch;
 }
 
 @media (max-width: 900px) {
-	.inner {
+	.ghostNum {
+		font-size: clamp(5rem, 18vw, 9rem);
+		opacity: 0.4;
+	}
+
+	.body {
 		grid-template-columns: 1fr;
 	}
 
-	.heading h2 {
-		max-width: none;
+	.media {
+		padding-bottom: 1rem;
 	}
 
-	.sticker {
-		top: calc(var(--space-md) * -0.8);
-		right: calc(var(--space-sm) * -0.8);
+	.shot {
+		width: min(100%, 32rem);
+	}
+
+	.circle {
+		right: 0.5rem;
+		width: 7rem;
 	}
 
 	.star {
 		left: auto;
-		right: var(--space-sm);
-		bottom: var(--space-md);
+		right: 1rem;
+		bottom: 0;
+	}
+
+	.facts {
+		grid-template-columns: 1fr;
+		gap: 0.9rem;
+	}
+
+	.fact {
+		padding-top: 0.55rem;
+		border-top: 1px solid var(--line);
 	}
 }
 
 @media (max-width: 560px) {
-	.facts {
-		grid-template-columns: 1fr;
-		gap: 0;
-	}
-
-	.fact {
-		display: grid;
-		grid-template-columns: minmax(6rem, 0.45fr) 1fr;
-		gap: var(--space-sm);
-		align-items: baseline;
-		padding-block: var(--space-2xs);
-	}
-
-	.fact dt {
-		margin-bottom: 0;
+	.ghostNum {
+		display: none;
 	}
 }

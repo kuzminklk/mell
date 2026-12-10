@@ -1,0 +1,78 @@
+.section {
+	position: relative;
+	overflow: hidden;
+}
+
+.inner {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.5rem, 3.5vw, 3rem);
+}
+
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: clamp(1.5rem, 4vw, 4rem);
+	align-items: start;
+}
+
+.table {
+	width: 100%;
+	max-width: 44rem;
+}
+
+.day {
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-2xs);
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.side {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	padding-left: clamp(0rem, 2vw, 2rem);
+}
+
+.stickers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.note {
+	max-width: 30ch;
+}
+
+.openFrom {
+	opacity: 0.7;
+	text-transform: uppercase;
+}
+
+.star {
+	color: var(--accent);
+	opacity: 0.7;
+	transform: rotate(12deg);
+	align-self: flex-end;
+}
+
+@media (max-width: 900px) {
+	.body {
+		grid-template-columns: 1fr;
+	}
+
+	.side {
+		padding-left: 0;
+	}
+
+	.star {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 5rem;
+		height: 5rem;
+		opacity: 0.4;
+	}
+}

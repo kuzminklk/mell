@@ -1,0 +1,168 @@
+.section {
+	position: relative;
+	overflow: hidden;
+}
+
+.ghostNum {
+	position: absolute;
+	top: -0.06em;
+	right: 1%;
+	z-index: 0;
+	font-family: var(--font-poster);
+	font-size: clamp(7rem, 20vw, 18rem);
+	font-weight: 600;
+	line-height: 0.7;
+	letter-spacing: -0.02em;
+	color: transparent;
+	-webkit-text-stroke: 1px var(--line-strong);
+	pointer-events: none;
+	opacity: 0.6;
+}
+
+.inner {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.headSticker {
+	margin-top: 0.4rem;
+	flex: none;
+	max-width: 15rem;
+	white-space: normal;
+	line-height: 1.15;
+}
+
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: clamp(1.5rem, 4vw, 3.5rem);
+	align-items: start;
+}
+
+.items {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 var(--band-gutter);
+}
+
+.item {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	grid-template-rows: auto auto;
+	gap: 0.15rem 0.6rem;
+	align-items: baseline;
+	padding-block: clamp(0.55rem, 1.2vw, 0.85rem);
+	border-bottom: 1px solid var(--line);
+}
+
+.item > .label {
+	grid-row: 1;
+	grid-column: 1;
+}
+
+.itemName {
+	grid-row: 1;
+	grid-column: 2;
+	font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+}
+
+.item > .leader {
+	grid-row: 1;
+	grid-column: 3;
+	display: none;
+}
+
+.itemText {
+	grid-row: 2;
+	grid-column: 2;
+	color: var(--fg-dim);
+}
+
+.media {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding-bottom: 1.5rem;
+}
+
+.shot {
+	width: min(100%, 20rem);
+	align-self: center;
+	transform: rotate(1.6deg);
+}
+
+.blob {
+	width: clamp(6rem, 10vw, 8.5rem);
+	align-self: flex-end;
+	transform: rotate(-6deg);
+	opacity: 0.9;
+}
+
+.annotationWrap {
+	display: flex;
+	flex-direction: column;
+	max-width: 28ch;
+	align-self: flex-start;
+}
+
+.arrow {
+	margin-left: 24%;
+	width: clamp(5rem, 8vw, 7rem);
+}
+
+.annotationLine {
+	max-width: 34ch;
+}
+
+@media (max-width: 1100px) {
+	.items {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 900px) {
+	.ghostNum {
+		font-size: clamp(5rem, 18vw, 9rem);
+		opacity: 0.35;
+	}
+
+	.body {
+		grid-template-columns: 1fr;
+	}
+
+	.media {
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 1rem;
+	}
+
+	.shot {
+		width: min(70%, 18rem);
+	}
+
+	.blob {
+		display: none;
+	}
+
+	.headSticker {
+		max-width: 10rem;
+	}
+}
+
+@media (max-width: 560px) {
+	.ghostNum {
+		display: none;
+	}
+}

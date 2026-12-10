@@ -1,61 +1,102 @@
 import {getTranslations} from 'next-intl/server';
 import {site} from '@/lib/site';
-import ArrowIcon from '@/components/ui/ArrowIcon';
+import CtaBar from '@/components/ui/CtaBar';
+import NumberChip from '@/components/ui/NumberChip';
+import Sticker from '@/components/brand/Sticker';
 import Starburst from '@/components/brand/Starburst';
-import Note from '@/components/brand/Note';
+import {DoodleArrow} from '@/components/brand/Doodles';
 import styles from './PlayBooking.module.css';
+
+/** Splits a title so the last word can be printed as an outline counterword. */
+const splitTitle = (title: string): [string, string] => {
+	const words = title.trim().split(' ');
+	const tail = words.length > 1 ? words.pop() : undefined;
+	return [words.join(' '), tail ?? title.trim()];
+};
 
 type Step = {num: string; title: string; text: string};
 
-/** Booking block: three-step phone flow, the primary call-to-action and a handwritten hint. */
+const labelText = (value: string) => value.replace(/^:\s*/, '');
+
+/** Booking band: starburst headline, numbered step chain and the single primary CTA bar. */
 export default async function PlayBooking() {
 	const t = await getTranslations('play');
-	const common = await getTranslations('common');
+	const poster = await getTranslations('poster.play');
+	const booking = await getTranslations('poster.booking');
+	const shared = await getTranslations('poster.shared');
+
 	const steps = t.raw('booking.steps') as Step[];
+	const sectionLabels = poster.raw('sectionLabels') as string[];
+	const bookingSteps = booking.raw('steps') as string[];
+	const notes = shared.raw('notes') as string[];
+
+	const [headWord, tailWord] = splitTitle(booking('title'));
 
 	return (
 		<section
 			id="booking"
-			className={`section ${styles.section}`}
+			className={`band band--ink ${styles.section}`}
 			aria-labelledby="play-booking-title"
 		>
-			<div className={`container ${styles.inner}`}>
+			<div className={`band__inner ${styles.inner}`}>
 				<div className={styles.head}>
-					<div className={styles.intro}>
-						<p className="kicker">{t('booking.kicker')}</p>
-						<h2 id="play-booking-title" className="display-title">
-							{t('booking.title')}
-						</h2>
-						<p className={`lead ${styles.lead}`}>{t('booking.lead')}</p>
-					</div>
-
-					<div className={styles.cta}>
-						<a href={site.phoneHref} className={`btn btn--primary ${styles.button}`}>
-							{t('booking.cta')}
-							<ArrowIcon />
-						</a>
-						<a href={site.phoneHref} className={`mono ${styles.phone}`}>
-							{site.phone}
-						</a>
-						<Note tone="gold" rotate="right" className={styles.hint}>
-							{common('bookHint')}
-						</Note>
-					</div>
+					<Starburst variant="spiked" outline className={styles.bigStar} size={520} />
+					<p className="label">{labelText(sectionLabels[3] ?? '')}</p>
+					<h2
+						id="play-booking-title"
+						className={`poster-title poster-title--xl ${styles.title}`}
+					>
+						{headWord ? (
+							<>
+								{headWord} <span className="poster-title--outline">{tailWord}</span>
+							</>
+						) : (
+							tailWord
+						)}
+					</h2>
+					<Sticker tone="red" tilt="left" size="lg" className={styles.headSticker}>
+						{booking('sticker')}
+					</Sticker>
+					<p className={`poster-lead ${styles.lead}`}>{t('booking.lead')}</p>
 				</div>
 
 				<ol className={styles.steps}>
-					{steps.map((step) => (
-						<li key={step.num} className={styles.step}>
-							<span className={styles.stepNum} aria-hidden="true">
-								{step.num}
-							</span>
-							<h3 className={styles.stepTitle}>{step.title}</h3>
-							<p className={styles.stepText}>{step.text}</p>
+					{steps.map((step, index) => (
+						<li className={styles.step} key={step.num}>
+							<NumberChip n={step.num} tone="red" size="lg" />
+							<div className={styles.stepBody}>
+								<h3 className="poster-title poster-title--xs">
+									{bookingSteps[index]}
+								</h3>
+								<p className="poster-smallprint">{step.text}</p>
+							</div>
+							{index < steps.length - 1 ? (
+								<DoodleArrow
+									variant="hook"
+									className={`doodle-paper ${styles.stepArrow}`}
+									size={110}
+								/>
+							) : null}
 						</li>
 					))}
 				</ol>
+
+				<div className={styles.ctaBlock}>
+					<div className={styles.ctaMain}>
+						<CtaBar href={site.phoneHref} tone="red">
+							{t('booking.cta')}
+						</CtaBar>
+						<p className={`smallprint ${styles.ctaNote}`}>{booking('footerNote')}</p>
+					</div>
+
+					<div className={styles.ctaSide}>
+						<a href={site.phoneHref} className={`fact ${styles.phone}`}>
+							{site.phone}
+						</a>
+						<p className="annotation">{notes[1]}</p>
+					</div>
+				</div>
 			</div>
-			<Starburst className={styles.star} size={110} />
 		</section>
 	);
 }

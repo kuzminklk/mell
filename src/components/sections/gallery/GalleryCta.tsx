@@ -1,53 +1,53 @@
 import {getTranslations} from 'next-intl/server';
 import {site} from '@/lib/site';
-import ArrowIcon from '@/components/ui/ArrowIcon';
+import CtaBar from '@/components/ui/CtaBar';
 import Starburst from '@/components/brand/Starburst';
+import Sticker from '@/components/brand/Sticker';
+import {DoodleArrow} from '@/components/brand/Doodles';
 import styles from './GalleryCta.module.css';
 
-/** Closing Instagram call-to-action on a cream paper band, with the photo credit. */
+/** Closing red band: Instagram print CTA and the photo credit. */
 export default async function GalleryCta() {
 	const t = await getTranslations('galleryPage');
-	const common = await getTranslations('common');
+	const poster = await getTranslations('poster.gallery');
+	const shared = await getTranslations('poster.shared');
 	const footer = await getTranslations('footer');
-	const a11y = await getTranslations('a11y');
+	const common = await getTranslations('common');
+
+	const experienceStickers = shared.raw('experienceStickers') as string[];
 
 	return (
-		<section
-			className={`section section--tight surface-paper ${styles.section}`}
-			aria-labelledby="gallery-cta-title"
-		>
-			<div className={`container ${styles.inner}`}>
-				<div className={styles.copy}>
-					<p className="kicker">{t('hero.kicker')}</p>
-					<h2 id="gallery-cta-title" className={styles.title}>
-						{t('note')}
-					</h2>
-				</div>
+		<section className={`band band--red ${styles.section}`} aria-labelledby="gallery-cta-title">
+			<div className={`band__inner ${styles.inner}`}>
+				<p className="label">{poster('eyebrow')}</p>
+				<h2
+					id="gallery-cta-title"
+					className={`poster-title poster-title--lg ${styles.title}`}
+				>
+					{t('note')}
+				</h2>
 
 				<div className={styles.actions}>
-					<a
-						href={site.instagram}
-						target="_blank"
-						rel="noreferrer"
-						className="btn btn--primary"
-					>
+					<CtaBar href={site.instagram} tone="paper" className={styles.cta}>
 						{t('cta')}
-						<ArrowIcon />
-						<span className="sr-only"> ({a11y('external')})</span>
-					</a>
-					<a
-						href={site.instagram}
-						target="_blank"
-						rel="noreferrer"
-						className={`mono ${styles.handle}`}
-					>
-						{site.instagramHandle}
-					</a>
-					<p className={`hand ${styles.credit}`}>{footer('photoCredits')}</p>
-					<p className={`mono ${styles.city}`}>{common('city')} · MELL lounge bar</p>
+					</CtaBar>
+					<p className={`fact ${styles.handle}`}>{site.instagramHandle}</p>
+					<p className={`smallprint ${styles.credit}`}>{footer('photoCredits')}</p>
+					<p className={`smallprint ${styles.city}`}>
+						{common('city')} · MELL lounge bar
+					</p>
 				</div>
+
+				<p className={`annotation ${styles.note}`}>
+					{poster('note')}
+					<DoodleArrow variant="curve" className={styles.arrow} size={120} />
+				</p>
+
+				<Sticker tone="cream" tilt="left" size="lg" className={styles.sticker}>
+					{experienceStickers[3]}
+				</Sticker>
+				<Starburst variant="spiked" outline className={styles.star} size={220} />
 			</div>
-			<Starburst className={styles.star} size={64} />
 		</section>
 	);
 }

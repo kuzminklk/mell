@@ -1,56 +1,68 @@
 .section {
 	position: relative;
 	overflow: hidden;
-	background: var(--bg-deep);
 }
 
 .inner {
-	display: grid;
-	grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-	gap: clamp(2.5rem, 5vw, 4.5rem);
-	align-items: center;
-}
-
-.copy {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	gap: var(--space-sm);
+	gap: clamp(1.5rem, 3.5vw, 2.5rem);
 }
 
-.lead {
-	max-width: 40ch;
+.head {
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.6fr);
+	gap: clamp(1.5rem, 4vw, 3rem);
+	align-items: end;
 }
 
 .links {
 	display: flex;
-	flex-wrap: wrap;
-	gap: var(--space-2xs);
-	margin-top: var(--space-2xs);
+	flex-direction: column;
+	gap: 0.5rem;
+	justify-self: end;
+	align-items: flex-start;
 }
 
-.city {
-	margin-top: var(--space-sm);
-	color: var(--gold-text);
+.links ul {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
 }
 
-.panel {
+.link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	font-family: var(--font-poster);
+	font-size: var(--fs-poster-2xs);
+	font-weight: 500;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	transition: color var(--dur-fast) var(--ease-out);
+}
+
+.link:hover {
+	color: var(--accent-text);
+}
+
+.body {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	gap: clamp(1.5rem, 4vw, 3.5rem);
+	align-items: start;
+}
+
+/* Printed map card */
+.mapCard {
 	position: relative;
-	width: 100%;
 	aspect-ratio: 4 / 3;
+	min-height: 16rem;
 	overflow: hidden;
-	border: 1px solid var(--line-strong);
-	background: var(--grad-red-spot), var(--bg-raised);
-	box-shadow: var(--shadow-photo);
-}
-
-.panel::before {
-	position: absolute;
-	inset: 0;
-	background-image:
-		repeating-linear-gradient(0deg, var(--line-faint) 0 1px, transparent 1px 3.5rem),
-		repeating-linear-gradient(90deg, var(--line-faint) 0 1px, transparent 1px 3.5rem);
-	content: '';
+	border: 1px solid var(--raw-ink-950);
+	background: var(--raw-ink-950);
+	color: var(--raw-cream);
+	box-shadow: var(--shadow-hard-red);
 }
 
 .mapArt {
@@ -58,110 +70,149 @@
 	inset: 0;
 }
 
-.roadA,
-.roadB {
+.mapArt::before {
+	position: absolute;
+	inset: 0;
+	background-image:
+		repeating-linear-gradient(0deg, rgb(244 235 221 / 12%) 0 1px, transparent 1px 2.75rem),
+		repeating-linear-gradient(90deg, rgb(244 235 221 / 12%) 0 1px, transparent 1px 2.75rem);
+	content: '';
+}
+
+.streetA,
+.streetB,
+.streetC {
 	position: absolute;
 	left: -15%;
 	width: 130%;
-	height: 1px;
-	background: var(--line-strong);
+	height: 2px;
+	background: rgb(244 235 221 / 40%);
 }
 
-.roadA {
-	top: 34%;
-	transform: rotate(16deg);
+.streetA {
+	top: 32%;
+	transform: rotate(14deg);
 }
 
-.roadB {
+.streetB {
 	top: 68%;
-	transform: rotate(-11deg);
+	transform: rotate(-10deg);
 }
 
-.street {
-	position: absolute;
-	top: -10%;
-	left: 46%;
-	width: 1px;
+.streetC {
+	top: 50%;
+	left: 44%;
+	width: 2px;
 	height: 120%;
-	background: var(--line);
-	transform: rotate(8deg);
+	transform: rotate(6deg);
 }
 
 .route {
 	position: absolute;
-	top: 48%;
+	top: 46%;
 	left: -10%;
 	width: 120%;
 	height: 2px;
 	background: var(--accent);
-	box-shadow: var(--glow-red);
-	opacity: 0.6;
-	transform: rotate(-31deg);
+	box-shadow: 0 0 24px rgb(216 35 47 / 65%);
+	transform: rotate(-28deg);
 }
 
 .pinStar {
 	position: absolute;
-	top: 50%;
-	left: 54%;
+	top: 46%;
+	left: 56%;
 	color: var(--accent);
-	opacity: 0.85;
 	transform: translate(-50%, -50%) rotate(10deg);
 }
 
 .pin {
 	position: absolute;
-	top: 50%;
-	left: 54%;
+	top: 46%;
+	left: 56%;
 	display: grid;
 	place-items: center;
-	width: 3.4rem;
+	width: 2.9rem;
 	aspect-ratio: 1;
-	border: 1px solid var(--line-strong);
+	border: 1px solid var(--raw-cream);
 	border-radius: 50%;
-	background: var(--bg);
-	box-shadow: var(--shadow-lift), var(--glow-red);
+	background: var(--raw-ink-950);
 	transform: translate(-50%, -50%);
 }
 
 .coords {
 	position: absolute;
-	bottom: var(--space-sm);
-	left: var(--space-sm);
-	padding: 0.35rem 0.6rem;
-	border: 1px solid var(--line);
-	background: var(--bg-deep);
-	letter-spacing: var(--tracking-mono);
-	color: var(--fg-dim);
+	bottom: 0.75rem;
+	left: 0.75rem;
+	padding: 0.2rem 0.45rem;
+	border: 1px solid rgb(244 235 221 / 40%);
+	background: var(--raw-ink-950);
+	font-size: var(--fs-tiny);
+	letter-spacing: 0.04em;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.pin {
-		animation: pin-pulse calc(var(--dur-float) * 0.5) var(--ease-in-out) infinite;
-	}
-
-	.pinStar {
-		animation: pin-turn calc(var(--dur-marquee) * 1.2) linear infinite;
-	}
+.cardLabel {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	color: var(--raw-cream);
 }
 
-@keyframes pin-pulse {
-	50% {
-		transform: translate(-50%, calc(-50% - 6px));
-	}
+/* Small-print columns */
+.columns {
+	margin: 0;
+	padding-top: 0.25rem;
 }
 
-@keyframes pin-turn {
-	to {
-		transform: translate(-50%, -50%) rotate(370deg);
-	}
+.column {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+	margin-bottom: 1.1rem;
+	break-inside: avoid;
+}
+
+.column dd {
+	margin: 0;
+}
+
+.columnValue {
+	font-size: var(--fs-smallprint);
+	line-height: 1.4;
+}
+
+.columnValue a {
+	transition: color var(--dur-fast) var(--ease-out);
+}
+
+.columnValue a:hover {
+	color: var(--accent-text);
 }
 
 @media (max-width: 900px) {
-	.inner {
+	.head {
 		grid-template-columns: 1fr;
 	}
 
-	.panel {
+	.links {
+		justify-self: start;
+	}
+
+	.body {
+		grid-template-columns: 1fr;
+	}
+
+	.mapCard {
 		aspect-ratio: 3 / 2;
+	}
+
+	.columns {
+		columns: 2;
+	}
+}
+
+@media (max-width: 560px) {
+	.columns {
+		columns: 1;
 	}
 }
