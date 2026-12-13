@@ -4,9 +4,7 @@ import type {Locale} from '@/i18n/routing';
 import {pageMetadata} from '@/lib/seo';
 import PlayHero from '@/components/sections/play/PlayHero';
 import PlayBilliards from '@/components/sections/play/PlayBilliards';
-import PlayPs5 from '@/components/sections/play/PlayPs5';
-import PlayFootball from '@/components/sections/play/PlayFootball';
-import PlayBooking from '@/components/sections/play/PlayBooking';
+import PlayCta from '@/components/sections/play/PlayCta';
 
 type PageProps = {
 	params: Promise<{locale: string}>;
@@ -32,9 +30,7 @@ export default async function PlayPage({params}: PageProps) {
 		<>
 			<PlayHero />
 			<PlayBilliards />
-			<PlayPs5 />
-			<PlayFootball />
-			<PlayBooking />
+			<PlayCta />
 		</>
 	);
 }

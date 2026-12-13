@@ -15,7 +15,7 @@
 }
 
 .jumpLink:hover {
-	border-color: var(--gold);
-	background: var(--gold-soft);
-	color: var(--gold-text);
+	border-color: var(--line-strong);
+	background: var(--line-faint);
+	color: var(--fg);
 }

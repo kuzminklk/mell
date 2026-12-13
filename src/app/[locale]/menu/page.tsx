@@ -3,10 +3,8 @@ import {getTranslations, setRequestLocale} from 'next-intl/server';
 import type {Locale} from '@/i18n/routing';
 import {pageMetadata} from '@/lib/seo';
 import MenuHero from '@/components/sections/menu/MenuHero';
-import MenuKitchen from '@/components/sections/menu/MenuKitchen';
-import MenuBar from '@/components/sections/menu/MenuBar';
-import MenuHookah from '@/components/sections/menu/MenuHookah';
-import MenuNote from '@/components/sections/menu/MenuNote';
+import MenuBoard from '@/components/sections/menu/MenuBoard';
+import MenuCta from '@/components/sections/menu/MenuCta';
 
 type PageProps = {
 	params: Promise<{locale: string}>;
@@ -31,10 +29,8 @@ export default async function MenuPage({params}: PageProps) {
 	return (
 		<>
 			<MenuHero />
-			<MenuKitchen />
-			<MenuBar />
-			<MenuHookah />
-			<MenuNote />
+			<MenuBoard />
+			<MenuCta />
 		</>
 	);
 }

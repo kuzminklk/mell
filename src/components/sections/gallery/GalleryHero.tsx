@@ -1,151 +1,77 @@
 import {getTranslations} from 'next-intl/server';
 import {GALLERY} from '@/content/media';
+import {site} from '@/lib/site';
 import Photo from '@/components/ui/Photo';
-import Ticker from '@/components/ui/Ticker';
-import Sticker from '@/components/brand/Sticker';
-import BlobWordmark from '@/components/brand/BlobWordmark';
+import CtaBar from '@/components/ui/CtaBar';
+import CropMarks from '@/components/ui/CropMarks';
 import Starburst from '@/components/brand/Starburst';
-import {DoodleArrow, PrintStar} from '@/components/brand/Doodles';
 import styles from './GalleryHero.module.css';
 
-/** Splits a title so the last word can be printed as an outline counterword. */
+type GalleryItem = {alt: string; caption: string};
+
 const splitTitle = (title: string): [string, string] => {
 	const words = title.trim().split(' ');
 	const tail = words.length > 1 ? words.pop() : undefined;
 	return [words.join(' '), tail ?? title.trim()];
 };
 
-type GalleryItem = {alt: string; caption: string};
-
-/** Poster hero for /gallery: giant title, duotone contact strip and Instagram annotation. */
+/** v3 paper hero for /gallery: headline, two mono prints and one CTA bar. */
 export default async function GalleryHero() {
 	const t = await getTranslations('galleryPage');
-	const poster = await getTranslations('poster.gallery');
 	const shared = await getTranslations('poster.shared');
 
 	const items = t.raw('items') as GalleryItem[];
-	const eyebrow = shared.raw('eyebrow') as string[];
-	const experienceStickers = shared.raw('experienceStickers') as string[];
-	const ticker = shared.raw('ticker') as string[];
-
-	const [titleHead, titleTail] = splitTitle(t('hero.title'));
+	const [head, tail] = splitTitle(t('hero.title'));
 
 	return (
-		<section className={`band band--paper ${styles.hero}`} aria-labelledby="gallery-title">
-			<div className={styles.topStrip}>
-				<div className="band__inner">
-					<div className={styles.topStripInner}>
-						<p className={`smallprint ${styles.topStripWords}`}>
-							{shared('smallPrintHead')}
-						</p>
-						<p className="label">{poster('eyebrow')}</p>
-					</div>
-				</div>
-			</div>
-
+		<section
+			className={`band band--paper band--airy ${styles.hero}`}
+			aria-labelledby="gallery-title"
+		>
 			<div className={`band__inner ${styles.inner}`}>
-				<div className={styles.eyebrowRow} aria-hidden="true">
-					{eyebrow.map((word) => (
-						<span className={styles.eyebrowWord} key={word}>
-							{word}
-							<PrintStar className={styles.eyebrowStar} size={16} />
-						</span>
-					))}
-				</div>
-
-				<h1 id="gallery-title" className={`poster-title poster-title--xl ${styles.title}`}>
-					{titleHead ? (
-						<>
-							{titleHead} <span className="poster-title--outline">{titleTail}</span>
-						</>
-					) : (
-						titleTail
-					)}
-				</h1>
-
-				<div className={styles.leadRow}>
+				<div className={styles.copy}>
+					<p className="label">{t('hero.kicker')}</p>
+					<h1
+						id="gallery-title"
+						className={`poster-title poster-title--xl ${styles.title}`}
+					>
+						{head ? (
+							<>
+								{head} <span className="poster-title--outline">{tail}</span>
+							</>
+						) : (
+							tail
+						)}
+					</h1>
 					<p className={`poster-lead ${styles.lead}`}>{t('hero.lead')}</p>
-					<div className={styles.stat}>
-						<span className="label">{poster('counter')}</span>
-						<p className={`fact ${styles.statValue}`}>{t('hero.kicker')}</p>
-					</div>
+					<CtaBar href={site.phoneHref} className={styles.cta}>
+						{shared('ctaBar')}
+					</CtaBar>
 				</div>
 
 				<div className={styles.collage}>
-					<figure className={`paper-frame paper-frame--taped ${styles.shotA}`}>
-						<Photo
-							image={GALLERY[0]}
-							alt={items[0]?.alt ?? ''}
-							sizes="(max-width: 900px) 60vw, 24vw"
-							duotone="red"
-							print
-							priority
-						/>
-						<figcaption className="paper-frame__caption annotation">
-							{items[0]?.caption}
-						</figcaption>
-					</figure>
-
-					<figure className={`paper-frame paper-frame--small ${styles.shotB}`}>
-						<Photo
-							image={GALLERY[10]}
-							alt={items[10]?.alt ?? ''}
-							sizes="(max-width: 900px) 42vw, 16vw"
-							duotone="cream"
-							print
-						/>
-					</figure>
-
-					<figure className={`paper-frame paper-frame--red ${styles.shotC}`}>
-						<Photo
-							image={GALLERY[3]}
-							alt={items[3]?.alt ?? ''}
-							sizes="(max-width: 900px) 40vw, 15vw"
-							duotone="halftone"
-							print
-						/>
-						<figcaption className="paper-frame__caption annotation">
-							{items[3]?.caption}
-						</figcaption>
-					</figure>
-
-					<figure className={`paper-frame paper-frame--small ${styles.shotD}`}>
-						<Photo
-							image={GALLERY[5]}
-							alt={items[5]?.alt ?? ''}
-							sizes="(max-width: 900px) 34vw, 12vw"
-							print
-						/>
-					</figure>
-
-					<Sticker tone="cream" tilt="left" size="lg" className={styles.stickerA}>
-						{experienceStickers[0]}
-					</Sticker>
-					<Sticker tone="red" tilt="right" className={styles.stickerB}>
-						{experienceStickers[3]}
-					</Sticker>
-					<Starburst variant="spiked" className={styles.star} size={170} />
-
-					<p className={`annotation ${styles.note}`}>
-						{poster('note')}
-						<DoodleArrow
-							variant="loop"
-							className={`doodle-ink ${styles.noteArrow}`}
-							size={130}
-						/>
-					</p>
-
-					<BlobWordmark
-						size="accent"
-						tone="outline"
-						decorative
-						labels={false}
-						className={styles.blobStamp}
-					/>
+					<CropMarks className={styles.prints}>
+						<figure className={`cutout cutout--taped ${styles.printA}`}>
+							<Photo
+								image={GALLERY[0]}
+								treatment="ink"
+								alt={items[0]?.alt ?? ''}
+								sizes="(max-width: 900px) 86vw, 32vw"
+								priority
+							/>
+						</figure>
+						<figure className={`cutout cutout--sm ${styles.printB}`}>
+							<Photo
+								image={GALLERY[2]}
+								treatment="halftone"
+								alt={items[2]?.alt ?? ''}
+								sizes="(max-width: 900px) 44vw, 16vw"
+							/>
+						</figure>
+					</CropMarks>
+					<Starburst variant="rough" className={styles.star} size={62} />
 				</div>
 			</div>
-
-			<Ticker items={ticker} tone="ink" className={styles.ticker} />
 		</section>
 	);
 }

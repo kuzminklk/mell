@@ -2,6 +2,7 @@
 
 import {useCallback, useEffect, useRef, useState} from 'react';
 import Image from 'next/image';
+import Photo from '@/components/ui/Photo';
 import styles from './GalleryGrid.module.css';
 
 export type GalleryPhoto = {
@@ -32,27 +33,9 @@ type GalleryGridProps = {
 	note?: string;
 };
 
-/** Duotone reprints derived by scripts/generate-duotone.py for selected room photos. */
-const DUOTONE: Record<string, 'red' | 'cream' | 'halftone'> = {
-	'gallery-01': 'red',
-	'gallery-03': 'cream',
-	'gallery-04': 'halftone',
-	'gallery-09': 'red',
-	'gallery-11': 'cream',
-	'gallery-12': 'halftone',
-};
-
-const basename = (src: string) => src.split('/').pop()?.replace('.webp', '') ?? '';
-
-const reprintSrc = (photo: GalleryPhoto) => {
-	const variant = DUOTONE[basename(photo.src)];
-	if (!variant) return photo.src;
-	return photo.src.replace('/images/', '/images/duotone/').replace('.webp', `-${variant}.webp`);
-};
-
 const pad = (value: number) => String(value).padStart(2, '0');
 
-/** Contact-sheet gallery with a keyboard-operable poster lightbox. */
+/** v3 monochrome contact sheet with the accessible paper lightbox. */
 export default function GalleryGrid({photos, labels, counter, note}: GalleryGridProps) {
 	const [active, setActive] = useState<number | null>(null);
 	const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -80,8 +63,6 @@ export default function GalleryGrid({photos, labels, counter, note}: GalleryGrid
 	}, [photos.length]);
 
 	// Scroll lock, focus entry, keyboard navigation and a simple focus trap.
-	// Keyed on the open/closed boolean so browsing photos never re-runs these
-	// side effects or steals focus back from the prev/next controls.
 	useEffect(() => {
 		if (!isOpen) return;
 
@@ -128,69 +109,55 @@ export default function GalleryGrid({photos, labels, counter, note}: GalleryGrid
 		};
 	}, [isOpen, close, showNext, showPrevious]);
 
-	// Focus returns to the photograph that opened the dialog.
+	// Focus returns to the print that opened the dialog.
 	useEffect(() => {
 		if (!isOpen) triggerRef.current?.focus();
 	}, [isOpen]);
 
 	return (
 		<section
-			className={`band band--ink ${styles.section}`}
+			id="contact-sheet"
+			className={`band band--ink band--calm ${styles.section}`}
 			aria-labelledby="gallery-grid-title"
 		>
 			<div className={`band__inner ${styles.inner}`}>
-				<div className={styles.sheetHead}>
-					<h2
-						id="gallery-grid-title"
-						className={`poster-title poster-title--sm ${styles.title}`}
-					>
-						{labels.gallery}
-					</h2>
-					<div className={styles.sheetMeta}>
-						<span className="label">{counter}</span>
-						{note ? <span className="annotation">{note}</span> : null}
+				<div className={styles.head}>
+					<div>
+						<p className="label">{counter}</p>
+						<h2 id="gallery-grid-title" className={`poster-title ${styles.title}`}>
+							{labels.gallery}
+						</h2>
 					</div>
+					{note ? <p className={`annotation ${styles.note}`}>{note}</p> : null}
 				</div>
 
 				<ol className={styles.grid}>
-					{photos.map((photo, index) => {
-						const tilt = index % 3 === 0 ? 'left' : index % 3 === 1 ? 'right' : 'none';
-						const taped = index % 4 === 0;
-
-						return (
-							<li className={styles.cell} key={photo.src}>
-								<button
-									type="button"
-									className={styles.trigger}
-									aria-haspopup="dialog"
-									aria-label={`${labels.open}: ${photo.caption}`}
-									onClick={(event) => openAt(index, event.currentTarget)}
-								>
-									<span
-										className={`paper-frame${
-											taped ? ' paper-frame--taped' : ''
-										} ${styles.frame}`}
-										data-tilt={tilt}
-									>
-										<Image
-											src={reprintSrc(photo)}
-											alt={photo.alt}
-											width={photo.width}
-											height={photo.height}
-											sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
-											className="img-print"
-										/>
+					{photos.map((photo, index) => (
+						<li className={styles.cell} key={photo.src}>
+							<button
+								type="button"
+								className={styles.trigger}
+								aria-haspopup="dialog"
+								aria-label={`${labels.open}: ${photo.caption}`}
+								onClick={(event) => openAt(index, event.currentTarget)}
+							>
+								<span className={styles.frame}>
+									<Photo
+										image={photo}
+										treatment={index % 2 === 0 ? 'ink' : 'halftone'}
+										alt={photo.alt}
+										sizes="(max-width: 640px) 88vw, (max-width: 1024px) 44vw, 29vw"
+									/>
+								</span>
+								<span className={styles.meta}>
+									<span className="typewriter">{pad(index + 1)}</span>
+									<span className={`annotation ${styles.caption}`}>
+										{photo.caption}
 									</span>
-									<span className={styles.meta}>
-										<span className="label">{pad(index + 1)}</span>
-										<span className={`annotation ${styles.caption}`}>
-											{photo.caption}
-										</span>
-									</span>
-								</button>
-							</li>
-						);
-					})}
+								</span>
+							</button>
+						</li>
+					))}
 				</ol>
 			</div>
 
@@ -223,14 +190,14 @@ export default function GalleryGrid({photos, labels, counter, note}: GalleryGrid
 								width={current.width}
 								height={current.height}
 								sizes="(max-width: 1100px) 92vw, 1000px"
-								className={`img-print ${styles.dialogImage}`}
+								className={styles.dialogImage}
 								priority
 							/>
 							<figcaption
 								id="gallery-lightbox-caption"
 								className={styles.captionBlock}
 							>
-								<span className="label">{pad(active + 1)}</span>
+								<span className="typewriter">{pad(active + 1)}</span>
 								<span className={`annotation ${styles.dialogCaption}`}>
 									{current.caption}
 								</span>
@@ -246,7 +213,7 @@ export default function GalleryGrid({photos, labels, counter, note}: GalleryGrid
 							>
 								<span aria-hidden="true">←</span>
 							</button>
-							<span className={`label ${styles.counterChip}`}>
+							<span className={`typewriter ${styles.counterChip}`}>
 								{pad(active + 1)} / {pad(photos.length)}
 							</span>
 							<button

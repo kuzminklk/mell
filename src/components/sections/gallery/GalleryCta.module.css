@@ -1,26 +1,35 @@
 .section {
 	position: relative;
-	overflow: hidden;
 }
 
 .inner {
-	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	gap: clamp(2.5rem, 5vw, 5rem);
+	align-items: start;
+}
+
+.copy {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: clamp(1rem, 2.5vw, 2rem);
+	gap: var(--space-print-sm);
 }
 
 .title {
-	max-width: 30ch;
+	max-width: 24ch;
+	font-size: var(--fs-poster-sm);
 }
 
-.actions {
+.credit {
+	color: var(--fg-dim);
+}
+
+.action {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: 0.5rem;
-	width: min(100%, 46rem);
+	gap: var(--space-print-sm);
 }
 
 .cta {
@@ -28,51 +37,20 @@
 }
 
 .handle {
-	font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+	font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+	transition: color var(--dur-fast) var(--ease-out);
 }
 
-.note {
-	display: flex;
-	align-items: center;
-	gap: 0.5rem;
-	max-width: 34ch;
-}
-
-.arrow {
-	width: clamp(4.5rem, 8vw, 7rem);
-	margin-left: 0.5rem;
-}
-
-.sticker {
-	position: absolute;
-	top: 12%;
-	right: 6%;
-	z-index: 2;
-}
-
-.star {
-	position: absolute;
-	right: 2%;
-	bottom: -3rem;
-	color: var(--raw-cream);
-	opacity: 0.5;
-	pointer-events: none;
+.handle:hover {
+	color: var(--accent-text);
 }
 
 @media (max-width: 900px) {
-	.title {
-		max-width: none;
+	.inner {
+		grid-template-columns: 1fr;
 	}
 
-	.sticker {
-		top: 0.75rem;
-		right: 0.75rem;
-	}
-
-	.star {
-		width: 8rem;
-		height: 8rem;
-		bottom: -2rem;
-		opacity: 0.35;
+	.action {
+		max-width: 32rem;
 	}
 }
