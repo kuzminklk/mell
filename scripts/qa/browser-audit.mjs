@@ -52,6 +52,28 @@ const PAGE_NAMESPACES = {
 /** The venue is closed on Tuesday and Wednesday, so JSON-LD exposes five days. */
 const EXPECTED_OPENING_HOURS = 5;
 
+/** v2 release baseline (from the v2 QA report) used for the v3 reduction metrics. */
+const V2_BASELINE = {
+	home: {height: 10437, bands: 7, tickers: 4, stickers: 20, ctaBars: 11, prints: 12},
+	heights: {home: 10437, play: 6728, menu: 6308, events: 4594, gallery: 5713, visit: 4720},
+};
+
+/** v3 "Paper & Ink" hard budgets (docs/design/visual-language.md). */
+const V3_BUDGETS = {
+	home: {
+		maxBands: 6,
+		minHeight: 5600,
+		maxHeight: 7400,
+		minReduction: 0.3,
+		maxTickers: 1,
+		maxStickers: 6,
+		maxCtaBars: 4,
+		maxPrints: 6,
+	},
+	band: {maxStars: 1, maxStickerLabels: 2, maxStamps: 1, maxTapes: 1, maxCropmarks: 1},
+	page: {maxBands: 4, maxOxbloodElements: 1, maxOutlineTitles: 1},
+};
+
 function readCatalogue(locale) {
 	return JSON.parse(readFileSync(join(ROOT, 'messages', `${locale}.json`), 'utf8'));
 }
@@ -788,76 +810,291 @@ const REDUCED_MOTION_FN = () => {
 };
 
 /**
- * v2 poster inventory: sheet/stage/band structure, wordmark, tickers, stickers,
- * CTA bars, duotone reprints, tables and annotations. Used to assert that the
- * redesign actually reaches every route instead of only the home page.
+ * v3 "Paper & Ink" reduction inventory.
+ *
+ * Measures the deliberate reduction against the v2 release baseline (page
+ * height, bands, tickers, stickers, CTA bars, monochrome print count) plus the
+ * monochrome-print collage contract: cut-out/torn presence, no gold or large red
+ * fills, at most one oxblood element per page, per-band ornament budgets,
+ * clipped content at the sheet edge, giant headlines occluded by prints and
+ * duplicated visible copy.
  */
 const DESIGN_FN = () => {
+	const decode = (source) => {
+		let decoded = source || '';
+		try {
+			decoded = decodeURIComponent(decoded);
+		} catch {
+			// keep the raw URL
+		}
+		return decoded;
+	};
+	const parseColor = (value) => {
+		const match = String(value).match(/rgba?\(([^)]+)\)/);
+		if (!match) return null;
+		const parts = match[1].split(',').map((part) => Number.parseFloat(part.trim()));
+		if (parts.length < 3 || parts.some((part) => Number.isNaN(part))) return null;
+		return {r: parts[0], g: parts[1], b: parts[2], a: parts.length > 3 ? parts[3] : 1};
+	};
+	const isOxblood = (color) => {
+		if (!color || color.a < 0.4) return false;
+		return (
+			color.r > 90 && color.r < 210 && color.g < 75 && color.b < 65 && color.r - color.g > 60
+		);
+	};
+	const isGoldish = (color) => {
+		if (!color || color.a < 0.4) return false;
+		return (
+			color.r > 140 &&
+			color.g > 100 &&
+			color.b < 130 &&
+			color.r - color.b > 55 &&
+			color.g - color.b > 25
+		);
+	};
 	const count = (selector) => document.querySelectorAll(selector).length;
-	const clippedType = [];
-	for (const element of document.querySelectorAll('h1, .poster-title, .fact, .blob-wordmark')) {
-		if (element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 2) {
-			let clipped = false;
-			let ancestor = element.parentElement;
-			while (ancestor) {
-				const ancestorStyle = getComputedStyle(ancestor);
-				if (
-					(ancestorStyle.overflowX === 'hidden' || ancestorStyle.overflowX === 'clip') &&
-					ancestor.getBoundingClientRect().width > 0
-				) {
-					const elementRect = element.getBoundingClientRect();
-					const ancestorRect = ancestor.getBoundingClientRect();
-					if (
-						elementRect.right > ancestorRect.right + 1 ||
-						elementRect.left < ancestorRect.left - 1
-					) {
-						clipped = true;
-						break;
-					}
-				}
-				ancestor = ancestor.parentElement;
+	const backdropImage = (image) => Boolean(image.closest('.stage-backdrop'));
+	const sourceOf = (image) => decode(image.currentSrc || image.src || '');
+	const allImages = [...document.querySelectorAll('img')];
+	const contentImages = allImages.filter((image) => !backdropImage(image));
+	const printImages = contentImages.filter((image) => sourceOf(image).includes('/images/print/'));
+	const duotoneImages = contentImages.filter((image) =>
+		sourceOf(image).includes('/images/duotone/'),
+	);
+	const fullColourImages = contentImages.filter(
+		(image) =>
+			sourceOf(image).includes('/images/') &&
+			!sourceOf(image).includes('/images/print/') &&
+			!sourceOf(image).includes('/images/duotone/'),
+	);
+	const sheet = document.querySelector('.sheet');
+	const sheetRect = sheet ? sheet.getBoundingClientRect() : null;
+	const clippedAtSheetTop = [];
+	if (sheetRect) {
+		for (const element of document.querySelectorAll('main figure, main img, main .cutout')) {
+			if (element.tagName === 'IMG' && element.closest('figure, .cutout')) continue;
+			const rect = element.getBoundingClientRect();
+			if (
+				rect.height > 0 &&
+				rect.top < sheetRect.top - 1 &&
+				rect.bottom > sheetRect.top + 2
+			) {
+				clippedAtSheetTop.push({
+					tag: element.tagName.toLowerCase(),
+					className: (element.getAttribute('class') ?? '').slice(0, 70),
+					overhang: Math.round(sheetRect.top - rect.top),
+				});
 			}
-			clippedType.push({
-				tag: element.tagName.toLowerCase(),
-				className: (element.getAttribute('class') ?? '').slice(0, 60),
-				clientWidth: element.clientWidth,
-				scrollWidth: element.scrollWidth,
-				clipped,
-			});
+			if (clippedAtSheetTop.length >= 6) break;
 		}
 	}
+	const clippedByClipPath = [];
+	for (const container of document.querySelectorAll('main *')) {
+		const style = getComputedStyle(container);
+		if (!style.clipPath || style.clipPath === 'none') continue;
+		const box = container.getBoundingClientRect();
+		if (box.width < 2 || box.height < 2) continue;
+		for (const child of container.querySelectorAll('*')) {
+			const rect = child.getBoundingClientRect();
+			if (rect.width < 2 || rect.height < 2) continue;
+			const outside =
+				rect.top < box.top - 4 ||
+				rect.bottom > box.bottom + 4 ||
+				rect.left < box.left - 4 ||
+				rect.right > box.right + 4;
+			if (!outside) continue;
+			const hasText = [...child.childNodes].some(
+				(node) => node.nodeType === 3 && (node.textContent ?? '').trim().length > 0,
+			);
+			if (hasText) {
+				clippedByClipPath.push({
+					tag: child.tagName.toLowerCase(),
+					className: (child.getAttribute('class') ?? '').slice(0, 60),
+					container: (container.getAttribute('class') ?? '').slice(0, 60),
+				});
+				break;
+			}
+		}
+		if (clippedByClipPath.length >= 6) break;
+	}
+	const occludedHeadlines = [];
+	for (const heading of document.querySelectorAll('main h1, main h2, main .poster-title')) {
+		if (heading.closest('[aria-hidden="true"]')) continue;
+		const headRect = heading.getBoundingClientRect();
+		if (headRect.width < 40 || headRect.height < 20) continue;
+		const area = headRect.width * headRect.height;
+		for (const overlay of document.querySelectorAll('main img, main figure, main .cutout')) {
+			if (overlay.contains(heading) || heading.contains(overlay)) continue;
+			const overlayRect = overlay.getBoundingClientRect();
+			if (overlayRect.width < 10 || overlayRect.height < 10) continue;
+			const ix = Math.max(
+				0,
+				Math.min(headRect.right, overlayRect.right) -
+					Math.max(headRect.left, overlayRect.left),
+			);
+			const iy = Math.max(
+				0,
+				Math.min(headRect.bottom, overlayRect.bottom) -
+					Math.max(headRect.top, overlayRect.top),
+			);
+			const ratio = (ix * iy) / area;
+			if (ratio <= 0.06) continue;
+			const paintsLater = Boolean(
+				heading.compareDocumentPosition(overlay) & Node.DOCUMENT_POSITION_FOLLOWING,
+			);
+			if (!paintsLater) continue;
+			occludedHeadlines.push({
+				heading: (heading.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40),
+				tag: heading.tagName.toLowerCase(),
+				ratio: Math.round(ratio * 100) / 100,
+				overlay:
+					overlay.tagName.toLowerCase() +
+					'.' +
+					(overlay.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.'),
+			});
+			break;
+		}
+		if (occludedHeadlines.length >= 6) break;
+	}
+	const duplicateText = [];
+	const seenText = new Map();
+	for (const element of document.querySelectorAll('main *')) {
+		if (element.closest('[aria-hidden="true"]')) continue;
+		if (element.classList.contains('sr-only') || element.closest('.sr-only')) continue;
+		const ownText = [...element.childNodes]
+			.filter((node) => node.nodeType === 3)
+			.map((node) => node.textContent ?? '')
+			.join(' ')
+			.replace(/\s+/g, ' ')
+			.trim();
+		if (ownText.length < 20) continue;
+		const key = ownText.toLowerCase();
+		const entry = seenText.get(key) ?? {
+			text: ownText.slice(0, 60),
+			count: 0,
+			classes: [],
+			bands: new Set(),
+		};
+		entry.count += 1;
+		const band = element.closest('.band');
+		if (band) {
+			entry.bands.add([...document.querySelectorAll('.band')].indexOf(band));
+		}
+		if (entry.classes.length < 3) {
+			entry.classes.push(
+				(element.getAttribute('class') ?? '').split(' ').slice(0, 2).join('.'),
+			);
+		}
+		seenText.set(key, entry);
+	}
+	for (const entry of seenText.values()) {
+		if (entry.count > 1) duplicateText.push({...entry, bandCount: entry.bands.size});
+	}
+
+	const bands = [...document.querySelectorAll('.band')].map((band) => {
+		const redAccents = [...band.querySelectorAll('*')].filter((element) => {
+			const style = getComputedStyle(element);
+			return (
+				isOxblood(parseColor(style.backgroundColor)) || isOxblood(parseColor(style.color))
+			);
+		}).length;
+		return {
+			className: (band.getAttribute('class') ?? '').slice(0, 70),
+			height: Math.round(band.getBoundingClientRect().height),
+			stars: band.querySelectorAll('svg[class*="star"]').length,
+			stickers: band.querySelectorAll('.sticker').length,
+			stamps: band.querySelectorAll('.stamp').length,
+			tapes: band.querySelectorAll('.tape').length,
+			cropmarks: band.querySelectorAll('.cropmarks').length,
+			prints: [...band.querySelectorAll('img')].filter(
+				(image) => !backdropImage(image) && sourceOf(image).includes('/images/print/'),
+			).length,
+			redAccents,
+		};
+	});
+
+	const oxbloodElements = [];
+	for (const element of document.querySelectorAll('body *')) {
+		const style = getComputedStyle(element);
+		const background = parseColor(style.backgroundColor);
+		const foreground = parseColor(style.color);
+		if ((isOxblood(background) && background.a > 0.4) || isOxblood(foreground)) {
+			const rect = element.getBoundingClientRect();
+			oxbloodElements.push({
+				tag: element.tagName.toLowerCase(),
+				className: (element.getAttribute('class') ?? '')
+					.split(' ')
+					.slice(0, 3)
+					.join('.')
+					.slice(0, 70),
+				area: Math.round(rect.width * rect.height),
+			});
+		}
+		if (oxbloodElements.length >= 12) break;
+	}
+	let oxbloodLargeFills = 0;
+	let goldLargeFills = 0;
+	for (const element of document.querySelectorAll('body *')) {
+		const rect = element.getBoundingClientRect();
+		if (rect.width * rect.height < 4000) continue;
+		const style = getComputedStyle(element);
+		if (isOxblood(parseColor(style.backgroundColor))) oxbloodLargeFills += 1;
+		if (isGoldish(parseColor(style.backgroundColor)) || isGoldish(parseColor(style.color))) {
+			goldLargeFills += 1;
+		}
+	}
+
 	return {
+		pageHeight: document.documentElement.scrollHeight,
+		viewportHeight: window.innerHeight,
 		sheets: count('.sheet'),
 		stages: count('.stage'),
-		bands: count('.band'),
-		bandPaper: count('.band--paper'),
-		bandInk: count('.band--ink'),
-		bandRed: count('.band--red, .band--red-loud'),
-		blobWordmarks: count('.blob-wordmark'),
-		tickers: count('.ticker'),
-		tickerAriaHidden: count('.ticker[aria-hidden="true"]'),
-		stickers: count('.sticker'),
-		ctaBars: count('.cta-bar'),
-		posterTitles: count('.poster-title'),
-		labels: count('.label'),
-		annotations: count('.annotation'),
-		facts: count('.fact'),
-		paperFrames: count('.paper-frame'),
-		doodles: count(
-			'.doodle, .doodle-ink, .doodle-paper, .doodle-red, .doodle-star, .doodle-dim',
-		),
-		tables: count('table, .poster-table'),
-		duotoneImages: [...document.images].filter((image) => {
-			const source = image.currentSrc || image.src || '';
-			let decoded = source;
-			try {
-				decoded = decodeURIComponent(source);
-			} catch {
-				// keep the raw URL
-			}
-			return decoded.includes('/duotone/');
-		}).length,
-		clippedType: clippedType.slice(0, 8),
+		bands,
+		clippedAtSheetTop,
+		clippedByClipPath,
+		occludedHeadlines,
+		duplicateText,
+		totals: {
+			bands: bands.length,
+			tickers: count('.ticker'),
+			tickersAriaHidden: count('.ticker[aria-hidden="true"]'),
+			stickers: count('.sticker'),
+			stamps: count('.stamp'),
+			tapes: count('.tape'),
+			cropmarks: count('.cropmarks'),
+			cutouts: count('.cutout'),
+			cutoutsTaped: count('.cutout--taped'),
+			cutoutsTorn: count('.cutout--torn'),
+			torn: count('[class*="torn"]'),
+			stars: count('svg[class*="star"]'),
+			ctaBars: count('.cta-bar'),
+			ctaByRegion: {
+				header: count('header .cta-bar'),
+				main: count('main .cta-bar'),
+				footer: count('footer .cta-bar'),
+			},
+			posterTitles: count('.poster-title'),
+			ghostTitles: count('[class*="poster-title--ghost"]'),
+			outlineTitles: count('.poster-title--outline'),
+			labels: count('.label'),
+			typewriter: count('.typewriter'),
+			annotations: count('.annotation'),
+			tables: count('table, .poster-table'),
+			blobWordmarks: count('.blob-wordmark'),
+			xerox: count('.xerox'),
+			prints: printImages.length,
+			printNames: printImages.map((image) => {
+				const match = sourceOf(image).match(/\/images\/print\/([^&?]+\.webp)/);
+				return match ? match[1] : sourceOf(image);
+			}),
+			backdropImages: allImages.length - contentImages.length,
+			fullColourPrints: fullColourImages.length,
+			duotoneImages: duotoneImages.length,
+			oxbloodElements,
+			oxbloodLargeFills,
+			goldLargeFills,
+			legacyRedBands: count('.band--red, .band--red-loud'),
+		},
 	};
 };
 
@@ -1314,6 +1551,11 @@ async function audit(options, client, session) {
 			await navigate(url);
 			await waitForHydration('main');
 			try {
+				await evaluate('document.fonts.ready.then(() => true)', true);
+			} catch {
+				// older engines without the Font Loading API: continue
+			}
+			try {
 				page.imageWarmUp = await evaluate(`(${WARM_IMAGES_FN.toString()})()`, {
 					awaitPromise: true,
 				});
@@ -1347,10 +1589,14 @@ async function audit(options, client, session) {
 			};
 			page.contrast = await evaluate(`(${CONTRAST_FN.toString()})()`);
 			page.overflow = {};
+			page.heights = {};
 			for (const viewport of VIEWPORTS) {
 				await setViewport(viewport);
 				await sleep(150);
 				page.overflow[viewport.label] = await measureOverflow();
+				page.heights[viewport.label] = await evaluate(
+					'document.documentElement.scrollHeight',
+				);
 			}
 			await setViewport(VIEWPORTS[0]);
 			await evaluate(
@@ -2079,6 +2325,13 @@ function analyse(options, http, browser) {
 			}
 		}
 		const design = page.design ?? {};
+		const totals = design.totals ?? {};
+		const bandList = design.bands ?? [];
+		const routeName = page.route;
+		const baselineHeight = V2_BASELINE.heights[routeName];
+		const reduction = baselineHeight
+			? (baselineHeight - design.pageHeight) / baselineHeight
+			: null;
 		if (design.sheets !== 1) {
 			add(
 				'major',
@@ -2095,78 +2348,216 @@ function analyse(options, http, browser) {
 				label,
 			);
 		}
-		if ((design.blobWordmarks ?? 0) < 1) {
+		if ((totals.blobWordmarks ?? 0) < 1) {
 			add('major', 'design', `${label}: blob MELL wordmark missing`, label);
 		}
-		if ((design.bands ?? 0) < 2) {
+		if (bandList.length < 2) {
+			add('major', 'design', `${label}: only ${bandList.length} print bands`, label);
+		}
+		// v3 monochrome contract — retired colouring must be gone.
+		if ((totals.legacyRedBands ?? 0) > 0) {
 			add(
 				'major',
 				'design',
-				`${label}: ${design.bands} poster bands (expected at least 2)`,
+				`${label}: ${totals.legacyRedBands} legacy red band(s) in the DOM — v3 forbids red bands`,
 				label,
 			);
 		}
-		if ((design.bandRed ?? 0) > 2) {
+		if ((totals.goldLargeFills ?? 0) > 0) {
+			add(
+				'major',
+				'design',
+				`${label}: ${totals.goldLargeFills} large gold/amber fill(s) — v3 is monochrome`,
+				label,
+			);
+		}
+		if ((totals.ghostTitles ?? 0) > 0) {
+			add(
+				'major',
+				'design',
+				`${label}: ${totals.ghostTitles} ghost title variant(s) — retired in v3`,
+				label,
+			);
+		}
+		if ((totals.outlineTitles ?? 0) > V3_BUDGETS.page.maxOutlineTitles) {
 			add(
 				'minor',
 				'design',
-				`${label}: ${design.bandRed} red bands (design rule allows 0–2)`,
+				`${label}: ${totals.outlineTitles} outlined lines (v3 allows 1 per page)`,
 				label,
 			);
 		}
-		if ((design.ctaBars ?? 0) < 1) {
-			add('major', 'design', `${label}: black CTA bar missing`, label);
-		}
-		if ((design.posterTitles ?? 0) < 3) {
+		if ((totals.oxbloodElements ?? []).length > V3_BUDGETS.page.maxOxbloodElements) {
 			add(
-				'major',
+				'minor',
 				'design',
-				`${label}: only ${design.posterTitles} condensed poster titles`,
+				`${label}: ${totals.oxbloodElements.length} oxblood element(s) — v3 allows one accent per page (${totals.oxbloodElements
+					.slice(0, 3)
+					.map((element) => `${element.tag}.${element.className}`)
+					.join(', ')})`,
 				label,
 			);
 		}
-		if ((design.labels ?? 0) < 5) {
-			add('minor', 'design', `${label}: only ${design.labels} : LABEL annotations`, label);
+		if ((totals.oxbloodLargeFills ?? 0) > 1) {
+			add(
+				'minor',
+				'design',
+				`${label}: ${totals.oxbloodLargeFills} large oxblood fills (one accent element max)`,
+				label,
+			);
 		}
-		if ((design.tickers ?? 0) > 0 && design.tickerAriaHidden !== design.tickers) {
-			add('minor', 'a11y', `${label}: tickers are not aria-hidden`, label);
+		// v3 reduction budgets.
+		const maxBands = routeName === 'home' ? V3_BUDGETS.home.maxBands : V3_BUDGETS.page.maxBands;
+		if (bandList.length > maxBands) {
+			add(
+				'minor',
+				'design',
+				`${label}: ${bandList.length} bands exceed the v3 budget of ${maxBands}`,
+				label,
+			);
 		}
-		if (page.route === 'home') {
-			if ((design.tickers ?? 0) < 1) {
-				add('major', 'design', `${label}: home has no ★ ticker`, label);
-			}
-			if ((design.duotoneImages ?? 0) < 3) {
+		if (routeName === 'home') {
+			if (
+				design.pageHeight < V3_BUDGETS.home.minHeight ||
+				design.pageHeight > V3_BUDGETS.home.maxHeight
+			) {
 				add(
-					'major',
+					'minor',
 					'design',
-					`${label}: only ${design.duotoneImages} duotone reprints on home`,
+					`${label}: height ${design.pageHeight}px is outside the v3 target ${V3_BUDGETS.home.minHeight}–${V3_BUDGETS.home.maxHeight}px (v2 ${baselineHeight}px)`,
 					label,
 				);
 			}
-			if ((design.stickers ?? 0) < 3) {
-				add('minor', 'design', `${label}: only ${design.stickers} sticker chips`, label);
+			if (reduction !== null && reduction < V3_BUDGETS.home.minReduction) {
+				add(
+					'minor',
+					'design',
+					`${label}: height reduction ${(reduction * 100).toFixed(1)}% is below the 30% minimum vs v2`,
+					label,
+				);
 			}
-			if ((design.facts ?? 0) < 3) {
-				add('major', 'design', `${label}: giant venue facts missing`, label);
+			if ((totals.tickers ?? 0) > V3_BUDGETS.home.maxTickers) {
+				add(
+					'major',
+					'design',
+					`${label}: ${totals.tickers} tickers — v3 allows at most one thin strip`,
+					label,
+				);
+			}
+			if ((totals.stickers ?? 0) > V3_BUDGETS.home.maxStickers) {
+				add(
+					'minor',
+					'design',
+					`${label}: ${totals.stickers} sticker labels exceed the home budget of ${V3_BUDGETS.home.maxStickers}`,
+					label,
+				);
+			}
+			const contentCtaBars = totals.ctaByRegion?.main ?? 0;
+			if (contentCtaBars > V3_BUDGETS.home.maxCtaBars) {
+				add(
+					'minor',
+					'design',
+					`${label}: ${contentCtaBars} content CTA bars exceed the home budget of ${V3_BUDGETS.home.maxCtaBars}`,
+					label,
+				);
+			} else if ((totals.ctaBars ?? 0) > V3_BUDGETS.home.maxCtaBars) {
+				add(
+					'nit',
+					'design',
+					`${label}: ${totals.ctaBars} total CTA bars (${contentCtaBars} in content + ${totals.ctaByRegion?.header ?? 0} shell header) — the content budget of ${V3_BUDGETS.home.maxCtaBars} is met; the extra is the shell nav CTA`,
+					label,
+				);
+			}
+			if ((totals.prints ?? 0) > V3_BUDGETS.home.maxPrints) {
+				add(
+					'minor',
+					'design',
+					`${label}: ${totals.prints} mono prints exceed the home budget of ${V3_BUDGETS.home.maxPrints}`,
+					label,
+				);
+			}
+		} else if (baselineHeight && design.pageHeight > baselineHeight * 0.97) {
+			add(
+				'minor',
+				'design',
+				`${label}: height ${design.pageHeight}px is not reduced against the v2 baseline ${baselineHeight}px`,
+				label,
+			);
+		}
+		for (const [index, band] of bandList.entries()) {
+			const overBudget = [];
+			if (band.stars > V3_BUDGETS.band.maxStars) overBudget.push(`${band.stars} stars`);
+			if (band.stickers > V3_BUDGETS.band.maxStickerLabels)
+				overBudget.push(`${band.stickers} stickers`);
+			if (band.stamps > V3_BUDGETS.band.maxStamps) overBudget.push(`${band.stamps} stamps`);
+			if (band.tapes > V3_BUDGETS.band.maxTapes) overBudget.push(`${band.tapes} tapes`);
+			if (band.cropmarks > V3_BUDGETS.band.maxCropmarks)
+				overBudget.push(`${band.cropmarks} cropmarks`);
+			if (band.redAccents > 1) overBudget.push(`${band.redAccents} oxblood accents`);
+			if (overBudget.length > 0) {
+				add(
+					'minor',
+					'design',
+					`${label}: band ${index + 1} over the v3 ornament budget — ${overBudget.join(', ')}`,
+					label,
+				);
 			}
 		}
-		const clippedElements = (design.clippedType ?? []).filter((element) => element.clipped);
-		if (clippedElements.length > 0) {
-			const clipped = clippedElements[0];
+		// Print-collage presence and colour discipline.
+		if ((totals.cutouts ?? 0) === 0 && (totals.torn ?? 0) === 0) {
+			add('minor', 'design', `${label}: no cut-out/torn print or paper strip`, label);
+		}
+		if ((totals.fullColourPrints ?? 0) > 1) {
+			add(
+				'minor',
+				'design',
+				`${label}: ${totals.fullColourPrints} full-colour prints (v3 keeps colour rare)`,
+				label,
+			);
+		} else if ((totals.fullColourPrints ?? 0) > 0 && routeName !== 'menu') {
+			add('minor', 'design', `${label}: full-colour print outside the food page`, label);
+		}
+		// Content clipping, occlusion and duplication are release blockers.
+		for (const item of (design.clippedAtSheetTop ?? []).slice(0, 3)) {
 			add(
 				'major',
 				'layout',
-				`${label}: ${clippedElements.length} display element(s) clipped by an overflow ancestor (e.g. ${clipped.tag}.${clipped.className} ${clipped.scrollWidth}>${clipped.clientWidth})`,
+				`${label}: content clipped at the sheet top (${item.tag}.${item.className}, ${item.overhang}px above the sheet)`,
 				label,
 			);
-		} else if ((design.clippedType ?? []).length > 0) {
-			const overflowing = design.clippedType[0];
+		}
+		for (const item of (design.clippedByClipPath ?? []).slice(0, 2)) {
 			add(
-				'nit',
+				'major',
 				'layout',
-				`${label}: ${design.clippedType.length} display element(s) overflow their box but are not clipped (e.g. ${overflowing.tag}.${overflowing.className} ${overflowing.scrollWidth}>${overflowing.clientWidth})`,
+				`${label}: text clipped by a torn/cut-path container (${item.tag}.${item.className} inside ${item.container})`,
 				label,
 			);
+		}
+		for (const item of (design.occludedHeadlines ?? []).slice(0, 3)) {
+			add(
+				'major',
+				'layout',
+				`${label}: giant headline occluded by a print (${Math.round(item.ratio * 100)}% of "${item.heading}" under ${item.overlay})`,
+				label,
+			);
+		}
+		for (const item of (design.duplicateText ?? []).slice(0, 4)) {
+			if ((item.bandCount ?? 0) > 1) {
+				add(
+					'major',
+					'content',
+					`${label}: duplicate visible copy across bands "${item.text}" ×${item.count} (${item.classes.join(', ')})`,
+					label,
+				);
+			} else {
+				add(
+					'nit',
+					'content',
+					`${label}: copy repeated inside one band "${item.text}" ×${item.count} (${item.classes.join(', ')}) — check whether the poster layering is intentional`,
+					label,
+				);
+			}
 		}
 		const badResponses = page.failedResponses ?? [];
 		if (badResponses.length > 0) {
@@ -2394,10 +2785,31 @@ function printSummary(result) {
 	console.log(
 		`first Tab target: ${focus?.sequence?.[0] ? `${focus.sequence[0].tag}.${focus.sequence[0].className}` : 'not recorded'}`,
 	);
-	const homeDesign = pages.find((page) => page.locale === 'ru' && page.route === 'home')?.design;
-	if (homeDesign) {
+	console.log('\n=== v3 reduction metrics (vs the v2 release baseline) ===');
+	const routeLabel = (page) => `${page.locale}${page.route === 'home' ? '' : `/${page.route}`}`;
+	for (const page of pages) {
+		const {design} = page;
+		if (!design) continue;
+		const totals = design.totals ?? {};
+		const baselineHeight = V2_BASELINE.heights[page.route];
+		const reduction = baselineHeight
+			? `${(((baselineHeight - design.pageHeight) / baselineHeight) * 100).toFixed(1)}%`
+			: '—';
+		const bandSummary = (design.bands ?? [])
+			.map(
+				(band, index) =>
+					`B${index + 1} ${band.height}px/${band.stars}★/${band.stickers}stk/${band.stamps}stp/${band.prints}pr`,
+			)
+			.join(' ');
 		console.log(
-			`poster inventory (ru home): sheet ${homeDesign.sheets}, stage ${homeDesign.stages}, bands ${homeDesign.bands} (paper ${homeDesign.bandPaper}/ink ${homeDesign.bandInk}/red ${homeDesign.bandRed}), blob ${homeDesign.blobWordmarks}, tickers ${homeDesign.tickers}, stickers ${homeDesign.stickers}, cta-bars ${homeDesign.ctaBars}, duotone ${homeDesign.duotoneImages}, tables ${homeDesign.tables}`,
+			`  ${routeLabel(page)}: ${design.pageHeight}px (${reduction} vs v2 ${baselineHeight ?? '—'}); bands ${totals.bands} [${bandSummary}]; tickers ${totals.tickers}, stickers ${totals.stickers}, stamps ${totals.stamps}, tapes ${totals.tapes}, cropmarks ${totals.cropmarks}, stars ${totals.stars}, cta ${totals.ctaBars} (main ${totals.ctaByRegion?.main}), prints ${totals.prints} excl backdrop, cutouts ${totals.cutouts} (taped ${totals.cutoutsTaped}, torn ${totals.cutoutsTorn}), oxblood ${(totals.oxbloodElements ?? []).length}, goldFills ${totals.goldLargeFills}, legacyRedBands ${totals.legacyRedBands}, clipped ${(design.clippedAtSheetTop ?? []).length}, occluded ${(design.occludedHeadlines ?? []).length}, duplicate ${(design.duplicateText ?? []).length}`,
+		);
+	}
+	const homePage = pages.find((page) => page.locale === 'ru' && page.route === 'home');
+	if (homePage?.design) {
+		const totals = homePage.design.totals;
+		console.log(
+			`\nhome budget check (v3): height ${homePage.design.pageHeight}px [target ${V3_BUDGETS.home.minHeight}-${V3_BUDGETS.home.maxHeight}], bands ${totals.bands}/${V3_BUDGETS.home.maxBands}, tickers ${totals.tickers}/${V3_BUDGETS.home.maxTickers}, stickers ${totals.stickers}/${V3_BUDGETS.home.maxStickers}, cta main ${totals.ctaByRegion?.main}/${V3_BUDGETS.home.maxCtaBars}, prints ${totals.prints}/${V3_BUDGETS.home.maxPrints}, oxblood ${(totals.oxbloodElements ?? []).length}/${V3_BUDGETS.page.maxOxbloodElements}, gold fills ${totals.goldLargeFills}/0, legacy red bands ${totals.legacyRedBands}/0`,
 		);
 	}
 	const severityOrder = {blocker: 0, major: 1, minor: 2, nit: 3};
