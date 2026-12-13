@@ -2,7 +2,7 @@
 
 Working documentation for the Mell lounge-bar website. It covers what the site must do, why it is built the way it is, how it looks, where the content and facts come from, how it is deployed and how it was verified.
 
-The current visual system is the **v3 "Paper & Ink" monochrome paper-collage print world** (ADR 0008), which supersedes the v2 printed poster sheet (ADR 0007) and the original late-night-collage surface (ADR 0003). v2 remains the live release until the v3 build is verified.
+The current visual system is the **v3 "Paper & Ink" monochrome paper-collage print world** (ADR 0008), released and verified on 2026-12-14 (deployment `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX`, application commit `f9db35b`) and live at <https://mell-lounge.vercel.app>. It supersedes the v2 printed poster sheet (ADR 0007) and the original late-night-collage surface (ADR 0003).
 
 | Folder                 | Contents                                                                                        |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |

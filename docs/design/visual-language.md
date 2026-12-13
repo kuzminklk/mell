@@ -4,7 +4,7 @@ Status: **implemented** (v3 "Paper & Ink", 2026-12-14). Owner: designer.
 Related: [typography.md](typography.md) ·
 [collage-system.md](collage-system.md) · [reference-analysis.md](reference-analysis.md) ·
 [ADR-0008 input notes](adr-0008-input.md). Supersedes the visual layer of the
-v2 poster-sheet rules (v2 is live until v3 is verified).
+v2 poster-sheet rules (v3 released and verified on 2026-12-14).
 
 ## Concept
 

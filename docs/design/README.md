@@ -3,7 +3,7 @@
 The design system behind the Mell site: since v3 it is a **monochrome paper &
 ink collage-zine print world** — aged paper, warm ink, one sparse oxblood accent,
 cut-out monochrome prints and deliberate restraint — adapted from the KIKS
-billiard-club reference. v2 (warm poster sheet) is live until v3 is verified; the
+billiard-club reference. v3 (monochrome paper & ink) was released and verified on 2026-12-14; the
 v2 docs/classes remain for compatibility and are remapped to the v3 palette.
 Everything here is implemented in `src/styles/` and
 `src/components/{brand,ui}/`.

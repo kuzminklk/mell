@@ -2,7 +2,7 @@
 
 Status: **input notes for the docs owner** (ADR 0008 not yet written); v3
 implemented (v3 "Paper & Ink" shipped). Owner: designer. Use freely as
-the base for `docs/decisions/0008-…`. v2 is live until v3 is verified; this ADR
+the base for `docs/decisions/0008-…`. v3 was released and verified on 2026-12-14; this ADR
 supersedes the visual layer of ADR 0007 (and of ADR 0003, already superseded).
 
 ## Context

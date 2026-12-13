@@ -1,6 +1,6 @@
 # Site structure
 
-Status: implemented (v3 "Paper & Ink" build, 2026-12-14; v2 remains the live release until v3 is verified)
+Status: implemented (v3 "Paper & Ink" build, released 2026-12-14)
 Owner: Lead / frontend
 Related: [site constants](../../src/lib/site.ts) | [site map](i18n-and-seo.md) | [visual language](visual-language.md)
 

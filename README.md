@@ -48,6 +48,7 @@ Initially built with DeepSeek Harness and an Agent Team (lead, content, design, 
 8. **v2 poster-sheet redesign:** rebuilt the surface as a printed poster sheet — blobby MELL wordmark, condensed Oswald poster type, paper/ink/red print bands, duotone/halftone photography, sticker/starburst/annotation system — and released it on Vercel (ADR 0007)
 9. **v3 "Paper & Ink" reduction:** re-read the reference, moved to a monochrome paper-and-ink print world with one sparse oxblood accent, cut-out/torn collage prints, a deterministic monochrome print pipeline and hard element budgets — deliberately removing roughly half of the v2 decoration (ADR 0008)
 10. Simplified the shell and every page to a hero + one or two calm content bands + one closing CTA band, with no new catalogue keys, fonts or runtime dependencies
+11. Released and verified v3 "Paper & Ink" on Vercel on 2026-12-14 (deployment `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX`, application commit `f9db35b`): 18/18 locale × route URLs `200`, assets `200`, `/` → `/ru`, unknown route → `404`, release tree passing `pnpm check` (109/109 tests); see [docs/ops/vercel-deployment.md](docs/ops/vercel-deployment.md) and the [QA report](docs/qa/2026-12-10-launch.md)
 
 ### Pages
 
@@ -66,7 +67,7 @@ Initially built with DeepSeek Harness and an Agent Team (lead, content, design, 
 - Add a real menu with prices once the venue publishes one
 - Consider a custom domain and a Yandex/Maps business-profile link
 - Upgrade to Next.js 16.5 and add `global-not-found.js` for a fully styled server-rendered 404 shell (the current one is Next's error shell before hydration — documented in the QA report and runbook troubleshooting)
-- Retire the v2 duotone pipeline and `public/images/duotone` compatibility set once the v3 build has been verified in production
+- Retire the v2 duotone pipeline and `public/images/duotone` compatibility set (the deprecated `Photo duotone` fallback is the only remaining consumer)
 - Add automated visual regression and Lighthouse checks to CI
 
 ## Usage

@@ -1,6 +1,6 @@
 # Content policy
 
-Status: implemented (v3 "Paper & Ink" build, 2026-12-14; v2 remains the live release until v3 is verified)
+Status: implemented (v3 "Paper & Ink" build, released 2026-12-14)
 Owner: content
 Related: [content documentation](../content) | [ADR 0002](../decisions/0002-message-catalogues-as-content.md)
 

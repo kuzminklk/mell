@@ -1,6 +1,6 @@
 # Internationalisation and SEO
 
-Status: implemented (v3 "Paper & Ink" build, 2026-12-14; v2 remains the live release until v3 is verified)
+Status: implemented (v3 "Paper & Ink" build, released 2026-12-14)
 Owner: Lead / content
 Related: [ADR 0002](../decisions/0002-message-catalogues-as-content.md) | [content policy](content-policy.md)
 
@@ -44,7 +44,7 @@ Mell serves local Russian-speaking guests, Belarusian-speaking visitors and trav
 - [x] Local business JSON-LD (`BarOrPub`) with address, geo, phone, hours and Instagram is emitted by the shared locale layout for every locale page.
 - [x] The additive poster copy layer exists in all three catalogues with identical shape (`pnpm check:i18n`; 430 strings in sync). v3 added no new keys.
 - [x] v3 monochrome OG cards for all three locales are 1200×630 PNGs generated from the v3 palette/print assets.
-- [x] Live canonical/hreflang host confirmed against production on 2026-12-10 (v2 release): `/ru` serves `<link rel="canonical" href="https://mell-lounge.vercel.app/ru">` and `hreflang` alternates for `ru`/`be`/`en` point at `mell-lounge.vercel.app`; the sitemap lists 18 URLs. The v3 production verification is recorded by QA/runbook after the v3 release.
+- [x] Live canonical/hreflang host confirmed against production on 2026-12-10 (v2 release): `/ru` serves `<link rel="canonical" href="https://mell-lounge.vercel.app/ru">` and `hreflang` alternates for `ru`/`be`/`en` point at `mell-lounge.vercel.app`; the sitemap lists 18 URLs. The v3 release was verified on production on 2026-12-14 (deployment `dpl_DKCsV1Cbut7BryaFWp69K4cXtqZX`, commit `f9db35b`; 18/18 routes, assets, root redirect and 404). Full QA evidence follows in the launch report.
 
 ## Out of scope
 

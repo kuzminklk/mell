@@ -1,6 +1,6 @@
 # Accessibility
 
-Status: implemented (v3 "Paper & Ink" build, 2026-12-14; v2 remains the live release until v3 is verified)
+Status: implemented (v3 "Paper & Ink" build, released 2026-12-14)
 Owner: frontend
 Related: [QA report](../qa/2026-12-10-launch.md) | [design visual language](../design/visual-language.md) | [collage system](../design/collage-system.md)
 

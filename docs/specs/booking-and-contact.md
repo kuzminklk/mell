@@ -1,6 +1,6 @@
 # Booking and contact
 
-Status: implemented (v3 "Paper & Ink" build, 2026-12-14; v2 remains the live release until v3 is verified)
+Status: implemented (v3 "Paper & Ink" build, released 2026-12-14)
 Owner: frontend
 Related: [ADR 0005](../decisions/0005-booking-by-phone-and-instagram.md) | [site constants](../../src/lib/site.ts) | [venue data](../../src/content/venue.ts)
 

@@ -1,6 +1,6 @@
 # Visual language — "Paper & Ink" (v3)
 
-Status: implemented (v3 art-direction pass, 2026-12-14; v2 remains the live release until v3 is verified)
+Status: implemented (v3 art-direction pass, released 2026-12-14)
 Owner: designer
 Related: [design visual language](../design/visual-language.md) | [reference analysis](../design/reference-analysis.md) | [typography](../design/typography.md) | [collage system](../design/collage-system.md) | [ADR 0008](../decisions/0008-monochrome-paper-ink-v3.md)
 

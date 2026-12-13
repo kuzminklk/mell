@@ -1,6 +1,6 @@
 # 0008 — Monochrome "Paper & Ink" reduction (v3)
 
-Status: accepted — v3 foundation and simplified pages implemented in the working tree; v2 remains live until v3 is released and verified
+Status: accepted — v3 released and verified on 2026-12-14 (deployment `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX`, application commit `f9db35b`)
 Date: 2026-12-14
 Supersedes: the visual layer of [0007](0007-poster-sheet-redesign-v2.md) (and of [0003](0003-late-night-collage-visual-language.md), already superseded)
 
@@ -31,7 +31,7 @@ Adopt v3 "Paper & Ink": a two-tone monochrome print world with deliberate reduct
 - Retiring gold and large red fields removes some v2 signal accents; the primary CTA becomes ink and oxblood is scarce by design. That scarcity is the point, and requires discipline not to drift back to decoration.
 - Measured WCAG contrast for the new pairs is documented (ink/paper 14.23:1, ink-soft 9.04:1, ink-mid 5.80:1, paper/ink 14.23:1, oxblood/paper 5.66:1, paper/oxblood 6.20:1), with `--muted` #8b8172 on paper restricted to decorative/large use (2.94:1). Accessibility, keyboard and reduced-motion behaviour are retained.
 - The mono print pipeline adds 48 generated files (about 2.8 MiB) and a regeneration step; each file is budgeted at ≤120 KiB. OG cards and icons were regenerated in the monochrome language.
-- Until v3 is released and verified, **the live production site remains v2**; the runbook keeps the v2 deployment record until the v3 release is pushed.
+- v3 was released and verified on production on 2026-12-14 (deployment `dpl_DKCsV1Cbut7BryaFWp69K4cXtqZX`, application commit `f9db35b`; 18/18 locale × route URLs `200`); the runbook records the v3 release and keeps the v2/v1 deployments for rollback.
 
 ## Alternatives considered
 
