@@ -8,8 +8,9 @@
 | [0004](0004-local-instagram-photography.md)        | Locally committed Instagram photography, never hotlinked           | accepted                          |
 | [0005](0005-booking-by-phone-and-instagram.md)     | Booking by phone and Instagram, no backend or forms                | accepted                          |
 | [0006](0006-static-multi-page-routes-and-seo.md)   | Static multi-page routes with per-locale SEO                       | accepted                          |
-| [0007](0007-poster-sheet-redesign-v2.md)           | Poster-sheet redesign (v2) — printed poster surface, duotone print | accepted                          |
+| [0007](0007-poster-sheet-redesign-v2.md)           | Poster-sheet redesign (v2) — printed poster surface, duotone print | superseded by 0008 (visual layer) |
+| [0008](0008-monochrome-paper-ink-v3.md)            | Monochrome "Paper & Ink" reduction (v3) — two-tone print, budgets  | accepted (current visual system)  |
 
 Format: context, decision, consequences, alternatives considered. Superseding an ADR means adding a new record and marking the old one superseded. New records start from [_template.md](_template.md).
 
-The v2 poster-sheet redesign supersedes the v1 visual system described in 0003; 0003's "adapted, not cloned" principle and the photography/content decisions (0004–0006) remain in force.
+The current visual system is v3 "Paper & Ink" (0008). It supersedes the v2 poster-sheet visual layer (0007), which remains the historical v2 record and superseded the v1 late-night-collage visual layer (0003). The "adapted, not cloned" principle and the photography/content/infrastructure decisions (0004–0006) remain in force.

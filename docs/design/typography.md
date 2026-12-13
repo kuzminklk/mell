@@ -1,10 +1,12 @@
-# Typography — v2 poster typography
+# Typography — v3 "Paper & Ink"
 
-Status: **implemented** (v2 art-direction pass, 2026-12-10). Owner: designer.
+Status: **implemented** (v3 "Paper & Ink", 2026-12-14). Owner: designer.
 Related: [visual-language.md](visual-language.md) · [collage-system.md](collage-system.md) · [spec: visual language](../specs/visual-language.md)
 
-v2 shifts the display voice to a condensed poster face. Unbounded is demoted to
-the small brand lockup; Oswald carries every headline.
+v3 keeps the condensed poster voice and cuts it back: Oswald carries display
+type, JetBrains Mono becomes the typewriter voice for small print and stamps,
+Caveat is rare handwriting, Unbounded stays the tiny brand lockup. Fewer variants,
+fewer sizes in play, more empty paper around the type. No new families.
 
 ## Families and roles
 
@@ -150,3 +152,30 @@ brand-Latin only; keep `label="MELL"` so an `h1` around it has a text name; set
 | Ghost offset 0.045–0.05em in red/ink           | Soft drop shadows or glow behind type                      |
 | Preload Oswald cyr+lat in the locale layout    | New CDN fonts or another display face                      |
 | Test `/be` (longest) and 390px before shipping | Design only the RU desktop string                          |
+
+## v3 "Paper & Ink" rules
+
+Status: implemented in tokens/components, applied by the section rebuild.
+
+- **Oswald display only.** Headlines, subheads, CTA bar labels, giant facts,
+  dish lists. Uppercase, `line-height: 0.9`–`1`, tight tracking. Do not use
+  Unbounded as a headline.
+- **One outlined line max.** `poster-title--outline` is allowed on a single line
+  of the home hero descriptor. The v2 ghost/misregistration variants
+  (`--ghost-red|--ghost-ink|--ghost-paper`) are **retired for v3 usage**: the
+  classes still exist for compatibility but new layouts must not use them.
+- **Typewriter small print.** `.typewriter` (JetBrains Mono, `--fs-typewriter`,
+  `--tracking-typewriter`) replaces the shouting mono caps for credits, hours,
+  addresses and stamp-like labels; `.label`/`: LABEL` stays for eyebrow labels.
+- **Caveat rarity.** Handwriting is for print captions and at most one margin
+  annotation per page; never body copy, never labels, never links.
+- **Calmer scale.** The v3 spacing tokens (`--section-y`, `--band-pad`,
+  `--band-gutter`, `--space-print-*`) open the layout; the v2 display scale
+  stays but fewer sizes are used per band. Headlines may run large — the
+  reference's giant blob and 3-word hero depend on it.
+- **Contrast.** Paper/ink pairs from the measured table in
+  [visual-language.md](visual-language.md): ink/paper 14.23:1, ink-soft 9.04:1,
+  ink-mid 5.80:1, paper/ink 14.23:1, oxblood/paper 5.66:1, paper/oxblood
+  6.20:1. `--muted` #8b8172 on paper is 2.94:1 → decorative/large only.
+- **Stamps.** `.stamp` reuses JetBrains Mono caps at `--fs-stamp`; do not rotate
+  body content — rotation is decorative (stamps, stars, taped prints, captions).

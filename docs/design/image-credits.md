@@ -1,6 +1,6 @@
 # Image credits
 
-Status: implemented (2026-12-10)
+Status: implemented (2026-12-10; v3 print note added 2026-12-14)
 Owner: content
 Related: [content policy](../specs/content-policy.md) · [visual language](README.md) · [source data](../content/source-data.md) · [ADR 0004](../decisions/0004-local-instagram-photography.md)
 
@@ -29,16 +29,39 @@ python3 scripts/fetch-and-optimize-images.py
 python3 scripts/fetch-and-optimize-images.py --check
 ```
 
-## v2 poster treatment (duotone / halftone)
+## Derived print reprints (v2 duotone → v3 monochrome)
 
-The v2 "printed poster sheet" art direction reprints selected photographs as
-ink↔red and ink↔cream duotone/halftone variants. Those variants are **derived
-at build/render time from the same 24 WebP files listed below** — they are not
-new photography and do not need separate source credits: the post code, date and
-usage of each derivative follow its base file exactly. If the design introduces a
-new committed derivative file (e.g. a pre-baked halftone WebP), add one row to the
-table with `derived from <base>.webp` in the scene/edits columns. Cropping,
-exposure and watermark-removal rules apply unchanged to the derivatives.
+### v3 "Paper & Ink" (current iteration, 2026-12-14)
+
+The v3 print pipeline derives **monochrome** reprints from the same 24 committed
+WebP originals listed in the table below: an **ink-on-paper duotone** and a
+**coarse halftone** for each base. They keep the same Instagram post codes,
+publication dates, crop boxes and exposure edits as the base file — they are
+derivatives, not new photography, and need **no additional crediting or
+licensing**. The red/cream duotones of v2 are retired from the layout.
+
+**Confirmed v3 naming:** [`scripts/generate-print.py`](../../scripts/generate-print.py)
+writes `public/images/print/<base>-ink.webp` (ink-on-paper duotone) and
+`<base>-halftone.webp` (coarse newsprint dot screen) for all 24 committed bases
+— 48 files, ≤120 KiB each, validated by `python3 scripts/generate-print.py
+--check`. The `Photo` component serves them via `treatment="ink|halftone"`. The
+v2 generator ([`scripts/generate-duotone.py`](../../scripts/generate-duotone.py),
+`public/images/duotone/<base>-{red,cream,halftone}.webp`, 20 bases × 3) is
+deprecated and kept only for the legacy `duotone` fallback. Rule for any
+pre-baked derivative that becomes a committed asset: add **one row** to the
+asset table with `derived from <base>.webp` in the scene/edits columns and keep
+the base file's source post code and date; derivatives inherit the base photo's
+cropping/watermark rules unchanged.
+
+### Historical — v2 poster sheet (2026-12-10)
+
+The v2 art direction (`docs/decisions/0007-poster-sheet-redesign-v2.md`) reprinted
+selected photos as ink↔red and ink↔cream duotones plus a halftone variant, used by
+the `Photo` component as `duotone="red|cream|halftone"`. Those reprints were
+generated locally from the same 24 originals (20 bases × 3 variants, committed
+under `public/images/duotone/`) and therefore inherited the credits of their base
+file; none was a new source. This paragraph is kept for history only and can be
+dropped together with the v2 pipeline once v3 is released.
 
 ## Asset table (24 files)
 

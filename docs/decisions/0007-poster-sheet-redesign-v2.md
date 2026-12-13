@@ -1,6 +1,6 @@
 # 0007 — Poster-sheet redesign (v2)
 
-Status: accepted
+Status: superseded by [0008](0008-monochrome-paper-ink-v3.md) for the visual layer (kept as the v2 poster-sheet record)
 Date: 2026-12-10
 Supersedes: the visual layer of [0003](0003-late-night-collage-visual-language.md)
 

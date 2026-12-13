@@ -1,6 +1,6 @@
-# Collage system — poster-sheet primitives (v2)
+# Collage system — "Paper & Ink" primitives (v3)
 
-Status: **implemented** (v2 art-direction pass, 2026-12-10). Owner: designer.
+Status: **implemented** (v3 "Paper & Ink", 2026-12-14; v2 primitives remain as legacy reference). Owner: designer.
 Related: [reference-analysis.md](reference-analysis.md) · [visual-language.md](visual-language.md) · [typography.md](typography.md)
 
 This is the contract between the design system and every section. v2 is
@@ -8,6 +8,88 @@ additive: all v1 class names still work, but display type, chips, buttons and th
 page shell are re-skinned in the poster language and new primitives are added.
 Need something that is not here? Message the designer instead of inventing a
 private variant.
+
+## v3 "Paper & Ink" (current) — new contract
+
+Status: **implemented**. The v2 material
+below still documents every class/component that remains compatible (legacy
+names keep working, the palette is remapped), but **new work must use the v3
+grammar** in this section. Docs: [visual-language.md](visual-language.md),
+[typography.md](typography.md), [ADR-0008 input](adr-0008-input.md).
+
+### Tokens
+
+All v2 token names remain, remapped to the monochrome palette in
+`src/styles/tokens.css`: aged paper (`--raw-paper-warm|--raw-paper|--raw-paper-deep`),
+ink (`--raw-ink-1000…600`, `--raw-paper-ink*` for paper-scope text), one oxblood
+accent (`--raw-red`, `--raw-red-deep`, `--raw-red-bright`). Gold tokens resolve to
+warm ink (retired); glows resolve to nothing; gradients are flat; shadows are hard
+print offsets. New print rhythm tokens: `--section-y`, `--band-pad`,
+`--band-gutter`, `--space-print-{2xs,xs,sm,md,lg,xl,2xl}`, `--collage-gap`,
+`--cutout-border/--cutout-pad`, `--stamp-pad`, `--crop-len/--crop-offset/--crop-color`,
+`--halftone-opacity/--xerox-opacity`, `--fs-typewriter/--fs-stamp`.
+
+### Surface scopes
+
+- Paper + ink type: `.sheet`, `.band--paper`, `.surface-paper`, `.paper-block`,
+  `.panel--paper`.
+- Ink + paper type: `.band--ink`, `.surface-deep`, `.ink-block`.
+- Oxblood + paper type: `.band--oxblood`, `.surface-oxblood` — the single loud
+  accent moment, max once per page (6.20:1).
+- Deprecated and retired: `.band--red`, `.band--red-loud` (render as ink; do not
+  use), gold tokens, coloured duotone photos, ghost title variants, tickers
+  (optional one thin strip site-wide only).
+
+### New print-collage utilities
+
+| Class                                                      | What it does                                                                                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.torn`, `.torn--a                                         | b                                                                                                                                                                                         | c`  | Dedicated paper strip with rough top/bottom edges (deterministic clip-path + hard drop shadow); `.torn--flat` removes the shadow |
+| `.torn-all--a                                              | b                                                                                                                                                                                         | c`  | Rough paper silhouette on every edge (for `.cutout--torn` / print mounts)                                                        |
+| `.cutout`                                                  | Cut-out print frame: thick paper border, hard offset shadow, slight rotation; `.cutout--taped` adds masking tape; `--sm`, `--lg`, `--torn`, `--flat`; `.cutout__caption` = Caveat caption |
+| `.stamp`                                                   | Rubber stamp; `--red` (oxblood), `--solid`, `--round`, `--lg`, `--flat`                                                                                                                   |
+| `.cropmarks`                                               | Four hairline registration marks outside the box; `--tight`, `--on-ink`                                                                                                                   |
+| `.xerox`, `.halftone-soft`                                 | Flat print texture overlays (`::after`), never on small text                                                                                                                              |
+| `.print-ink`, `.print-halftone`                            | Plain-image fallbacks for the mono print files                                                                                                                                            |
+| `.typewriter`                                              | Typewriter mono small print                                                                                                                                                               |
+| `.band--airy`, `.band--calm`, `.print-stack`, `.print-gap` | Calmer spacing presets                                                                                                                                                                    |
+
+### New/changed components
+
+- `Photo` — **`treatment="ink" | "halftone"`** now takes precedence and serves
+  `/images/print/<base>-<treatment>.webp` (same intrinsic dimensions). `duotone`
+  remains the deprecated v2 fallback; plain usage renders the original.
+- `Starburst` — `variant="rough"` is the ONE v3 ornament (hand-cut five-point
+  star, one per band max). `spiked`/`sparkle`/`rays`/`burst` are v2 legacy.
+- `Stamp` (brand) — `tone="ink|red"`, `solid`, `round`, `size="sm|md|lg"`,
+  `rotate`; children are the localized label.
+- `CropMarks` (ui) — `tone="ink|paper"`, `tight`, wraps children.
+- Unchanged: `BlobWordmark` (tones still work; on paper use `ink`, on ink use
+  `cream`/`paper`; `red` now means oxblood), `Sticker`, `Tape`, `Note`,
+  `SectionHeading`, `CtaBar`, `NumberChip`, `Reveal`, `MobileMenu` etc.
+
+### Monochrome print pipeline
+
+`scripts/generate-print.py` (Pillow only, deterministic, no network) writes
+`public/images/print/<base>-ink.webp` and `<base>-halftone.webp` for all 24
+committed photos: `events-table`, `gallery-01…12`, `hero-barista`,
+`hero-billiard`, `hero-controller`, `hero-room`, `menu-burger`, `menu-dessert`,
+`menu-drink`, `menu-pasta`, `play-billiard`, `play-ps5`, `visit-entrance`.
+48 files, ≤120 KiB each, originals untouched.
+`python3 scripts/generate-print.py --check` validates presence/aspect/budget;
+`--only <names>` regenerates a subset.
+
+### Band archetypes and budgets
+
+Prototype `.cache/design-v3/bands.md` + screenshots (`hero-1440.png`,
+`archetypes-1440.png`, `full-390.png`, `footer-1440.png`). Home = hero + max 6
+bands; per-band ≤6 element groups; per page ≤1 oxblood element; ≤1 rough star per
+band; ≤1 stamp, ≤1 tape, ≤1 cropmarks frame per band; ≤6 mono prints on the home
+page; no tickers/ghost variants/gold/red bands. Hero shows only nav, 3 eyebrow
+words, 2-line descriptor (max one outlined line), blob wordmark, 4 label+leader
+pairs, one black CTA bar (+0–1 small-print line) and **no photo**.
+
+---
 
 ## File map
 

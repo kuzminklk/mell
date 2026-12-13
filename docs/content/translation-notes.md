@@ -51,13 +51,28 @@ This file is the glossary and the tone contract for all three catalogues.
 - **Brand stays Latin.** `Mell` / `MELL` / `PS5` / `PlayStation 5` / game titles
   are never transliterated.
 
-## 3. Poster copy (v2 art direction)
+## 3. Poster copy (poster-sheet art direction)
 
 The v2 site is a dense printed poster sheet: copy is **typographic material**, not
 paragraphs. The `poster` namespace mirrors the poster devices (annotations,
 stickers, tickers, table labels, small print). It is **additive** — it never
 replaces the long-form keys in `home`, `play`, `menuPage`, `eventsPage`,
 `galleryPage`, `visitPage`, `footer`.
+
+**v3 "Paper & Ink" usage (current).** v3 keeps the same catalogues but uses far
+fewer poster devices: the layouts are calmer and more monochrome, with at most one
+thin ticker strip (no ticker spam), no numbered booking-steps chain on the home
+page, fewer stickers/annotations and fewer bands. Treat `poster.*` as a menu, not a
+checklist: use the subset the component actually renders and do not invent new
+decorative copy to fill space — empty paper is part of the composition. Keys that
+v3 stops using stay in all three catalogues on purpose (cheap to keep, ready if a
+device returns); do not delete or trim them without asking content. The v3 hero
+budget maps onto existing keys — `shared.eyebrow` (3 words),
+`shared.kickerLine1/2` (2-line descriptor), `shared.captions` (first four = the four
+small labels), `shared.giantLabels` (four labels), `shared.ctaBar` (one black CTA
+bar) and optionally `shared.smallPrintHead` (0–1 small-print line); inner-page
+heroes can use their `poster.<page>.eyebrow`. No new copy variants were needed for
+v3, and no catalogue keys were added in the v3 content pass.
 
 Rules for `poster.*` strings:
 

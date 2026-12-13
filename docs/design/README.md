@@ -1,26 +1,31 @@
-# Design documentation — Mell (v2 poster sheet)
+# Design documentation — Mell (v3 "Paper & Ink")
 
-The design system behind the Mell site since the v2 art-direction pass: a warm
-printed **poster sheet** pinned over a dark duotone venue backdrop, adapted from
-the KIKS billiard-club site reference. Everything here is implemented in
-`src/styles/` and `src/components/{brand,ui}/`.
+The design system behind the Mell site: since v3 it is a **monochrome paper &
+ink collage-zine print world** — aged paper, warm ink, one sparse oxblood accent,
+cut-out monochrome prints and deliberate restraint — adapted from the KIKS
+billiard-club reference. v2 (warm poster sheet) is live until v3 is verified; the
+v2 docs/classes remain for compatibility and are remapped to the v3 palette.
+Everything here is implemented in `src/styles/` and
+`src/components/{brand,ui}/`.
 
-| Document                                       | Contents                                                                                 |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [reference-analysis.md](reference-analysis.md) | KIKS → Mell device inventory, adapted-not-cloned decision, risks                         |
-| [visual-language.md](visual-language.md)       | Concept, paper/ink/red bands, measured WCAG contrast, imagery, density rules, do/don't   |
-| [typography.md](typography.md)                 | Oswald poster type, Golos/JetBrains/Caveat roles, scale, wordmark, preloads              |
-| [collage-system.md](collage-system.md)         | Tokens, every global class, every React primitive, composition recipes, duotone pipeline |
-| [image-credits.md](image-credits.md)           | Photo source account and usage notes (content owner)                                     |
+| Document                                       | Contents                                                                           |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [reference-analysis.md](reference-analysis.md) | KIKS → Mell device inventory, adapted-not-cloned decision, risks                   |
+| [visual-language.md](visual-language.md)       | v3 concept, monochrome palette, measured WCAG contrast, collage grammar, budgets   |
+| [typography.md](typography.md)                 | v3 type rules, Oswald display, typewriter mono, scale, preloads                    |
+| [collage-system.md](collage-system.md)         | v3 tokens/utilities/components, print pipeline, legacy v2 class reference, recipes |
+| [image-credits.md](image-credits.md)           | Photo source account and usage notes (content owner)                               |
+| [adr-0008-input.md](adr-0008-input.md)         | Input notes for the v3 visual-language ADR (context/decision/consequences)         |
 
 ## Status
 
-Status: **implemented and shipped** (2026-12-10). The whole site now implements
-this contract; the static visual prototype that aligned the team was a local,
-git-ignored study (`.cache/design-v2/`, not part of the repository and not
-needed to work on the site). The shipped pages themselves are the fidelity
-reference — compare them with the [reference analysis](reference-analysis.md)
-and the poster-sheet rules in [visual-language.md](visual-language.md).
+Status: **implemented** (v3 "Paper & Ink", 2026-12-14). The whole site is built
+on this monochrome print system; the release/deployment record lives in the
+[Vercel runbook](../ops/vercel-deployment.md). The visual contract that aligned
+the team was a local, git-ignored prototype in `.cache/design-v3/` — not part of
+the repository. Compare the shipped pages with the [reference
+analysis](reference-analysis.md) and the v3 rules in
+[visual-language.md](visual-language.md).
 
 ## Who reads what
 
@@ -34,6 +39,7 @@ and the poster-sheet rules in [visual-language.md](visual-language.md).
   image credits file. Copy stays in `messages/`.
 - **QA / release**: accessibility and motion sections of
   [visual-language.md](visual-language.md); contrast table below is measured.
+  Monochrome print assets: `python3 scripts/generate-print.py --check`.
 
 ## Source of truth
 
@@ -43,25 +49,26 @@ and the poster-sheet rules in [visual-language.md](visual-language.md).
 | Global primitives                           | `src/styles/components.css`                   | v1 class names still work; v2 poster system appended below                                                                    |
 | Base layer                                  | `src/styles/base.css`                         | Reset, focus/selection/scrollbar, layout utilities, reduced-motion fallbacks                                                  |
 | React primitives                            | `src/components/brand/`, `src/components/ui/` | Props in [collage-system.md](collage-system.md)                                                                               |
-| Duotone reprints                            | `public/images/duotone/`                      | Generated by `scripts/generate-duotone.py` from committed originals                                                           |
-| Brand/OG assets                             | `public/brand/`, `public/og/`, favicon/icons  | Generated by `scripts/generate-brand-assets.py` in the v2 language (poster-sheet OG cards, paper blob icons, blob/ball marks) |
+| Monochrome print reprints                   | `public/images/print/`                        | `<base>-ink.webp` / `<base>-halftone.webp` for all 24 photos, generated by `scripts/generate-print.py` from committed originals |
+| Brand/OG assets                             | `public/brand/`, `public/og/`, favicon/icons  | Generated by `scripts/generate-brand-assets.py` in the v3 language (monochrome OG cards, paper blob icons, blob/ball marks)   |
 
 ## Regeneration commands
 
 ```bash
 python3 scripts/fetch-fonts.py            # self-hosted woff2 (Unbounded, Oswald, Golos, Caveat, JetBrains Mono)
-python3 scripts/generate-duotone.py       # public/images/duotone/*.webp (PIL only, deterministic)
-python3 scripts/generate-duotone.py --check   # manifest/aspect/size validation
-python3 scripts/generate-duotone.py --only hero-room play-ps5   # subset
-python3 scripts/generate-brand-assets.py  # favicon, app icons, v2 poster-sheet OG cards
+python3 scripts/generate-print.py         # public/images/print/*.webp (ink + halftone, PIL only, deterministic)
+python3 scripts/generate-print.py --check # manifest/aspect/size validation (48 files, ≤120 KiB)
+python3 scripts/generate-print.py --only hero-room play-ps5   # subset
+python3 scripts/generate-brand-assets.py  # favicon, app icons, v3 monochrome OG cards
 ```
 
 ## Related documentation
 
-- [Spec: visual language](../specs/visual-language.md) — v2 poster-sheet acceptance criteria
+- [Spec: visual language](../specs/visual-language.md) — v3 "Paper & Ink" acceptance criteria
 - [Spec: accessibility](../specs/accessibility.md)
-- [ADR 0007: poster-sheet redesign](../decisions/0007-poster-sheet-redesign-v2.md) —
-  the current visual system ([ADR 0003](../decisions/0003-late-night-collage-visual-language.md)
+- [ADR 0008: monochrome Paper & Ink](../decisions/0008-monochrome-paper-ink-v3.md) —
+  the current visual system; [ADR 0007](../decisions/0007-poster-sheet-redesign-v2.md)
+  is the v2 record ([ADR 0003](../decisions/0003-late-night-collage-visual-language.md)
   is superseded for its visual layer; the adaptation study is in
   [reference-analysis.md](reference-analysis.md))
 - [ADR 0004: local photography](../decisions/0004-local-instagram-photography.md)

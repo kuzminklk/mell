@@ -1,6 +1,6 @@
-# Reference analysis — KIKS → Mell ("adapted, not cloned")
+# Reference analysis — KIKS → Mell (v3 re-read) ("adapted, not cloned")
 
-Status: **implemented** (v2 art-direction pass, 2026-12-10). Owner: designer.
+Status: **implemented** (v2 analysis, re-read for v3; v3 "Paper & Ink" is the current system). Owner: designer.
 Source: KIKS — Tilda Website Design for a Billiard Club (Behance project
 `253308453`), studied from the full-page screenshots and section crops saved for
 the build (`/tmp/behance2/`: cover, two long pages with slices, typography and
@@ -27,7 +27,7 @@ sheet with the reference's density, bands, blobby wordmark and annotation kit.
 | 9   | Ticker strips of ★-separated words                                                                                          | `<Ticker>` / `.ticker` — condensed uppercase, print-star separators, marquee loop, pauses on hover, reduced-motion safe; paper/red/ink tones                                                                                                                              | `ui/Ticker.tsx`                                                                       |
 | 10  | Black CTA bars with arrows pointing inward (`→ ЗАБРОНИРОВАТЬ ←`)                                                            | `<CtaBar>` / `.cta-bar` — full-width or inline; inverted inverted paper/red variants; lowercase only the label is localized                                                                                                                                               | `ui/CtaBar.tsx`                                                                       |
 | 11  | Poster tables: black header cells, hairline rows, highlighted/closed cells                                                  | `.poster-table` with auto-inverting `th`, `.time-cell` + `.time-cell--closed`, `.cell--closed`                                                                                                                                                                            | `components.css`                                                                      |
-| 12  | Duotone/halftone photography in thin white/paper frames with tape, overlapping collages                                     | Generated reprints `public/images/duotone/<name>-red                                                                                                                                                                                                                      | cream                                                                                 | halftone.webp`; `.paper-frame` (`--red`, `--taped`, `--small`) + `Photo duotone` prop; rotated overlaps in the collage band | `generate-duotone.py`, `ui/Photo.tsx` |
+| 12  | Duotone/halftone photography in thin white/paper frames with tape, overlapping collages (v2) and monochrome ink/halftone prints (v3) | Generated reprints `public/images/print/<name>-ink                                                                                                                                                                                                                      | cream                                                                                 | halftone.webp`; `.paper-frame` (`--red`, `--taped`, `--small`) + `Photo duotone` prop; rotated overlaps in the collage band | `generate-duotone.py`, `ui/Photo.tsx` |
 | 13  | Address/phone/hours as giant typographic facts; small-print multi-column footer; QR codes                                   | `.fact`, `.smallprint`/`--2                                                                                                                                                                                                                                               | --4`, four-column footer inside the ink band; giant cropped wordmark closes the sheet | recipes in `collage-system.md`                                                                                              |
 | 14  | Giant cropped wordmark at the footer edge                                                                                   | `.blob-crop.blob-crop--bottom` (+ `--half`) clipping a cream `BlobWordmark`                                                                                                                                                                                               | `components.css`                                                                      |
 
@@ -78,3 +78,30 @@ sheet with the reference's density, bands, blobby wordmark and annotation kit.
   `docs/specs/visual-language.md` now carry the poster-sheet decision and
   acceptance criteria; ADR 0003 is retained as the v1 record and marked
   superseded for its visual layer. This file remains the reference study.
+
+## v3 re-read — what the user meant by "monochromatic, paper collage, retro"
+
+Re-studied the reference (Behance KIKS, pages r1/r2/r7 and slices) after the v2
+pass. The devices that actually carry the character, in order of weight:
+
+1. **Two-tone print world, not a colour system.** One paper stock + black ink;
+   photography is monochrome and single-colour. A tiny third accent appears once
+   or twice as a surprise (pale stars in the reference). Mell v3 maps this to
+   aged paper + warm ink + one oxblood accent, and **retires** the v2 red/gold
+   system and coloured duotones.
+2. **Physical cut-out collage.** Photos have thick paper/white borders, sit
+   slightly rotated with hard shadows, are sometimes torn or taped; stamps,
+   registration/crop marks and tape are paper objects, not UI chrome.
+3. **Retro print texture.** Halftone dots, xerox grain, condensed grotesk
+   headlines, typewriter small print, stamps and labels.
+4. **Restraint is the design.** The hero holds roughly seven elements: tiny nav,
+   three words, a two-line descriptor, the giant blob wordmark, four small
+   labels, one black CTA bar. Bands are large and few; empty paper is part of the
+   composition. v2 had accumulated tickers, sticker/star/doodle spam, fact rows
+   and multiple variants — v3 is a deliberate reduction pass.
+
+Deliberately **not** copied: the reference's pink/cyan palette, its copy, its
+lettering paths, its exact layouts and illustration assets. `BlobWordmark` is
+still drawn from scratch for MELL; v3 only changes the palette and the amount of
+decoration. See [visual-language.md](visual-language.md) and
+[adr-0008-input.md](adr-0008-input.md).
