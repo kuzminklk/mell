@@ -6,6 +6,10 @@ Visual, functional, accessibility and SEO verification of the Mell lounge-bar si
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [2026-12-10-launch.md](2026-12-10-launch.md) | v3 "Paper & Ink" verification (current) plus the v2 and v1 reports as appendices: all locales/routes, reduction metrics, contrast/accessibility, SEO, production |
 
+v3 was released from commit `f9db35b` and verified on production deployment
+`dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` (READY); its report is the main section of
+[2026-12-10-launch.md](2026-12-10-launch.md), with the v2 and v1 reports as appendices.
+
 Release screenshots live in [`docs/qa/screenshots/`](screenshots) and are captured from the verified v3
 production build (same application code as the live deployment at `https://mell-lounge.vercel.app`); the
 desktop landing-page hero at [`desktop-hero.png`](screenshots/desktop-hero.png) is referenced from the

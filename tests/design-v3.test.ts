@@ -186,10 +186,6 @@ describe('paper & ink palette', () => {
 	});
 
 	it('retires gold and red bands from the shipped sections', () => {
-		// Known compatibility remnant: a v2 gold hover micro-state in the events
-		// page module. The gold tokens resolve to warm ink in v3, so the visual is
-		// monochrome; reported to the owner as a nit to sweep before release.
-		const knownHoverRemnants = new Set(['src/app/[locale]/events/page.module.css']);
 		const sectionFiles = [
 			...walkFiles(join(SRC, 'components', 'sections'), {extensions: ['.tsx', '.css']}),
 			...walkFiles(join(SRC, 'components', 'layout'), {extensions: ['.tsx', '.css']}),
@@ -199,7 +195,6 @@ describe('paper & ink palette', () => {
 		for (const file of sectionFiles) {
 			const text = readText(file);
 			const relative = file.replace(`${PROJECT_ROOT}/`, '');
-			if (knownHoverRemnants.has(relative)) continue;
 			for (const pattern of [
 				/band--red\b/,
 				/band--red-loud/,
