@@ -14,7 +14,7 @@ Operational runbook for publishing the Mell lounge-bar site on Vercel from the s
 
 ## Launch status
 
-**Launched 2026-12-10 (Europe/Minsk); v3 "Paper & Ink" released 2026-12-14.** The repository is pushed to `main`, imported into Vercel in team `kuzminklk-projects` and connected through the Git integration only: every push to `main` builds production, and no deploy hook was created. The current verified application deployment is the **v3 build** `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` (**READY**, target `production`, commit `f9db35b`, branch `main`), released 2026-12-14 and verified (see [Release verification](#release-verification)); the full QA report is linked from [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md) once QA lands it. The v3 commit chain on `main` is `c7673ba` (design foundation) → `5ed1e06` (shell/home) → `367cc8d` (inner pages) → `63b0001` (tests) → `f9db35b` (docs); the previous HEAD was `1b215ab`. The v2 deployment `dpl_7ZnJEYtdRwpKgY842F64JTWyazz3` (commit `cac7e083`) and the v1 launch deployment `dpl_AXqZeNzh9EVLn32xArZWCWWvqmGy` (commit `ea56b0c5`) are kept as release history and remain available for rollback. A later docs-only commit (this runbook together with the QA report) triggers one more production build of the **same application code**, so the v3 deployment above remains the application baseline.
+**Launched 2026-12-10 (Europe/Minsk); v3 "Paper & Ink" released 2026-12-14.** The repository is pushed to `main`, imported into Vercel in team `kuzminklk-projects` and connected through the Git integration only: every push to `main` builds production, and no deploy hook was created. The current verified application deployment is the **v3 build** `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` (**READY**, target `production`, commit `f9db35b`, branch `main`), released 2026-12-14 and verified (see [Release verification](#release-verification)); the full QA report is linked from [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md) once QA lands it. The v3 commit chain on `main` is `c7673ba` (design foundation) → `5ed1e06` (shell/home) → `367cc8d` (inner pages) → `63b0001` (tests) → `f9db35b` (docs); the previous HEAD was `1b215ab`. The v2 deployment `dpl_7ZnJEYtdRwpKgY842F64JTWyazz3` (commit `cac7e083`) and the v1 launch deployment `dpl_AXqZeNzh9EVLn32xArZWCWWvqmGy` (commit `ea56b0c5`) are kept as release history and remain available for rollback. The documentation follow-up commit `8de514d` (this runbook together with the QA report) then produced `dpl_AFPmQbDpxgLfhXBKNuWd4KtPpM6b` (**READY**, identical application code), which is now the **final production deployment**; it was verified with 18/18 locale × route URLs `200`, `/` → `307 /ru`, unknown route `404` and print/OG assets `200`. The verified application deployment `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` (`f9db35b`) remains the application baseline for rollback and history.
 
 | Item                | Status                                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -22,6 +22,7 @@ Operational runbook for publishing the Mell lounge-bar site on Vercel from the s
 | Vercel project      | `mell-lounge`, team `kuzminklk-projects`, id `prj_gXhWi4YXkOLy0xz0xtm6hLhSCaJV` — created                                |
 | Git integration     | connected; production branch `main`; every push to `main` builds production                                              |
 | Verified deployment | **v3** `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` — `READY`, target `production`, commit `f9db35b` (`main`), released 2026-12-14 |
+| Final deployment    | `dpl_AFPmQbDpxgLfhXBKNuWd4KtPpM6b` — `READY`, docs-only commit `8de514d`; identical v3 application code, verified        |
 | Previous deployment | v2 `dpl_7ZnJEYtdRwpKgY842F64JTWyazz3` — `READY`, commit `cac7e083`; kept for rollback                                    |
 | Earlier deployment  | v1 `dpl_AXqZeNzh9EVLn32xArZWCWWvqmGy` — `READY`, commit `ea56b0c5`; kept for rollback                                    |
 | Deploy hook         | none configured — Git integration is the only deployment path                                                            |
@@ -29,26 +30,26 @@ Operational runbook for publishing the Mell lounge-bar site on Vercel from the s
 
 ## Live deployment
 
-| Item                  | Value                                                                                                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Team / scope          | `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)                                                                                                                                            |
-| Project               | `mell-lounge` — `prj_gXhWi4YXkOLy0xz0xtm6hLhSCaJV`                                                                                                                                                |
-| Framework preset      | **Next.js** (auto-detected), Next.js 16.4.6                                                                                                                                                       |
-| Root Directory        | `./` — the imported repository is the app                                                                                                                                                         |
-| Node.js Version       | **24.x**                                                                                                                                                                                          |
-| Environment Variables | **none**                                                                                                                                                                                          |
-| Production domain     | <https://mell-lounge.vercel.app>                                                                                                                                                                  |
-| Deployment aliases    | The public production URL above is canonical; Vercel's team/Git deployment aliases are SSO-protected and not canonical, and no custom domain is configured. Manage versions in Project → Domains. |
-| Verified deployment   | `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` — `READY`, target `production`, source Git, branch `main`, released 2026-12-14                                                                                 |
-| Deployed commit       | `f9db35b` — "docs: record the paper & ink redesign" (v3 release); chain `c7673ba` → `5ed1e06` → `367cc8d` → `63b0001` → `f9db35b`                                                                 |
-| Release history       | v3 `f9db35b` (current, 2026-12-14) · v2 `cac7e083` (2026-12-10) · v1 `ea56b0c5` (2026-12-10); v2/v1 kept for rollback                                                                             |
-| Git integration       | connected to `kuzminklk/mell`, production branch `main`                                                                                                                                           |
-| Deployment path       | Git integration only: push to `main` → production build; **no deploy hook**                                                                                                                       |
-| Follow-up build       | docs-only commit (runbook + QA report) → one more production build of the identical v3 application code                                                                                           |
+| Item                  | Value                                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Team / scope          | `kuzminklk-projects` (`team_eKHdlzyIpIXyna81thEhuUi0`)                                                                                                                                                           |
+| Project               | `mell-lounge` — `prj_gXhWi4YXkOLy0xz0xtm6hLhSCaJV`                                                                                                                                                               |
+| Framework preset      | **Next.js** (auto-detected), Next.js 16.4.6                                                                                                                                                                      |
+| Root Directory        | `./` — the imported repository is the app                                                                                                                                                                        |
+| Node.js Version       | **24.x**                                                                                                                                                                                                         |
+| Environment Variables | **none**                                                                                                                                                                                                         |
+| Production domain     | <https://mell-lounge.vercel.app>                                                                                                                                                                                 |
+| Deployment aliases    | The public production URL above is canonical; Vercel's team/Git deployment aliases are SSO-protected and not canonical, and no custom domain is configured. Manage versions in Project → Domains.                |
+| Verified deployment   | `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` — `READY`, target `production`, source Git, branch `main`, released 2026-12-14                                                                                                |
+| Deployed commit       | `f9db35b` — "docs: record the paper & ink redesign" (v3 release); chain `c7673ba` → `5ed1e06` → `367cc8d` → `63b0001` → `f9db35b`                                                                                |
+| Release history       | v3 `f9db35b` (application) + `8de514d` (docs-only, final, 2026-12-14) · v2 `cac7e083` (2026-12-10) · v1 `ea56b0c5` (2026-12-10); v2/v1 kept for rollback                                                         |
+| Git integration       | connected to `kuzminklk/mell`, production branch `main`                                                                                                                                                          |
+| Deployment path       | Git integration only: push to `main` → production build; **no deploy hook**                                                                                                                                      |
+| Final deployment      | `dpl_AFPmQbDpxgLfhXBKNuWd4KtPpM6b` — `READY`, docs-only commit `8de514d`; serves the **identical v3 application code**; verified 18/18 routes `200`, `/` → `307 /ru`, unknown route `404`, print/OG assets `200` |
 
 ## Release verification
 
-Measured against the verified deployment above (production domain, Europe/Minsk).
+Measured against the verified application deployment `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` (`f9db35b`), production domain, Europe/Minsk. The **final production deployment** is the docs-only build `dpl_AFPmQbDpxgLfhXBKNuWd4KtPpM6b` (commit `8de514d`), which serves the identical v3 application code.
 
 ### v3 "Paper & Ink" release — `f9db35b` (current application build, 2026-12-14)
 
@@ -61,6 +62,8 @@ Measured against the verified deployment above (production domain, Europe/Minsk)
 | Assets                  | `/og/{ru,be,en}.png` and the page image assets return `200`                                                              |
 | v3 print markers        | monochrome paper/ink bands, cut-out prints, stamps/crop marks and the blob wordmark render in the deployed HTML          |
 | Unknown route           | returns HTTP `404` (raw-HTML caveat: see [Troubleshooting](#troubleshooting))                                            |
+
+The docs-only follow-up deployment `dpl_AFPmQbDpxgLfhXBKNuWd4KtPpM6b` (`8de514d`, `READY`) serves the same v3 application code and was verified with 18/18 locale × route URLs `200`, `/` → `307 /ru`, unknown route `404` and the print/OG assets `200`.
 
 ### v2 poster-sheet release — `cac7e083` (historical, 2026-12-10)
 
@@ -88,7 +91,7 @@ Measured against the verified deployment above (production domain, Europe/Minsk)
 | Structured data     | `BarOrPub` JSON-LD correct (address, geo, phone, hours, Instagram)                                             |
 | Unknown route       | returns HTTP `404` (raw-HTML caveat: see [Troubleshooting](#troubleshooting))                                  |
 
-The v3 release was verified on production on 2026-12-14 (18/18 routes, assets, root redirect and 404). Full browser-level QA evidence — screenshots, keyboard/axe results, responsive matrix and the measured v2→v3 reduction numbers — is published in [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md) once QA lands it.
+The v3 release was verified on production on 2026-12-14 (18/18 routes, assets, root redirect and 404), first on the application build `dpl_DKcsV1Cbut7BryaFWp69K4cXtqZX` (`f9db35b`) and then on the final docs-only build `dpl_AFPmQbDpxgLfhXBKNuWd4KtPpM6b` (`8de514d`, identical application code). Full browser-level QA evidence — screenshots, keyboard/axe results, responsive matrix and the measured v2→v3 reduction numbers — is published in [docs/qa/2026-12-10-launch.md](../qa/2026-12-10-launch.md) once QA lands it.
 
 ## Prerequisites
 
