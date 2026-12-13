@@ -1,412 +1,152 @@
-/* Poster hero — printed cover of the sheet. */
+/* v3 print cover — seven elements on aged paper, generous whitespace. */
 
 .hero {
-	position: relative;
-	z-index: 2;
-	background: var(--paper-sheet);
-	border-bottom: 1px solid var(--raw-ink-950);
-	overflow: visible;
+	display: flex;
+	min-height: calc(100svh - 2 * var(--sheet-margin) - 3.7rem);
+	padding-block: 0;
 }
 
-.heroInner {
-	position: relative;
-	padding: clamp(0.9rem, 2vw, 1.5rem) var(--band-gutter) clamp(0.9rem, 2vw, 1.4rem);
+.inner {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--space-print-md);
+	width: 100%;
+	padding-block: var(--space-print-sm) var(--space-print-md);
 }
 
-/* Eyebrow row -------------------------------------------------------------- */
-
-.topRow {
-	display: grid;
-	grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.1fr) minmax(0, 0.65fr);
-	gap: var(--space-sm);
-	align-items: start;
+.top {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-print-lg);
 }
 
-.eyebrowNote {
-	align-self: start;
-	color: var(--fg-dim);
-	transform: rotate(-1.5deg);
-}
+/* Eyebrow words ------------------------------------------------------------ */
 
 .eyebrow {
 	display: flex;
 	justify-content: space-between;
-	gap: var(--space-sm);
-	padding-top: 0.15rem;
+	gap: var(--space-md);
 }
 
-.eyebrowWord {
-	font-family: var(--font-mono);
-	font-size: var(--fs-tiny);
-	font-weight: 600;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+.eyebrow li {
+	color: var(--fg-dim);
+	letter-spacing: 0.14em;
 	white-space: nowrap;
 }
 
-.kicker {
-	position: relative;
+/* Two-line descriptor, one outlined line ----------------------------------- */
+
+.descriptor {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-end;
+	align-self: flex-end;
 	text-align: right;
 }
 
-.kickerLine {
+.descriptorLine {
 	margin: 0;
-	font-size: clamp(1.5rem, 2.4vw, 2.35rem);
-	line-height: 0.92;
+	font-size: clamp(1.7rem, 3.3vw, 3rem);
+	line-height: 0.94;
+	letter-spacing: var(--tracking-poster);
 }
 
-.kickerIndent {
-	margin-right: clamp(0.75rem, 3vw, 3rem);
+.descriptorOutline {
+	letter-spacing: 0;
 }
 
-.kickerArrow {
-	position: absolute;
-	top: 118%;
-	right: 2%;
-	width: clamp(4rem, 8vw, 7rem);
-	color: var(--raw-ink-950);
-	transform: rotate(14deg) scaleX(-1);
-	opacity: 0.9;
-}
-
-/* Wordmark and collage ----------------------------------------------------- */
-
-.wordmarkRow {
-	position: relative;
-	margin-top: clamp(0.25rem, 1vw, 0.7rem);
-	margin-bottom: clamp(1.9rem, 4vw, 2.8rem);
-}
+/* Blob wordmark ------------------------------------------------------------ */
 
 .title {
-	position: relative;
-	z-index: 2;
 	margin: 0;
 	line-height: 0;
 }
 
 .blob {
-	position: relative;
-	z-index: 2;
-	width: min(100%, 94%);
-	margin-inline: auto;
-}
-
-.photoLeft,
-.photoRight,
-.photoBarista {
-	position: absolute;
-	z-index: 3;
-}
-
-.photoLeft {
-	top: 3%;
-	left: 0.5%;
-	width: clamp(5.5rem, 12vw, 11rem);
-	transform: rotate(-4deg);
-}
-
-.photoRight {
-	top: 4%;
-	right: 0.5%;
-	width: clamp(5.5rem, 12vw, 11rem);
-	transform: rotate(3.4deg);
-	z-index: 4;
-}
-
-.photoBarista {
-	right: 27%;
-	bottom: -9%;
-	width: clamp(4.5rem, 8vw, 7rem);
-	transform: rotate(-2.5deg);
-}
-
-.photoImage {
-	display: block;
 	width: 100%;
-	height: 100%;
-	aspect-ratio: 3 / 4;
-	object-fit: cover;
 }
 
-.photoRight .photoImage {
-	aspect-ratio: 4 / 5;
-}
+/* Four label / leader pairs ------------------------------------------------ */
 
-.photoSticker {
-	position: absolute;
-	right: -0.5rem;
-	bottom: -0.6rem;
-}
-
-.starTop {
-	position: absolute;
-	top: -18%;
-	right: 42%;
-	z-index: 4;
-	color: var(--raw-ink-950);
-}
-
-/* Leader captions ---------------------------------------------------------- */
-
-.captions {
-	display: flex;
-	gap: clamp(0.5rem, 1.5vw, 1.25rem);
-	padding-top: 0.55rem;
-	border-top: 1px solid var(--raw-ink-950);
-}
-
-.caption {
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	flex: 1;
-	min-width: 0;
-}
-
-.caption :global(.label) {
-	white-space: nowrap;
-	font-size: 0.56rem;
-	letter-spacing: 0.05em;
-}
-
-.captionLeader {
-	opacity: 0.55;
-}
-
-.note {
-	margin-top: 0.5rem;
-	color: var(--fg-dim);
-	font-size: clamp(1.05rem, 1.8vw, 1.4rem);
-}
-
-/* Giant facts -------------------------------------------------------------- */
-
-.facts {
+.labels {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: var(--space-sm);
-	margin-top: clamp(0.6rem, 1.4vw, 1rem);
-	padding-top: 0.6rem;
-	border-top: 1px solid var(--raw-ink-950);
+	gap: var(--collage-gap);
 }
 
-.fact {
+.labelPair {
 	display: flex;
 	flex-direction: column;
-	gap: 0.15rem;
+	gap: var(--space-print-2xs);
 	min-width: 0;
 }
 
-.factLabel {
+.labelRule {
+	display: block;
+	height: 1px;
+	background: var(--fg);
+	opacity: 0.7;
+}
+
+.labelPair span:last-child {
 	color: var(--fg-dim);
-	font-size: 0.55rem;
-}
-
-.factValue {
-	font-size: clamp(0.95rem, 1.7vw, 1.6rem);
-	line-height: 1;
-}
-
-/* CTA bar and small print -------------------------------------------------- */
-
-.ctaRow {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-	gap: var(--space-md);
-	margin-top: clamp(0.75rem, 1.8vw, 1.15rem);
-}
-
-.ctaRow :global(.cta-bar) {
-	min-height: clamp(2.4rem, 4.4vw, 3.2rem);
-	font-size: clamp(1.05rem, 2vw, 1.65rem);
-}
-
-.ctaNote {
-	text-align: right;
-	max-width: 24ch;
-	color: var(--fg-dim);
-	font-size: 0.55rem;
-	line-height: 1.4;
-}
-
-.smallPrint {
-	margin-top: 0.55rem;
-	color: var(--fg-dim);
-	font-size: 0.54rem;
 	letter-spacing: 0.1em;
+	line-height: 1.35;
 }
 
-/* Sticker pinned over the hero's bottom edge, crossing into the ticker band. */
-.crossSticker {
-	position: absolute;
-	right: 4%;
-	bottom: -1.05rem;
-	z-index: 40;
+/* CTA bar ------------------------------------------------------------------ */
+
+.hero :global(.cta-bar) {
+	font-size: clamp(1.1rem, 2.1vw, 1.85rem);
+}
+
+.cta {
+	width: 100%;
 }
 
 /* Responsive --------------------------------------------------------------- */
 
-@media (max-width: 1023px) {
-	.topRow {
-		grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+@media (max-width: 900px) {
+	.hero {
+		min-height: auto;
 	}
 
-	.eyebrowNote {
-		display: none;
+	.inner {
+		gap: var(--space-print-sm);
+		padding-block: var(--space-print-sm) var(--space-print-md);
+	}
+
+	.top {
+		gap: var(--space-print-sm);
 	}
 
 	.eyebrow {
-		grid-column: 1;
-		justify-content: flex-start;
-		gap: clamp(0.5rem, 3vw, 1.5rem);
-		flex-wrap: wrap;
+		gap: var(--space-sm);
 	}
 
-	.kicker {
-		grid-column: 2;
+	.descriptor {
+		align-self: flex-start;
+		text-align: left;
 	}
 
-	.kickerLine {
-		font-size: clamp(1.4rem, 3.6vw, 2.2rem);
+	.descriptorLine {
+		font-size: clamp(1.6rem, 6.4vw, 2.2rem);
 	}
 
-	.photoRight {
-		top: -22%;
-	}
-
-	.captions {
-		flex-wrap: wrap;
-	}
-
-	.caption {
-		flex: 0 1 auto;
-	}
-
-	.captionLeader {
-		display: none;
-	}
-
-	.facts {
+	.labels {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		row-gap: var(--space-sm);
+		gap: var(--space-print-sm);
 	}
 }
 
-@media (max-width: 600px) {
-	.heroInner {
-		padding-top: 0.75rem;
-	}
-
-	.wordmarkRow {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: 0.4rem 0.6rem;
-		margin-bottom: 1.4rem;
-	}
-
-	.title {
-		flex-basis: 100%;
-		order: -1;
-	}
-
-	.photoLeft,
-	.photoRight {
-		position: static;
-		z-index: 2;
-		width: calc(50% - 0.3rem);
-		margin-top: -0.6rem;
-		order: 1;
-	}
-
-	.photoLeft {
-		transform: rotate(-2.5deg);
-	}
-
-	.photoRight {
-		transform: rotate(2deg);
-	}
-
-	.photoSticker {
-		right: 0.2rem;
-		bottom: 0.2rem;
-	}
-
-	.eyebrow {
-		gap: 0.55rem;
-	}
-
-	.eyebrowWord {
-		font-size: 0.58rem;
+@media (max-width: 560px) {
+	.eyebrow li {
+		font-size: 0.6rem;
 		letter-spacing: 0.1em;
 	}
 
-	.kickerLine {
-		font-size: 1.3rem;
-	}
-
-	.kickerArrow {
-		display: none;
-	}
-
-	.wordmarkRow {
-		margin-bottom: 1.9rem;
-	}
-
-	.photoLeft {
-		top: -2%;
-		width: clamp(4.5rem, 22vw, 6rem);
-	}
-
-	.photoRight {
-		top: -16%;
-		right: 0;
-		width: clamp(5rem, 26vw, 7rem);
-	}
-
-	.photoBarista {
-		display: none;
-	}
-
-	.kickerArrow {
-		display: none;
-	}
-
-	.starTop {
-		display: none;
-	}
-
-	.captions {
-		gap: 0.3rem 0.6rem;
-	}
-
-	.caption :global(.label) {
-		font-size: 0.5rem;
-	}
-
-	.factValue {
+	.hero :global(.cta-bar) {
 		font-size: 1rem;
-		word-break: break-word;
-	}
-
-	.ctaRow {
-		grid-template-columns: 1fr;
-		gap: 0.4rem;
-	}
-
-	.ctaNote {
-		text-align: left;
-		max-width: none;
-	}
-}
-
-/* The scroll sticker must never cross onto the ticker strip on narrow screens. */
-@media (max-width: 900px) {
-	.crossSticker {
-		display: none;
 	}
 }

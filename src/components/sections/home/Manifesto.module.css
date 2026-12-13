@@ -1,7 +1,7 @@
-/* Ink manifesto band — taped duotone collage and condensed statement. */
+/* Ink intro band — statement plus one cut-out collage; lots of empty ink. */
 
 .band {
-	padding-block: clamp(2.5rem, 6vw, 5rem);
+	padding-block: var(--space-print-xl);
 }
 
 .inner {
@@ -11,71 +11,8 @@
 .grid {
 	display: grid;
 	grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-	gap: clamp(2rem, 5vw, 5rem);
+	gap: var(--space-print-xl);
 	align-items: center;
-}
-
-/* Collage ------------------------------------------------------------------ */
-
-.visual {
-	position: relative;
-	min-height: clamp(19rem, 30vw, 27rem);
-}
-
-.frameMain {
-	position: absolute;
-	top: -2.5rem;
-	left: 2%;
-	z-index: 2;
-	width: min(74%, 24rem);
-	transform: rotate(-2.5deg);
-}
-
-.frameSmall {
-	position: absolute;
-	right: 1%;
-	bottom: 2%;
-	z-index: 3;
-	width: min(42%, 13rem);
-	transform: rotate(3.5deg);
-}
-
-.image {
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-}
-
-.frameMain .image {
-	aspect-ratio: 4 / 5;
-}
-
-.frameSmall .image {
-	aspect-ratio: 3 / 4;
-}
-
-.star {
-	position: absolute;
-	top: 4%;
-	right: 10%;
-	z-index: 4;
-	color: var(--accent);
-}
-
-.arrow {
-	position: absolute;
-	bottom: -1.5rem;
-	left: 18%;
-	z-index: 4;
-	color: var(--fg);
-	transform: rotate(6deg);
-}
-
-.sticker {
-	position: absolute;
-	top: -0.7rem;
-	left: 4%;
-	z-index: 5;
 }
 
 /* Copy --------------------------------------------------------------------- */
@@ -83,164 +20,126 @@
 .copy {
 	display: flex;
 	flex-direction: column;
-	gap: clamp(0.8rem, 1.8vw, 1.3rem);
-	min-width: 0;
+	gap: var(--space-print-sm);
+	max-width: 36rem;
 }
 
 .label {
 	color: var(--fg-dim);
 }
 
-.title {
-	font-size: clamp(2.4rem, 5.4vw, 5.2rem);
-	max-width: 14ch;
+.statement {
+	margin: 0;
+	max-width: 17ch;
+	font-size: clamp(2.3rem, 4.4vw, 4.3rem);
+	line-height: 0.94;
 }
 
 .lead {
-	max-width: 38ch;
+	max-width: 36ch;
 	color: var(--fg-dim);
-}
-
-.quote {
-	margin: clamp(0.5rem, 1.5vw, 1rem) 0 0;
-	padding-top: clamp(0.75rem, 2vw, 1.4rem);
-	border-top: 1px solid var(--line-strong);
-}
-
-.quoteText {
-	max-width: 20ch;
-	color: var(--accent-text);
-}
-
-.quoteSource {
-	margin-top: 0.6rem;
-	color: var(--fg-dim);
-}
-
-/* Small-print strip -------------------------------------------------------- */
-
-.sideNote {
-	margin-top: clamp(1.5rem, 3.5vw, 2.5rem);
-	font-size: 0.58rem;
-	letter-spacing: 0.08em;
-	color: var(--fg-dim);
-}
-
-.bottomRow {
-	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.55fr);
-	gap: clamp(1rem, 2.5vw, 2rem);
-	align-items: start;
-	margin-top: clamp(1.6rem, 4vw, 2.8rem);
-}
-
-.strip {
-	position: relative;
-	padding: clamp(0.9rem, 2vw, 1.5rem) clamp(1rem, 2.5vw, 2rem);
-	transform: rotate(-0.6deg);
-}
-
-.callout {
-	position: relative;
-	display: flex;
-	flex-direction: column;
-	align-items: flex-start;
-	gap: 0.35rem;
-	padding: clamp(1rem, 2vw, 1.5rem);
-	transform: rotate(1.4deg);
-}
-
-.calloutStar {
-	position: absolute;
-	top: 0.7rem;
-	right: 0.8rem;
-	color: var(--accent);
-}
-
-.calloutLabel {
-	color: var(--paper-fg-dim);
-	font-size: 0.56rem;
-}
-
-.calloutPhone {
-	font-family: var(--font-poster);
-	font-size: clamp(1.1rem, 1.9vw, 1.5rem);
-	font-weight: 600;
-	line-height: 1;
-	color: var(--raw-ink-950);
-	letter-spacing: -0.01em;
-}
-
-.calloutNote {
-	color: var(--paper-accent-text);
-	font-size: clamp(1rem, 1.4vw, 1.2rem);
-}
-
-.calloutCta {
-	margin-top: 0.5rem;
-}
-
-@media (max-width: 900px) {
-	.bottomRow {
-		grid-template-columns: 1fr;
-	}
-
-	.callout {
-		max-width: 22rem;
-	}
-}
-
-.stripHead {
-	display: block;
-	color: var(--paper-fg-dim);
-	font-size: 0.56rem;
+	font-size: var(--fs-body);
+	line-height: 1.6;
 }
 
 .note {
-	margin-block: 0.5rem 0.35rem;
-	color: var(--paper-accent-text);
+	margin-top: var(--space-print-2xs);
+	color: var(--fg-dim);
+	font-size: var(--fs-typewriter);
+	letter-spacing: var(--tracking-typewriter);
 }
 
-.strip p:last-child {
-	font-size: var(--fs-smallprint);
-	line-height: 1.5;
+/* Collage ------------------------------------------------------------------ */
+
+.collage {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+	gap: var(--space-print-sm);
+	align-items: start;
+}
+
+.photoPrimary {
+	position: relative;
+	z-index: 2;
+	width: 100%;
+	--cutout-rotate: -1.6deg;
+}
+
+.photoPrimary img {
+	aspect-ratio: 4 / 5;
+	object-fit: cover;
+}
+
+/* Nudged down-right so the two prints overlap at the frames, never the
+   handwritten captions. */
+.photoSecondary {
+	position: relative;
+	z-index: 3;
+	width: 100%;
+	margin-top: var(--space-print-2xl);
+	--cutout-rotate: 2.2deg;
+}
+
+.photoSecondary img {
+	aspect-ratio: 3 / 2;
+	object-fit: cover;
+}
+
+.star {
+	position: absolute;
+	top: -2.2rem;
+	right: -2rem;
+	z-index: 4;
+	width: 6.5rem;
+	height: auto;
+	color: var(--raw-paper-warm);
+	transform: rotate(12deg);
+}
+
+/* Paper-coloured stamp printed directly on the ink band. */
+.stamp {
+	align-self: flex-start;
+	margin-top: var(--space-print-2xs);
 }
 
 /* Responsive --------------------------------------------------------------- */
 
 @media (max-width: 900px) {
+	.band {
+		padding-block: var(--space-print-lg);
+	}
+
 	.grid {
 		grid-template-columns: 1fr;
-		gap: var(--space-xl);
+		gap: var(--space-print-lg);
 	}
 
-	.visual {
-		min-height: clamp(17rem, 62vw, 24rem);
-		max-width: 34rem;
-		width: 100%;
-		margin-inline: auto;
+	.copy {
+		max-width: 44rem;
 	}
 
-	.title {
-		max-width: 18ch;
+	.collage {
+		grid-template-columns: 1fr;
+		gap: var(--space-print-md);
+		max-width: 30rem;
+	}
+
+	.photoSecondary {
+		width: 78%;
+		margin-top: 0;
+		margin-left: auto;
+	}
+
+	.star {
+		top: -0.8rem;
+		right: -0.6rem;
+		width: 3.6rem;
 	}
 }
 
-@media (max-width: 600px) {
-	.visual {
-		min-height: 17rem;
-	}
-
-	.frameMain {
-		width: 70%;
-	}
-
-	.frameSmall {
-		width: 44%;
-	}
-
-	.arrow {
-		display: none;
+@media (max-width: 560px) {
+	.photoSecondary {
+		width: 86%;
 	}
 }

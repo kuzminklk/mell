@@ -1,117 +1,96 @@
-/* Poster footer: closing poster line, small print, cropped blob lockup. */
+/* Print colophon — four small-print columns, cropped wordmark, credits. */
 
 .footer {
 	position: relative;
-	background: var(--ink);
-	color: var(--fg);
+	background: var(--raw-ink-950);
+	color: var(--raw-paper-warm);
 	overflow: clip;
 }
 
-.ticker {
-	border-bottom: 1px solid var(--ink);
+.inner {
+	padding-block: var(--space-print-lg) 0;
 }
-
-/* Closing line ------------------------------------------------------------- */
-
-.top {
-	display: flex;
-	flex-direction: column;
-	gap: var(--space-sm);
-	padding: var(--band-pad) var(--band-gutter) var(--space-lg);
-}
-
-.giantLine {
-	max-width: none;
-	font-size: clamp(2.2rem, 7.9vw, 8.1rem);
-	line-height: 0.96;
-	letter-spacing: 0;
-	word-spacing: 0.01em;
-	color: var(--fg);
-}
-
-.closing {
-	align-self: flex-end;
-	max-width: 26ch;
-	color: var(--fg-dim);
-	text-align: right;
-}
-
-/* Small-print columns ------------------------------------------------------ */
 
 .columns {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: clamp(1rem, 2.5vw, 2.5rem);
-	padding: 0 var(--band-gutter) var(--space-xl);
+	gap: var(--space-print-md) var(--collage-gap);
 }
 
 .column {
 	display: flex;
 	flex-direction: column;
-	gap: 0.6rem;
+	gap: var(--space-print-xs);
 	min-width: 0;
 }
 
 .columnTitle {
-	color: var(--fg-dim);
+	color: var(--raw-paper-deep);
 }
 
 .column ul {
 	display: flex;
 	flex-direction: column;
-	gap: 0.35rem;
-	font-size: var(--fs-smallprint);
-	line-height: 1.45;
+	gap: 0.4rem;
+	font-size: var(--fs-typewriter);
 }
 
 .column a {
-	color: var(--fg);
-	transition: color var(--dur-fast) var(--ease-out);
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.5rem;
+	padding-block: 0.2rem;
+	color: var(--raw-paper-warm);
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: 0.25em;
+	transition:
+		color var(--dur-fast) var(--ease-out),
+		text-decoration-color var(--dur-fast) var(--ease-out);
 }
 
 .column a:hover,
 .column a:focus-visible {
-	color: var(--accent-text);
-}
-
-.address {
-	max-width: 18ch;
+	color: var(--raw-paper);
+	text-decoration-color: currentColor;
 }
 
 .muted {
-	color: var(--fg-dim);
+	color: var(--raw-paper-deep);
+	max-width: 26ch;
 }
 
-.column .cta {
-	margin-top: 0.35rem;
-	color: var(--ink);
+.link {
+	text-decoration-color: var(--line-strong) !important;
 }
 
-.column .cta:hover,
-.column .cta:focus-visible {
-	color: var(--fg);
-}
+/* Locale switch ------------------------------------------------------------ */
 
 .locales {
 	display: flex;
-	gap: 0.4rem;
+	gap: 0.45rem;
 	margin-top: var(--space-2xs);
 }
 
 .locales a {
-	padding: 0.2rem 0.4rem;
-	border: 1px solid var(--fg-dim);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 1.5rem;
+	padding: 0.15rem 0.45rem;
 	font-family: var(--font-mono);
 	font-size: 0.6rem;
+	font-weight: 500;
 	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
-	color: var(--fg-dim);
+	color: var(--raw-paper-deep);
+	text-decoration: none;
 }
 
 .locales a[data-active='true'] {
-	background: var(--fg);
-	border-color: var(--fg);
-	color: var(--ink);
+	color: var(--raw-paper-warm);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
 }
 
 /* Credits ------------------------------------------------------------------ */
@@ -120,56 +99,58 @@
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: space-between;
-	gap: var(--space-sm);
-	padding: var(--space-sm) var(--band-gutter);
+	gap: var(--space-print-xs);
+	margin-top: var(--space-print-lg);
+	padding-top: var(--space-print-xs);
 	border-top: 1px solid var(--line);
 	font-family: var(--font-mono);
 	font-size: var(--fs-tiny);
-	letter-spacing: 0.06em;
+	letter-spacing: var(--tracking-typewriter);
+	line-height: 1.5;
 	text-transform: uppercase;
-	color: var(--fg-dim);
+	color: var(--raw-paper-deep);
 }
 
 .credits a {
-	color: var(--fg);
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.5rem;
+	padding-block: 0.15rem;
+	color: var(--raw-paper-warm);
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
 }
 
 .credits a:hover,
 .credits a:focus-visible {
-	color: var(--accent-text);
+	text-decoration-color: currentColor;
 }
 
 /* Giant cropped wordmark --------------------------------------------------- */
 
 .crop {
-	margin-top: var(--space-sm);
-	color: var(--fg);
+	margin-top: var(--space-print-sm);
+	color: var(--raw-paper-warm);
 }
 
 .blob {
-	margin-bottom: -0.5rem;
+	margin-bottom: -0.35rem;
 }
 
 /* Responsive --------------------------------------------------------------- */
 
 @media (max-width: 900px) {
-	.top {
-		grid-template-columns: 1fr;
-	}
-
-	.closing {
-		justify-self: start;
-		text-align: left;
-	}
-
 	.columns {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		row-gap: var(--space-lg);
 	}
 }
 
 @media (max-width: 560px) {
 	.columns {
 		grid-template-columns: 1fr;
+	}
+
+	.credits {
+		flex-direction: column;
 	}
 }

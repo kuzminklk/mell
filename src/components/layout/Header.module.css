@@ -1,17 +1,17 @@
-/* Poster masthead printed at the top of the sheet. */
+/* Quiet print masthead — small lockup, flat small-caps nav, one CTA. */
 
 .header {
 	position: relative;
 	z-index: var(--z-header);
 	background: var(--paper-sheet);
-	border-bottom: 1px solid var(--fg);
+	border-bottom: 1px solid var(--paper-line);
 }
 
-.masthead {
+.row {
 	display: flex;
 	align-items: center;
 	gap: var(--space-md);
-	padding: 0.7rem var(--band-gutter);
+	padding: 0.65rem var(--band-gutter);
 }
 
 /* Brand lockup -------------------------------------------------------------- */
@@ -19,7 +19,7 @@
 .brand {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 0.45rem;
 	flex: none;
 }
 
@@ -30,56 +30,52 @@
 }
 
 .wordmark {
-	font-size: 1.02rem;
-	letter-spacing: 0.04em;
+	font-size: 0.92rem;
+	letter-spacing: 0.05em;
 }
 
 .brandSub {
-	margin-top: 0.2rem;
+	margin-top: 0.18rem;
 	font-family: var(--font-mono);
-	font-size: 0.46rem;
-	letter-spacing: 0.26em;
+	font-size: 0.44rem;
+	letter-spacing: 0.24em;
 	text-transform: uppercase;
 	color: var(--fg-dim);
 }
 
-/* Desktop navigation -------------------------------------------------------- */
+/* Navigation ---------------------------------------------------------------- */
 
 .nav {
 	display: flex;
 	align-items: center;
-	gap: clamp(0.8rem, 1.6vw, 1.5rem);
+	gap: clamp(0.9rem, 2vw, 1.7rem);
 	margin-inline: auto;
 }
 
 .navLink {
-	display: inline-flex;
-	align-items: baseline;
-	gap: 0.3rem;
 	font-family: var(--font-mono);
 	font-size: 0.64rem;
 	font-weight: 500;
 	letter-spacing: 0.1em;
+	line-height: 1.4;
 	text-transform: uppercase;
-	color: var(--fg);
-	white-space: nowrap;
-}
-
-.navNum {
-	font-size: 0.5rem;
-	color: var(--accent-text);
-	transition: color var(--dur-fast) var(--ease-out);
+	color: var(--fg-dim);
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.34em;
+	transition:
+		color var(--dur-fast) var(--ease-out),
+		text-decoration-color var(--dur-fast) var(--ease-out);
 }
 
 .navLink:hover {
-	color: var(--accent-text);
+	color: var(--fg);
 }
 
 .navLink[data-active='true'] {
-	text-decoration: underline;
-	text-decoration-color: var(--accent);
-	text-decoration-thickness: 2px;
-	text-underline-offset: 0.32em;
+	color: var(--fg);
+	text-decoration-color: var(--fg);
 }
 
 /* Actions ------------------------------------------------------------------ */
@@ -87,20 +83,20 @@
 .actions {
 	display: flex;
 	align-items: center;
-	gap: clamp(0.5rem, 1.2vw, 0.9rem);
+	gap: clamp(0.55rem, 1.4vw, 1rem);
 	flex: none;
 }
 
 .locales {
 	display: flex;
 	align-items: center;
-	gap: 0.15rem;
+	gap: 0.1rem;
 }
 
 .locale {
-	padding: 0.2rem 0.32rem;
+	padding: 0.18rem 0.28rem;
 	font-family: var(--font-mono);
-	font-size: 0.6rem;
+	font-size: 0.58rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 	color: var(--fg-dim);
@@ -112,25 +108,17 @@
 }
 
 .locale[data-active='true'] {
-	background: var(--fg);
-	color: var(--paper-sheet);
-}
-
-.phone {
-	font-size: 0.66rem;
-	letter-spacing: 0.06em;
 	color: var(--fg);
-	white-space: nowrap;
+	font-weight: 700;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.28em;
 }
 
-.phone:hover {
-	color: var(--accent-text);
-}
-
-.actions .cta {
+.actions :global(.cta-bar) {
 	width: auto;
-	font-size: 0.82rem;
-	padding: 0.42em 0.7em;
+	padding: 0.36em 0.62em;
+	font-size: 0.86rem;
 }
 
 /* Toggle ------------------------------------------------------------------- */
@@ -138,10 +126,10 @@
 .toggle {
 	display: none;
 	align-items: center;
-	gap: 0.5rem;
-	padding: 0.35rem 0.55rem;
+	gap: 0.45rem;
+	padding: 0.32rem 0.5rem;
 	border: 1px solid var(--fg);
-	background: var(--bg-raised);
+	background: transparent;
 	color: var(--fg);
 	cursor: pointer;
 }
@@ -149,8 +137,8 @@
 .toggleBars {
 	display: flex;
 	flex-direction: column;
-	gap: 0.28rem;
-	width: 1.1rem;
+	gap: 0.26rem;
+	width: 1rem;
 }
 
 .toggleBars span {
@@ -161,41 +149,19 @@
 }
 
 .header[data-open='true'] .toggleBars span:first-child {
-	transform: translateY(0.36rem) rotate(45deg);
+	transform: translateY(0.32rem) rotate(45deg);
 }
 
 .header[data-open='true'] .toggleBars span:last-child {
-	transform: translateY(-0.36rem) rotate(-45deg);
+	transform: translateY(-0.32rem) rotate(-45deg);
 }
 
 .toggleLabel {
 	font-family: var(--font-mono);
-	font-size: 0.58rem;
+	font-size: 0.56rem;
 	font-weight: 600;
 	letter-spacing: 0.12em;
 	text-transform: uppercase;
-}
-
-/* Star rule under the masthead --------------------------------------------- */
-
-.mastheadRule {
-	display: flex;
-	align-items: center;
-	gap: 0.6rem;
-	padding-inline: var(--band-gutter);
-	color: var(--fg);
-}
-
-.mastheadRule::before,
-.mastheadRule::after {
-	flex: 1;
-	height: 1px;
-	background: var(--fg);
-	content: '';
-}
-
-.mastheadRule::before {
-	opacity: 0.75;
 }
 
 /* Mobile panel ------------------------------------------------------------- */
@@ -206,7 +172,7 @@
 	z-index: var(--z-overlay);
 	overflow-y: auto;
 	overscroll-behavior: contain;
-	background: var(--texture-paper-grain), var(--paper-sheet);
+	background: var(--texture-paper-grain), var(--raw-paper-warm);
 	background-blend-mode: multiply;
 	visibility: hidden;
 	opacity: 0;
@@ -226,9 +192,9 @@
 .panelInner {
 	display: flex;
 	flex-direction: column;
-	gap: var(--space-md);
+	gap: var(--space-print-md);
 	min-height: 100dvh;
-	padding: var(--space-md) var(--band-gutter) var(--space-xl);
+	padding: var(--space-md) var(--band-gutter) var(--space-print-xl);
 }
 
 .panelTop {
@@ -242,24 +208,20 @@
 .panelBrand {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 0.45rem;
 	color: var(--fg);
 }
 
 .panelClose {
-	width: 2.5rem;
-	height: 2.5rem;
+	width: 2.4rem;
+	height: 2.4rem;
 	border: 1px solid var(--fg);
 	background: transparent;
 	color: var(--fg);
 	font-family: var(--font-poster);
-	font-size: 1.6rem;
+	font-size: 1.5rem;
 	line-height: 1;
 	cursor: pointer;
-}
-
-.panelLabel {
-	color: var(--fg-dim);
 }
 
 .mobileNav {
@@ -271,39 +233,49 @@
 .mobileLink {
 	display: flex;
 	align-items: baseline;
-	gap: var(--space-sm);
 	padding-block: 0.55rem;
 	border-bottom: 1px solid var(--line);
 	font-family: var(--font-poster);
-	font-size: clamp(1.9rem, 9vw, 2.8rem);
-	font-weight: 700;
+	font-size: clamp(1.7rem, 8vw, 2.5rem);
+	font-weight: 600;
 	line-height: 1;
 	letter-spacing: var(--tracking-poster);
 	text-transform: uppercase;
+	color: var(--fg);
 }
 
 .mobileLink[data-active='true'] {
-	color: var(--accent-text);
-}
-
-.mobileIndex {
-	font-family: var(--font-mono);
-	font-size: 0.62rem;
-	font-weight: 500;
-	color: var(--fg-dim);
+	text-decoration: underline;
+	text-decoration-color: var(--raw-red);
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.22em;
 }
 
 .panelFoot {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
-	gap: var(--space-sm);
+	gap: var(--space-print-xs);
 	margin-top: auto;
 	padding-top: var(--space-md);
 }
 
-.panelFoot :global(.cta-bar) {
+.panelCta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-md);
 	width: 100%;
+	padding: 0.8rem 0.9rem;
+	border: 1px solid var(--raw-ink-950);
+	background: var(--raw-ink-950);
+	color: var(--raw-paper-warm);
+	font-family: var(--font-poster);
+	font-size: 1.2rem;
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	line-height: 1;
+	text-transform: uppercase;
 }
 
 .panelInstagram {
@@ -312,8 +284,8 @@
 	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
 	color: var(--fg);
-	border-bottom: 1px solid var(--line-strong);
-	padding-bottom: 0.2rem;
+	text-decoration: underline;
+	text-underline-offset: 0.25em;
 }
 
 .panelLocales {
@@ -323,10 +295,10 @@
 }
 
 .panelLocale {
-	padding: 0.35rem 0.6rem;
+	padding: 0.3rem 0.55rem;
 	border: 1px solid var(--fg);
 	font-family: var(--font-mono);
-	font-size: 0.66rem;
+	font-size: 0.64rem;
 	letter-spacing: var(--tracking-mono);
 	text-transform: uppercase;
 	color: var(--fg);
@@ -341,8 +313,7 @@
 
 @media (max-width: 1023px) {
 	.nav,
-	.locales,
-	.phone {
+	.locales {
 		display: none;
 	}
 
@@ -356,16 +327,11 @@
 }
 
 @media (max-width: 560px) {
-	.masthead {
-		gap: var(--space-sm);
-		padding-block: 0.55rem;
+	.row {
+		padding-block: 0.5rem;
 	}
 
-	.actions .cta {
-		display: none;
-	}
-
-	.brandSub {
+	.actions :global(.cta-bar) {
 		display: none;
 	}
 }

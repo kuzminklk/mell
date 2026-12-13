@@ -158,7 +158,13 @@ export default async function LocaleLayout({children, params}: LocaleLayoutProps
 			<body>
 				<NextIntlClientProvider>
 					<div className="stage">
-						<StageBackdrop image={HERO.room} priority />
+						<StageBackdrop
+							image={{
+								...HERO.room,
+								src: '/images/print/hero-room-halftone.webp',
+							}}
+							priority
+						/>
 						<div className="sheet">
 							<a className="skip-link" href="#main">
 								{t('skipToContent')}
