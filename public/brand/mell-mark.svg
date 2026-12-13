@@ -1,6 +1,6 @@
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-<circle cx="24" cy="24" r="22" fill="#d8232f"/>
-<circle cx="24" cy="24" r="17.4" stroke="#fff8ec" stroke-opacity="0.3" stroke-width="0.8"/>
-<path d="M12.5 17.5a14.5 14.5 0 0 1 18-5.4" stroke="#fff8ec" stroke-opacity="0.22" stroke-linecap="round" stroke-width="1.4"/>
-<path d="M14 31V17.5l10 10 10-10V31" stroke="#fff8ec" stroke-linejoin="miter" stroke-linecap="square" stroke-width="3.2"/>
+<circle cx="24" cy="24" r="22" fill="#a3261b"/>
+<circle cx="24" cy="24" r="17.4" stroke="#f2ebd9" stroke-opacity="0.3" stroke-width="0.8"/>
+<path d="M12.5 17.5a14.5 14.5 0 0 1 18-5.4" stroke="#f2ebd9" stroke-opacity="0.22" stroke-linecap="round" stroke-width="1.4"/>
+<path d="M14 31V17.5l10 10 10-10V31" stroke="#f2ebd9" stroke-linejoin="miter" stroke-linecap="square" stroke-width="3.2"/>
 </svg>

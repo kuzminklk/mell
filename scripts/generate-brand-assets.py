@@ -46,7 +46,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
 FONTS = PUBLIC / "fonts"
 IMAGES = PUBLIC / "images"
-DUOTONE = IMAGES / "duotone"
+DUOTONE = IMAGES / "duotone"  # deprecated v2 reprints (kept for compatibility)
+PRINT = IMAGES / "print"  # v3 monochrome print reprints
 MESSAGES = ROOT / "messages"
 CACHE = ROOT / ".cache" / "brand-render"
 CHROME = os.environ.get("CHROME_BIN", "/usr/bin/google-chrome")
@@ -54,17 +55,18 @@ CHROME_PROFILE = Path("/tmp/dsg-chrome")
 
 # Brand palette — mirrors src/styles/tokens.css. Generated assets are the one
 # place raw colour literals are allowed outside the token file.
-INK = "#0a090b"
-INK_DEEP = "#050405"
-INK_RAISED = "#110f12"
-PAPER = "#efe3cc"
-PAPER_LIGHT = "#f7efe2"
-CREAM = "#f4ebdd"
-CREAM_BRIGHT = "#fff8ec"
-CREAM_DIM = "#cdbfad"
-RED = "#d8232f"
-RED_BRIGHT = "#ff3b3f"
-GOLD = "#e9a13b"
+# v3 "Paper & Ink" — aged paper + ink + ONE sparse oxblood accent.
+INK = "#16130f"
+INK_DEEP = "#0b0907"
+INK_RAISED = "#1e1a14"
+PAPER = "#e9e1cf"
+PAPER_LIGHT = "#f2ebd9"
+CREAM = "#e9e1cf"
+CREAM_BRIGHT = "#f2ebd9"
+CREAM_DIM = "#ded3bc"
+RED = "#a3261b"
+RED_BRIGHT = "#b93426"
+GOLD = "#8b8172"
 
 LOCALES = ("ru", "be", "en")
 
@@ -157,11 +159,16 @@ def relative_url(path: Path) -> str:
 
 
 def photo_url(base: str, variant: str) -> str:
-    """Duotone reprint if it exists, else the original photo (same aspect)."""
-    candidate = DUOTONE / f"{base}-{variant}.webp"
+    """v3 mono print if it exists, else the original photo (same aspect).
+
+    `red`/`cream` map to the monochrome `ink` print so old call sites cannot
+    reintroduce coloured reprints.
+    """
+    print_variant = "ink" if variant in ("red", "cream") else variant
+    candidate = PRINT / f"{base}-{print_variant}.webp"
     path = candidate if candidate.exists() else IMAGES / f"{base}.webp"
     if not path.exists():
-        raise SystemExit(f"missing photo or duotone reprint for {base}")
+        raise SystemExit(f"missing photo or print reprint for {base}")
     return relative_url(path)
 
 
@@ -337,6 +344,20 @@ def blob_wordmark_svg(ink: str, loop: str, labels: bool = True) -> str:
     return "".join(parts)
 
 
+def blob_m_mark_svg(size: int) -> str:
+    """Centred v3 blobby M mark (ink) for favicon/app icons."""
+    return f"""<svg width="{size}" height="{size}" viewBox="0 0 360 400" fill="none" aria-hidden="true">
+<g transform="translate(-48 0)">
+  <g transform="rotate(-1.5 230 210)">
+    <path d="M 110 300 L 110 120 L 230 268 L 350 120 L 350 300" stroke="{INK}" stroke-width="108" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="110" cy="120" r="56" fill="{INK}"/>
+    <circle cx="350" cy="120" r="56" fill="{INK}"/>
+    <circle cx="230" cy="268" r="58" fill="{INK}"/>
+  </g>
+</g>
+</svg>"""
+
+
 def ball_mark_svg(size: int) -> str:
     """The ball + M lockup (kept for public/brand/mell-mark.svg)."""
     return f"""<svg width="{size}" height="{size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -454,16 +475,16 @@ body { font-family: 'Golos Text', sans-serif; color: $ink; -webkit-font-smoothin
 .collage { position: absolute; right: 20px; top: 112px; width: 490px; height: 340px; z-index: 4; }
 .frame { position: absolute; padding: 7px 7px 0; background: $paper_light; border: 1px solid $ink; }
 .frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.frame--a { top: 0; right: 8px; width: 244px; height: 314px; transform: rotate(3.4deg); box-shadow: 9px 9px 0 -2px $red; }
+.frame--a { top: 0; right: 8px; width: 244px; height: 314px; transform: rotate(3.4deg); box-shadow: 8px 8px 0 -2px $ink; }
 .frame--a img { height: 260px; }
-.frame--b { left: 0; bottom: -4px; width: 176px; height: 224px; transform: rotate(-5deg); box-shadow: 8px 8px 0 -2px $gold; }
+.frame--b { left: 0; bottom: -4px; width: 190px; height: 240px; transform: rotate(-4.2deg); box-shadow: 8px 8px 0 -2px $ink; }
 .frame--b img { height: 188px; }
 .frame--c { right: 212px; bottom: 8px; width: 126px; height: 154px; transform: rotate(2.5deg); box-shadow: 6px 6px 0 -2px $ink; }
 .frame--c img { height: 120px; }
 .frame__tape { position: absolute; width: 64px; height: 16px; background: rgba(247,239,226,0.82); border: 1px solid rgba(10,9,11,0.18); }
 .frame--a .frame__tape { top: -8px; left: -15px; transform: rotate(-7deg); }
 .frame--b .frame__tape { top: -7px; right: -11px; transform: rotate(6deg); }
-.collage .sticker-city { position: absolute; right: 2px; bottom: 20px; padding: 5px 9px; background: $red; border: 1px solid $ink; color: $cream_bright; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(3deg); z-index: 5; }
+.collage .sticker-city { position: absolute; right: 2px; bottom: 20px; padding: 5px 9px; background: $paper_light; border: 1px solid $ink; color: $ink; font-family: 'JetBrains Mono', monospace; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(3deg); z-index: 5; }
 .star-gold { position: absolute; left: 160px; top: -14px; color: $gold; z-index: 5; }
 .star-red { position: absolute; right: -4px; top: 224px; color: $red; z-index: 5; }
 
@@ -506,10 +527,8 @@ body { font-family: 'Golos Text', sans-serif; color: $ink; -webkit-font-smoothin
 
     <div class="collage">
       <span class="star-gold">$star_gold</span>
-      <span class="star-red">$star_red</span>
       <figure class="frame frame--a"><span class="frame__tape"></span><img src="$photo_a" alt=""></figure>
       <figure class="frame frame--b"><span class="frame__tape"></span><img src="$photo_b" alt=""></figure>
-      <figure class="frame frame--c"><img src="$photo_c" alt=""></figure>
       <span class="sticker-city">$city</span>
     </div>
 
@@ -558,7 +577,6 @@ def render_og(locale: str) -> None:
 
     main_photo = first_existing(MAIN_PHOTOS)
     second_photo = first_existing(SECOND_PHOTOS)
-    third_photo = first_existing(THIRD_PHOTOS)
 
     html_text = OG_TEMPLATE.substitute(
         locale=locale,
@@ -572,7 +590,7 @@ def render_og(locale: str) -> None:
         cream=None,
         red=RED,
         gold=GOLD,
-        stage_photo=photo_url(first_existing(("hero-room", "play-billiard")), "cream"),
+        stage_photo=photo_url(first_existing(("hero-room", "play-billiard")), "ink"),
         code=str(content["code"]),
         kicker1=str(content["kicker1"]),
         kicker2=str(content["kicker2"]),
@@ -581,13 +599,11 @@ def render_og(locale: str) -> None:
         headline=headline,
         tagline=str(content["tagline"]),
         hours=str(content["hours"]),
-        photo_a=photo_url(main_photo, "red"),
-        photo_b=photo_url(second_photo, "cream"),
-        photo_c=photo_url(third_photo, "halftone"),
+        photo_a=photo_url(main_photo, "ink"),
+        photo_b=photo_url(second_photo, "halftone"),
         blob=blob_wordmark_svg(INK, PAPER),
         sticker_blob=str(content["kicker2"]),
-        star_gold=star_svg(58, GOLD),
-        star_red=star_svg(38, RED),
+        star_gold=star_svg(58, INK),
         ticker=ticker_html([str(item) for item in content["ticker"]]),  # type: ignore[index]
         phone=str(content["phone"]),
     )
@@ -627,23 +643,25 @@ html, body { width: $size px; height: $size px; overflow: hidden; background: $p
 )
 
 FAVICON_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Mell">
-<rect width="64" height="64" rx="13" fill="#efe3cc"/>
-<g transform="translate(6 6) scale(1.083)">
-<circle cx="24" cy="24" r="22" fill="#d8232f"/>
-<circle cx="24" cy="24" r="17.4" stroke="#fff8ec" stroke-opacity="0.3" stroke-width="0.8" fill="none"/>
-<path d="M12.5 17.5a14.5 14.5 0 0 1 18-5.4" stroke="#fff8ec" stroke-opacity="0.22" stroke-linecap="round" stroke-width="1.4" fill="none"/>
-<path d="M14 31V17.5l10 10 10-10V31" stroke="#fff8ec" stroke-linejoin="miter" stroke-linecap="square" stroke-width="3.2" fill="none"/>
+<rect width="64" height="64" rx="13" fill="#e9e1cf"/>
+<g transform="translate(3.3 6) scale(0.16) translate(-48 0)">
+  <g transform="rotate(-1.5 230 210)">
+    <path d="M 110 300 L 110 120 L 230 268 L 350 120 L 350 300" stroke="#16130f" stroke-width="108" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="110" cy="120" r="56" fill="#16130f"/>
+    <circle cx="350" cy="120" r="56" fill="#16130f"/>
+    <circle cx="230" cy="268" r="58" fill="#16130f"/>
+  </g>
 </g>
 </svg>
 """
 
-BLOB_MARK_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400" role="img" aria-label="Mell">
-<g transform="translate(26 58)">
+BLOB_MARK_SVG = """<svg xmlns="http://www.w3.org/2000/svg" width="360" height="400" viewBox="0 0 360 400" role="img" aria-label="Mell">
+<g transform="translate(-48 0)">
   <g transform="rotate(-1.5 230 210)">
-    <path d="M 110 300 L 110 120 L 230 268 L 350 120 L 350 300" stroke="#0a090b" stroke-width="108" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <circle cx="110" cy="120" r="56" fill="#0a090b"/>
-    <circle cx="350" cy="120" r="56" fill="#0a090b"/>
-    <circle cx="230" cy="268" r="58" fill="#0a090b"/>
+    <path d="M 110 300 L 110 120 L 230 268 L 350 120 L 350 300" stroke="#16130f" stroke-width="108" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="110" cy="120" r="56" fill="#16130f"/>
+    <circle cx="350" cy="120" r="56" fill="#16130f"/>
+    <circle cx="230" cy="268" r="58" fill="#16130f"/>
   </g>
 </g>
 </svg>
@@ -656,7 +674,7 @@ def render_icon(size: int, mark_scale: float, out: Path) -> None:
         paper=PAPER,
         grain=GRAIN,
         mark_size=round(size * mark_scale),
-        mark=ball_mark_svg(round(size * mark_scale)),
+        mark=blob_m_mark_svg(round(size * mark_scale)),
     )
     run_chrome(html_text, f"icon-{size}", size, size, out)
     optimise_png(out, budget_kib=80)
@@ -671,8 +689,8 @@ def generate_icons() -> None:
     print("wrote public/brand/blob-mark.svg")
     (PUBLIC / "brand" / "mell-mark.svg").write_text(ball_mark_svg(48), encoding="utf-8")
     print("wrote public/brand/mell-mark.svg")
-    render_icon(512, 0.68, PUBLIC / "icon.png")
-    render_icon(180, 0.68, PUBLIC / "apple-icon.png")
+    render_icon(512, 0.7, PUBLIC / "icon.png")
+    render_icon(180, 0.72, PUBLIC / "apple-icon.png")
 
 
 # --------------------------------------------------------------------------- #

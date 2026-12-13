@@ -7,9 +7,10 @@ type StarburstProps = {
 	 * `burst`   — irregular many-point explosion (v1 default);
 	 * `sparkle` — four long points and four short ones;
 	 * `rays`    — fine sunburst;
-	 * `spiked`  — long thin alternating print star (v2 poster default).
+	 * `spiked`  — long thin alternating print star (v2 poster default);
+	 * `rough`   — hand-drawn five-point cut-out star (the ONE v3 ornament).
 	 */
-	variant?: 'burst' | 'sparkle' | 'rays' | 'spiked';
+	variant?: 'burst' | 'sparkle' | 'rays' | 'spiked' | 'rough';
 	/** Draw the silhouette as a hairline outline instead of a fill. */
 	outline?: boolean;
 };
@@ -60,6 +61,31 @@ function rayPoints(spikes: number): string[] {
 	return points;
 }
 
+/** Hand-cut five-point star: uneven spikes, like scissors-cut paper. */
+function roughPoints(): string[] {
+	const points: string[] = [];
+	const spikes = [
+		{angle: -90, outer: 20},
+		{angle: -18, outer: 16.5},
+		{angle: 54, outer: 18.8},
+		{angle: 126, outer: 16},
+		{angle: 198, outer: 18.2},
+	];
+	for (const [index, spike] of spikes.entries()) {
+		const outerAngle = (spike.angle * Math.PI) / 180;
+		points.push(
+			`${(20 + spike.outer * Math.cos(outerAngle)).toFixed(2)} ${(20 + spike.outer * Math.sin(outerAngle)).toFixed(2)}`,
+		);
+		const next = spikes[(index + 1) % spikes.length];
+		const innerAngle = (((spike.angle + next.angle) / 2) * Math.PI) / 180;
+		const inner = 4.6 + Math.sin(index * 2.1) * 1.1;
+		points.push(
+			`${(20 + inner * Math.cos(innerAngle)).toFixed(2)} ${(20 + inner * Math.sin(innerAngle)).toFixed(2)}`,
+		);
+	}
+	return points;
+}
+
 /** Long thin alternating spikes with a tiny core — the reference's light-blue star. */
 function spikedPoints(spikes: number): string[] {
 	const points: string[] = [];
@@ -95,7 +121,9 @@ export default function Starburst({
 				? rayPoints(spikes)
 				: variant === 'spiked'
 					? spikedPoints(spikes)
-					: burstPoints(spikes);
+					: variant === 'rough'
+						? roughPoints()
+						: burstPoints(spikes);
 
 	return (
 		<svg

@@ -481,3 +481,266 @@
 	--ghost-contrast: var(--ghost-ink);
 	color: var(--fg);
 }
+
+/* ==========================================================================
+   v3 — "PAPER & INK"
+   A monochrome two-tone print world: aged paper stocks + ink, with ONE sparse
+   oxblood accent. This block intentionally overrides the v2 palette through
+   the same token names, so every existing component/class renders monochrome
+   without code changes. Gold and the large red bands are retired: red tokens
+   now hold oxblood (accent only) and the deprecated red band scopes render as
+   ink. Typography/motion stay; print spacing gets calmer.
+   Contrast (measured, WCAG 2.x): ink #16130F on paper #E9E1CF 14.23:1,
+   ink-soft #3D372E on paper 9.04:1, ink-mid #5C5347 on paper 5.80:1,
+   paper #E9E1CF on ink 14.23:1, paper-light on ink 15.57:1,
+   oxblood #A3261B on paper 5.66:1, oxblood-deep #7E1C14 on paper 7.82:1,
+   paper-light on oxblood 6.20:1. ink-muted #8B8172 on paper is 2.94:1 —
+   decorative/large use only (never small text). */
+
+:root {
+	/* Aged paper stocks */
+	--raw-paper: #f2ebd9;
+	--raw-paper-warm: #e9e1cf;
+	--raw-paper-deep: #ded3bc;
+	--raw-cream: #e9e1cf;
+	--raw-cream-bright: #f2ebd9;
+	--raw-cream-dim: #ded3bc;
+
+	/* Ink scale (warm near-black to warm grey) */
+	--raw-ink-1000: #0b0907;
+	--raw-ink-950: #16130f;
+	--raw-ink-900: #1e1a14;
+	--raw-ink-850: #26211a;
+	--raw-ink-800: #2e2921;
+	--raw-ink-700: #3d372e;
+	--raw-ink-600: #4c453a;
+
+	/* Paper-scope inks */
+	--raw-paper-ink: #2e2921;
+	--raw-paper-ink-soft: #4c453a;
+	--raw-paper-ink-muted: #5c5347;
+
+	/* The one accent: oxblood print red (sparse: CTA, one stamp) */
+	--raw-red-bright: #b93426;
+	--raw-red: #a3261b;
+	--raw-red-deep: #7e1c14;
+
+	/* Deprecated aliases: "gold" is retired and now resolves to warm ink */
+	--raw-gold-bright: #a79b8a;
+	--raw-gold: #8b8172;
+	--raw-gold-deep: #5c5347;
+
+	/* Felt tokens are retired to ink */
+	--raw-felt: #1b1711;
+	--raw-felt-deep: #110e0a;
+
+	/* Semantic surfaces: the stage is ink, the sheet is paper */
+	--bg: var(--raw-ink-950);
+	--bg-deep: var(--raw-ink-1000);
+	--bg-raised: var(--raw-ink-900);
+	--bg-soft: var(--raw-ink-850);
+	--bg-card: var(--raw-ink-900);
+	--bg-felt: var(--raw-felt);
+	--bg-felt-deep: var(--raw-felt-deep);
+	--fg: var(--raw-cream);
+	--fg-strong: var(--raw-cream-bright);
+	--fg-dim: var(--raw-cream-dim);
+	--muted: #8b8172;
+	--muted-strong: #a79b8a;
+	--ink: var(--raw-ink-950);
+
+	--paper: var(--raw-cream);
+	--paper-fg: var(--raw-ink-950);
+	--paper-fg-dim: var(--raw-paper-ink-soft);
+	--paper-muted: var(--raw-paper-ink-muted);
+	--paper-line: rgb(22 19 15 / 18%);
+	--paper-line-strong: rgb(22 19 15 / 38%);
+
+	/* One accent, mapped per surface */
+	--accent: var(--raw-red);
+	--accent-bright: var(--raw-red-bright);
+	--accent-deep: var(--raw-red-deep);
+	--accent-text: var(--raw-cream-bright);
+	--accent-soft: rgb(163 38 27 / 10%);
+	--accent-contrast: var(--raw-paper);
+	--accent-ink: var(--raw-ink-950);
+	--paper-accent-text: var(--raw-red-deep);
+
+	/* Retired signal tokens resolve to ink (kept for compatibility) */
+	--gold: var(--raw-gold);
+	--gold-bright: var(--raw-gold-bright);
+	--gold-text: var(--raw-cream-dim);
+	--gold-deep: var(--raw-gold-deep);
+	--gold-soft: rgb(139 129 114 / 10%);
+	--gold-contrast: var(--raw-ink-950);
+	--paper-gold-text: var(--raw-paper-ink);
+
+	--line: rgb(233 225 207 / 18%);
+	--line-strong: rgb(233 225 207 / 38%);
+	--line-faint: rgb(233 225 207 / 9%);
+	--line-red: rgb(163 38 27 / 45%);
+	--line-gold: rgb(139 129 114 / 40%);
+	--scrim: rgb(11 9 7 / 80%);
+	--scrim-strong: rgb(11 9 7 / 93%);
+
+	/* No glow in the print world: tokens resolve to nothing */
+	--glow-red: 0 0 0 0 transparent;
+	--glow-gold: 0 0 0 0 transparent;
+	--glow-red-soft: 0 0 0 0 transparent;
+
+	--focus-color: var(--gold-text); /* now paper-dim on ink */
+	--selection-bg: var(--raw-red);
+	--selection-fg: var(--raw-paper);
+
+	--scrollbar-thumb: var(--raw-ink-700);
+	--scrollbar-thumb-hover: var(--raw-ink-600);
+	--scrollbar-track: var(--bg-deep);
+
+	/* Flat print textures only; no multi-hue or spotlight gradients */
+	--grad-display: linear-gradient(180deg, var(--fg-strong), var(--fg));
+	--grad-red-spot: linear-gradient(0deg, transparent, transparent);
+	--grad-gold-spot: linear-gradient(0deg, transparent, transparent);
+	--grad-felt: linear-gradient(0deg, transparent, transparent);
+	--grad-ink-fade: linear-gradient(180deg, transparent 0%, var(--bg-deep) 100%);
+	--grad-ink-fade-up: linear-gradient(0deg, transparent 0%, var(--bg-deep) 100%);
+	--grad-paper-warm: linear-gradient(160deg, var(--raw-paper), var(--raw-paper-warm));
+
+	--shadow-card: 0 24px 60px -34px rgb(0 0 0 / 88%);
+	--shadow-photo: 0 22px 48px -30px rgb(0 0 0 / 85%);
+	--shadow-sticker: 0 6px 14px -12px rgb(0 0 0 / 80%);
+	--shadow-lift: 0 16px 34px -26px rgb(0 0 0 / 90%);
+	--shadow-hard: 6px 6px 0 var(--raw-ink-950);
+	--shadow-hard-red: 6px 6px 0 var(--raw-red);
+	--shadow-offset-red: 6px 6px 0 -1px var(--raw-red);
+	--shadow-offset-gold: 6px 6px 0 -1px var(--raw-ink-700);
+	--shadow-offset-cream: 6px 6px 0 -1px var(--raw-paper-deep);
+	--sticker-border: 1px solid var(--raw-ink-950);
+
+	/* Calmer vertical rhythm: fewer, larger bands, more paper between things */
+	--section-y: clamp(5.5rem, 11vw, 12rem);
+	--band-pad: clamp(2.5rem, 6vw, 7rem);
+	--band-gutter: clamp(1.5rem, 6vw, 7rem);
+	--sheet-margin: clamp(0rem, 3.4vw, 4rem);
+
+	/* Print spacing scale */
+	--space-print-2xs: 0.5rem;
+	--space-print-xs: 0.85rem;
+	--space-print-sm: 1.35rem;
+	--space-print-md: 2.25rem;
+	--space-print-lg: 3.5rem;
+	--space-print-xl: 5.5rem;
+	--space-print-2xl: 8rem;
+	--collage-gap: clamp(1.5rem, 3.5vw, 3.5rem);
+	--cutout-border: clamp(0.55rem, 0.9vw, 0.9rem);
+	--cutout-pad: 0.6rem;
+	--stamp-pad: 0.45rem 0.7rem;
+	--crop-len: 14px;
+	--crop-offset: 12px;
+	--crop-color: var(--raw-ink-950);
+
+	/* Print texture strengths */
+	--halftone-opacity: 0.22;
+	--xerox-opacity: 0.5;
+	--paper-grain-opacity: 0.42;
+
+	/* Type additions: typewriter small print + stamps; no new families */
+	--fs-typewriter: 0.72rem;
+	--fs-stamp: 0.66rem;
+	--tracking-typewriter: 0.04em;
+}
+
+/* --------------------------------------------------------------------------
+   v3 surface scopes. The sheet/paper family keeps ink type on aged paper; the
+   ink family prints paper type on warm near-black. Both are two-tone.
+   -------------------------------------------------------------------------- */
+
+.sheet,
+.band--paper,
+.surface-paper,
+.section--paper,
+.paper-block,
+.panel--paper {
+	--bg: var(--raw-paper-warm);
+	--bg-raised: var(--raw-paper);
+	--bg-soft: var(--raw-paper-deep);
+	--fg: var(--raw-ink-950);
+	--fg-strong: var(--raw-ink-1000);
+	--fg-dim: var(--raw-paper-ink);
+	--muted: var(--raw-paper-ink-muted);
+	--muted-strong: var(--raw-paper-ink-soft);
+	--line: var(--paper-line);
+	--line-strong: var(--paper-line-strong);
+	--line-faint: rgb(22 19 15 / 9%);
+	--accent-text: var(--paper-accent-text);
+	--gold-text: var(--paper-gold-text);
+	--focus-color: var(--raw-ink-950);
+	--selection-bg: var(--raw-ink-950);
+	--selection-fg: var(--raw-paper);
+	--table-line: rgb(22 19 15 / 32%);
+	--table-line-strong: rgb(22 19 15 / 78%);
+	color: var(--fg);
+}
+
+.band--ink,
+.surface-deep,
+.section--deep,
+.ink-block,
+/* Deprecated v2 red bands are retired to ink (classes kept for compatibility). */
+.band--red,
+.band--red-loud {
+	--bg: var(--raw-ink-950);
+	--bg-raised: var(--raw-ink-900);
+	--bg-soft: var(--raw-ink-850);
+	--fg: var(--raw-paper);
+	--fg-strong: var(--raw-paper);
+	--fg-dim: var(--raw-paper-deep);
+	--muted: #8b8172;
+	--muted-strong: #a79b8a;
+	--line: rgb(233 225 207 / 20%);
+	--line-strong: rgb(233 225 207 / 40%);
+	--line-faint: rgb(233 225 207 / 10%);
+	--line-red: rgb(163 38 27 / 45%);
+	--line-gold: rgb(139 129 114 / 45%);
+	--accent-text: var(--raw-paper);
+	--gold-text: var(--raw-paper-deep);
+	--focus-color: var(--raw-paper);
+	--selection-bg: var(--raw-red);
+	--selection-fg: var(--raw-paper);
+	--table-line: rgb(233 225 207 / 26%);
+	--table-line-strong: rgb(233 225 207 / 62%);
+	/* Section modules sometimes paint with raw cream tokens; keep them on paper */
+	--raw-cream: var(--raw-paper);
+	--raw-cream-bright: var(--raw-paper);
+	--raw-cream-dim: var(--raw-paper-deep);
+	color: var(--fg);
+}
+
+/* Oxblood surfaces are the ONE loud accent and appear at most once per page:
+   a primary CTA bar or a single stamp. Paper type only (6.2:1). */
+.surface-oxblood,
+.band--oxblood {
+	--bg: var(--raw-red);
+	--bg-raised: var(--raw-red-deep);
+	--bg-soft: var(--raw-red-deep);
+	--fg: var(--raw-paper);
+	--fg-strong: var(--raw-paper);
+	--fg-dim: var(--raw-paper);
+	--muted: var(--raw-paper);
+	--muted-strong: var(--raw-paper);
+	--line: rgb(242 235 217 / 34%);
+	--line-strong: rgb(242 235 217 / 60%);
+	--line-faint: rgb(242 235 217 / 16%);
+	--line-red: rgb(242 235 217 / 45%);
+	--line-gold: rgb(242 235 217 / 40%);
+	--accent-text: var(--raw-paper);
+	--gold-text: var(--raw-paper);
+	--focus-color: var(--raw-paper);
+	--selection-bg: var(--raw-ink-950);
+	--selection-fg: var(--raw-paper);
+	--table-line: rgb(242 235 217 / 40%);
+	--table-line-strong: var(--raw-paper);
+	--raw-cream: var(--raw-paper);
+	--raw-cream-bright: var(--raw-paper);
+	--raw-cream-dim: var(--raw-paper);
+	color: var(--fg);
+}
